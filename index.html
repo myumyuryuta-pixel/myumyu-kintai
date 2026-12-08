@@ -77,8 +77,7 @@
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 16px;
-      color: #061018;
+      font-size: 18px;
       flex-shrink: 0;
       box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
     }
@@ -89,6 +88,12 @@
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .brand-title-text {
       background: linear-gradient(90deg, #f8fafc 0%, #6ee7b7 55%, #67e8f9 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -158,56 +163,121 @@
       white-space: nowrap;
     }
 
+    /* 本日の情報カード（白バックで強調） */
     .clock-card {
-      background: linear-gradient(155deg, #17233d 0%, #10192d 100%);
-      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.9);
       border-radius: var(--radius-lg);
       padding: 20px 18px;
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45);
     }
 
     .date-label {
       font-size: 13px;
-      color: var(--text-secondary);
-      font-weight: 500;
+      color: #475569;
+      font-weight: 700;
     }
 
     .time-display {
       font-family: "Inter", monospace;
-      font-size: 38px;
+      font-size: 40px;
       font-weight: 800;
       letter-spacing: -0.03em;
-      color: #f8fafc;
-      margin: 4px 0 10px;
+      color: #0f172a;
+      margin: 2px 0 14px;
       font-variant-numeric: tabular-nums;
     }
 
-    .shift-summary {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      line-height: 1.55;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border-subtle);
+    /* 本日のシフト登録ボックス */
+    .shift-box {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .shift-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .shift-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .shift-count-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #047857;
+      background: #d1fae5;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .shift-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .shift-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+
+    .shift-member {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .shift-time {
+      font-family: "Inter", monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 3px 8px;
+      border-radius: 6px;
     }
 
     .status-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      padding-top: 14px;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
       text-align: center;
     }
 
+    .status-item {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 8px 4px;
+    }
+
     .status-item-label {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 2px;
     }
 
     .status-item-value {
       font-size: 18px;
-      font-weight: 700;
-      color: var(--text-primary);
+      font-weight: 800;
+      color: #0f172a;
     }
 
     .punch-grid {
@@ -360,7 +430,11 @@
       <div class="brand-top">
         <div class="brand-mark">🕒</div>
         <div>
-          <h1 class="brand-title">🕒MYUMYU 勤怠管理🕒</h1>
+          <h1 class="brand-title">
+            <span>🕒</span>
+            <span class="brand-title-text">MYUMYU 勤怠管理</span>
+            <span>🕒</span>
+          </h1>
           <p class="brand-subtitle">クラウド＆LINE連携 勤怠管理システム</p>
         </div>
       </div>
@@ -381,18 +455,35 @@
 
     <section class="clock-card">
       <div class="date-label" id="currentDate">2026年12月9日（水）</div>
-      <div class="time-display" id="currentTime">05:36:00</div>
-      <p class="shift-summary">本日のシフト登録：2名（山田 太郎 09:00-18:00 / 佐藤 花子 10:00-16:00）</p>
+      <div class="time-display" id="currentTime">06:05:50</div>
+
+      <div class="shift-box">
+        <div class="shift-box-header">
+          <span class="shift-box-title">📅 本日のシフト登録</span>
+          <span class="shift-count-badge">2名</span>
+        </div>
+        <div class="shift-list">
+          <div class="shift-item">
+            <span class="shift-member">山田 太郎</span>
+            <span class="shift-time">09:00 - 18:00</span>
+          </div>
+          <div class="shift-item">
+            <span class="shift-member">佐藤 花子</span>
+            <span class="shift-time">10:00 - 16:00</span>
+          </div>
+        </div>
+      </div>
+
       <div class="status-grid">
-        <div>
+        <div class="status-item">
           <div class="status-item-label">勤務中</div>
           <div class="status-item-value" id="workingCount">0名</div>
         </div>
-        <div>
+        <div class="status-item">
           <div class="status-item-label">休憩中</div>
           <div class="status-item-value" id="breakCount">0名</div>
         </div>
-        <div>
+        <div class="status-item">
           <div class="status-item-label">退勤済</div>
           <div class="status-item-value" id="doneCount">0名</div>
         </div>
