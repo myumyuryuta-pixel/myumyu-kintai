@@ -432,9 +432,9 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
       </div>
       <div class="grid-2-btns">
         <button type="button" class="secondary-btn" onclick="syncFromCloud()">☁️ データ再読込</button>
-        <button type="button" class="secondary-btn" onclick="resetTodayStatus()">出勤状態を未出勤に戻す</button>
+        <button type="button" class="secondary-btn" onclick="confirmResetTodayStatus()">出勤状態を未出勤に戻す</button>
       </div>
-      <button type="button" class="danger-btn" style="width:100%" onclick="wipeAllDataClean()">🗑️ テストデータ・履歴・シフトを全消去して初期化する</button>
+      <button type="button" class="danger-btn" style="width:100%" onclick="confirmWipeAllDataClean()">🗑️ テストデータ・履歴・シフトを全消去して初期化する</button>
     </section>
   </div>
 
@@ -544,6 +544,20 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
       <button type="button" class="secondary-btn" onclick="saveAdminShift(false)">＋2枠目を追加</button>
     </div>
     <button type="button" class="modal-close-btn" onclick="document.getElementById('adminShiftModal').classList.remove('open')">キャンセル</button>
+  </div>
+</div>
+
+<!-- 削除・リセット確認ポップアップモーダル -->
+<div class="modal-overlay" id="confirmActionModal" style="z-index:250" onclick="closeConfirmModal()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div style="width:54px;height:54px;margin:0 auto 10px;border-radius:16px;background:rgba(248,113,113,0.16);border:1px solid rgba(248,113,113,0.4);display:grid;place-items:center;font-size:26px" id="confirmModalIcon">🗑️</div>
+    <div class="modal-title" id="confirmModalTitle" style="margin-bottom:6px">本当に削除しますか？</div>
+    <div id="confirmModalTarget" style="font-size:13px;font-weight:700;color:#fca5a5;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.25);border-radius:10px;padding:8px 10px;margin-bottom:10px;line-height:1.45"></div>
+    <div class="modal-sub" id="confirmModalDesc" style="margin-bottom:14px">この操作は取り消せません。</div>
+    <div class="grid-2-btns">
+      <button type="button" class="secondary-btn" style="padding:12px" onclick="closeConfirmModal()">キャンセル</button>
+      <button type="button" id="confirmModalOkBtn" style="appearance:none;border:none;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;font-family:inherit;font-size:13px;font-weight:800;padding:12px;border-radius:10px;cursor:pointer" onclick="executeConfirmedAction()">削除する</button>
+    </div>
   </div>
 </div>
 
@@ -700,7 +714,7 @@ function forceAutoLock(reason){
   if(!isAdminUnlocked&&!loggedInPersonalId)return;
   isAdminUnlocked=false;loggedInPersonalId=null;
   closeStaffModal();closeEditSessionModal();
-  document.getElementById("adminShiftModal").classList.remove("open");
+  document.getElementById("adminShiftModal").classList.remove("open");closeConfirmModal();
   switchView("staff");
   if(reason)showBanner("自動ロック",reason);
 }
@@ -884,7 +898,7 @@ function renderMyCalendar(st){
   document.getElementById("myShiftList").innerHTML=mShifts.length?mShifts.map(s=>`
     <div class="log-row"><div><div class="staff-name">${s.date.slice(5).replace("-","/")}</div>
     <div class="staff-role">${s.isOff?'休み希望':`${s.start} 〜 ${s.end}`}${s.memo&&!s.isOff?" / "+s.memo:""}</div></div>
-    <button type="button" class="danger-btn" onclick="deleteShift(${s.id})">削除</button></div>`).join("")
+    <button type="button" class="danger-btn" onclick="confirmDeleteShift(${s.id})">削除</button></div>`).join("")
     :`<div class="empty-box">この月のあなたのシフト登録はまだありません。</div>`;
 }
 
@@ -945,7 +959,7 @@ function renderAdmin(){
         <div class="grid-3-btns">
           <button type="button" class="secondary-btn" onclick="inspectStaffInAdmin('${s.name}')">明細を見る</button>
           <button type="button" class="secondary-btn" onclick="openStaffModal(${s.id})">時給変更・編集</button>
-          <button type="button" class="danger-btn" onclick="deleteStaff(${s.id})">削除</button>
+          <button type="button" class="danger-btn" onclick="confirmDeleteStaff(${s.id})">削除</button>
         </div>
       </div>`;
     }).join("");
@@ -960,7 +974,7 @@ function renderAdmin(){
   document.getElementById("adminAllShiftList").innerHTML=mShifts.length?mShifts.map(s=>`
     <div class="log-row"><div><div class="staff-name">${s.date.slice(5).replace("-","/")}　${s.name}</div>
     <div class="staff-role">${s.isOff?'休み希望':`${s.start} 〜 ${s.end}`}${s.memo&&!s.isOff?" / "+s.memo:""}</div></div>
-    <button type="button" class="danger-btn" onclick="deleteShift(${s.id})">削除</button></div>`).join("")
+    <button type="button" class="danger-btn" onclick="confirmDeleteShift(${s.id})">削除</button></div>`).join("")
     :`<div class="empty-box">${ymLbl}の登録シフトはありません。</div>`;
 }
 
@@ -981,7 +995,7 @@ function renderAdminLogs(){
       ${s.memo?`<div><span class="memo-tag">📝 ${s.memo}</span></div>`:""}
       <div class="grid-2-btns">
         <button type="button" class="secondary-btn" onclick="openEditSessionModal(${s.id})">時刻・メモ修正</button>
-        <button type="button" class="danger-btn" onclick="deleteSession(${s.id})">削除</button>
+        <button type="button" class="danger-btn" onclick="confirmDeleteSession(${s.id})">削除</button>
       </div>
     </div>`;
   }).join("")
@@ -1001,7 +1015,7 @@ function saveAdminShift(overwrite=true){
   const off=!start&&!end;
   if(overwrite||off)shiftList=shiftList.filter(s=>!(s.date===date&&s.name===name));
   shiftList.push({id:Date.now(),date,name,start,end,memo,isOff:off});
-  saveAll();renderAll();document.getElementById("adminShiftModal").classList.remove("open");
+  saveAll();renderAll();document.getElementById("adminShiftModal").classList.remove("open");closeConfirmModal();
   showBanner("シフト追加",`${date} ${name} さんのシフトを${overwrite?"登録":"追加"}しました`);
 }
 
@@ -1250,12 +1264,91 @@ async function verifyPin(){
   showBanner(lbl,sentToLine?`${msg}（💬LINE通知送信済）`:msg);
 }
 
+let pendingConfirmCallback=null;
+function openConfirmModal({icon="🗑️",title="削除の確認",targetText="",desc="この操作は取り消せません。",okLabel="削除する",onConfirm}){
+  document.getElementById("confirmModalIcon").textContent=icon;
+  document.getElementById("confirmModalTitle").textContent=title;
+  const tgt=document.getElementById("confirmModalTarget");
+  if(targetText){tgt.textContent=targetText;tgt.classList.remove("is-hidden");}
+  else{tgt.classList.add("is-hidden");}
+  document.getElementById("confirmModalDesc").textContent=desc;
+  document.getElementById("confirmModalOkBtn").textContent=okLabel;
+  pendingConfirmCallback=onConfirm;
+  document.getElementById("confirmActionModal").classList.add("open");
+}
+function closeConfirmModal(){
+  document.getElementById("confirmActionModal").classList.remove("open");
+  pendingConfirmCallback=null;
+}
+function executeConfirmedAction(){
+  const fn=pendingConfirmCallback;
+  closeConfirmModal();
+  if(typeof fn==="function")fn();
+}
+
+function confirmDeleteStaff(id){
+  const st=staffList.find(s=>s.id===id);
+  if(!st)return;
+  openConfirmModal({
+    icon:"🗑️",
+    title:"スタッフを削除しますか？",
+    targetText:`${st.name} さん（${st.role} / PIN: ${st.pin}）`,
+    desc:"このスタッフの登録情報を削除します。よろしいですか？",
+    okLabel:"削除する",
+    onConfirm:()=>deleteStaff(id)
+  });
+}
+function confirmDeleteSession(id){
+  const s=sessions.find(x=>x.id===id);
+  if(!s)return;
+  openConfirmModal({
+    icon:"🗑️",
+    title:"勤務履歴を削除しますか？",
+    targetText:`${s.date}　${s.staffName} さん（${s.inTime}〜${s.outTime}）`,
+    desc:"この勤務明細データを削除します。よろしいですか？",
+    okLabel:"削除する",
+    onConfirm:()=>deleteSession(id)
+  });
+}
+function confirmDeleteShift(id){
+  const s=shiftList.find(x=>x.id===id);
+  if(!s)return;
+  const timeInfo=s.isOff?"休み希望":`${s.start}〜${s.end}`;
+  openConfirmModal({
+    icon:"🗑️",
+    title:"シフト予定を削除しますか？",
+    targetText:`${s.date}　${s.name} さん（${timeInfo}）`,
+    desc:"このシフト予定を削除します。よろしいですか？",
+    okLabel:"削除する",
+    onConfirm:()=>deleteShift(id)
+  });
+}
+function confirmResetTodayStatus(){
+  openConfirmModal({
+    icon:"⚠️",
+    title:"全員を「未出勤」に戻しますか？",
+    targetText:"全スタッフの出勤ステータス",
+    desc:"現在「勤務中」「休憩中」「退勤済」の全員を未出勤状態にリセットします。",
+    okLabel:"リセットする",
+    onConfirm:()=>resetTodayStatus()
+  });
+}
+function confirmWipeAllDataClean(){
+  openConfirmModal({
+    icon:"⚠️",
+    title:"全データを消去して初期化しますか？",
+    targetText:"スタッフ・シフト・打刻履歴すべて",
+    desc:"テストデータを含むすべての登録内容が消去され、綺麗な初期状態に戻ります。",
+    okLabel:"すべて消去する",
+    onConfirm:()=>wipeAllDataClean()
+  });
+}
+
 function deleteStaff(id){staffList=staffList.filter(s=>s.id!==id);saveAll();renderAll();showBanner("削除完了","スタッフを削除しました");}
 function changeAdminPin(){const v=document.getElementById("newAdminPinInput").value.trim();if(!/^\d{4}$/.test(v))return showBanner("エラー","管理者PINは4桁の半角数字で入力してください",true);adminPin=v;document.getElementById("newAdminPinInput").value="";saveAll();showBanner("変更完了","管理者PINを変更しました");}
 function resetTodayStatus(){staffList.forEach(s=>{s.status="idle";s.doneDate="";s.clockInTs=null;s.breakStartTs=null;s.breakMs=0;s.lastTime="";});saveAll();renderAll();showBanner("リセット","全員の勤務状態を「未出勤」に戻しました");}
 
 function wipeAllDataClean(){
-  if(!confirm("登録済みのスタッフ・シフト・打刻履歴をすべて消去して綺麗な初期状態にしますか？"))return;
   staffList=[];shiftList=[];sessions=[];
   saveAll();renderAll();
   showBanner("完全初期化完了","すべてのテストデータ・履歴・シフトを消去しました。新しいスタッフを登録してください。");
