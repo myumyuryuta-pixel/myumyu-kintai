@@ -579,9 +579,24 @@ const ACTION_CONFIG={
   admin:{label:"⚙️ 管理者認証",badgeBg:"rgba(168,85,247,0.25)",badgeColor:"#d8b4fe",title:"管理者PINを入力",hint:"初期管理者PIN：9999"}
 };
 
+function normalizePin(p){
+  if(p===null||p===undefined)return "";
+  const s=String(p).trim();
+  if(!s)return "";
+  return /^\d{1,4}$/.test(s)?s.padStart(4,"0"):s;
+}
+function normalizeAllPins(){
+  adminPin=normalizePin(adminPin)||"9999";
+  if(Array.isArray(staffList)){
+    staffList.forEach(s=>{
+      if(s&&s.pin!==undefined&&s.pin!==null)s.pin=normalizePin(s.pin);
+    });
+  }
+}
 let staffList=loadLocal(KEY_STAFF,[]),shiftList=loadLocal(KEY_SHIFTS,[]),sessions=loadLocal(KEY_SESSIONS,[]);
 let notifyPrefs=loadLocal(KEY_NOTIFY_PREFS,{clockInOut:true,breakNotify:true,autoClose:false});
 let adminPin=localStorage.getItem(KEY_ADMIN_PIN)||"9999",lastResetDate=localStorage.getItem(KEY_LAST_DATE)||getTodayISO();
+normalizeAllPins();
 let isAdminUnlocked=false,loggedInPersonalId=null,pendingMyPageTab="history",isLiffReady=false;
 let activeAction="clockin",enteredPin="",isVerifyingPin=false,editingSessionId=null,editingStaffId=null,autoLockTimer=null,resultPopupTimer=null;
 const initD=new Date();
@@ -765,22 +780,27 @@ function saveAll(notifyEvent=null){
   }
 }
 
-async function syncFromCloud(){
-  if(!GAS_URL){setSyncPill("📱 ローカル","");return;}
+let cloudSyncPromise=null;
+function syncFromCloud(){
+  if(!GAS_URL){setSyncPill("📱 ローカル","");return Promise.resolve();}
   setSyncPill("🔄 読込中...","syncing");
-  try{
-    const res=await fetch(GAS_URL),data=await res.json();
-    if(data&&!data.empty){
-      if(Array.isArray(data.staffList))staffList=data.staffList;
-      if(Array.isArray(data.shiftList))shiftList=data.shiftList;
-      if(Array.isArray(data.sessions))sessions=data.sessions;
-      if(data.adminPin)adminPin=data.adminPin;
-      checkMidnightDoneReset();syncSessionPays();saveLocalCache();renderAll();
-      setSyncPill("☁️ 同期済","synced");
-    }else{
-      saveAll();
-    }
-  }catch(e){setSyncPill("⚠️ オフライン","");}
+  cloudSyncPromise=(async()=>{
+    try{
+      const res=await fetch(GAS_URL),data=await res.json();
+      if(data&&!data.empty){
+        if(Array.isArray(data.staffList))staffList=data.staffList;
+        if(Array.isArray(data.shiftList))shiftList=data.shiftList;
+        if(Array.isArray(data.sessions))sessions=data.sessions;
+        if(data.adminPin!==undefined&&data.adminPin!==null&&String(data.adminPin).trim()!=="")adminPin=data.adminPin;
+        normalizeAllPins();
+        checkMidnightDoneReset();syncSessionPays();saveLocalCache();renderAll();
+        setSyncPill("☁️ 同期済","synced");
+      }else{
+        saveAll();
+      }
+    }catch(e){setSyncPill("⚠️ オフライン","");}
+  })();
+  return cloudSyncPromise;
 }
 
 function updateClock(){
@@ -1067,7 +1087,7 @@ function saveStaffModal(retroactiveAll=false){
 
   if(!name)return document.getElementById("staffModalError").textContent="お名前を入力してください";
   if(!/^\d{4}$/.test(pin))return document.getElementById("staffModalError").textContent="PINは4桁の半角数字で入力してください";
-  if(staffList.some(s=>s.pin===pin&&s.id!==editingStaffId))return document.getElementById("staffModalError").textContent="このPINは他のスタッフに使用されています";
+  if(staffList.some(s=>normalizePin(s.pin)===pin&&s.id!==editingStaffId))return document.getElementById("staffModalError").textContent="このPINは他のスタッフに使用されています";
 
   if(editingStaffId){
     const st=staffList.find(s=>s.id===editingStaffId);
@@ -1179,11 +1199,25 @@ function backspacePin(){if(isVerifyingPin)return;enteredPin=enteredPin.slice(0,-
 function clearPin(){if(isVerifyingPin)return;enteredPin="";document.getElementById("pinError").textContent="";updatePinDots();}
 
 async function verifyPin(){
+  normalizeAllPins();
   if(activeAction==="admin"){
-    if(enteredPin!==adminPin){playFeedbackSound("warn");document.getElementById("pinError").textContent="管理者PINが正しくありません";enteredPin="";updatePinDots();return;}
+    if(enteredPin!==normalizePin(adminPin)){
+      document.getElementById("pinError").textContent="データ同期確認中...";
+      if(cloudSyncPromise)await cloudSyncPromise;
+      else await syncFromCloud();
+      normalizeAllPins();
+    }
+    if(enteredPin!==normalizePin(adminPin)){playFeedbackSound("warn");document.getElementById("pinError").textContent="管理者PINが正しくありません";enteredPin="";updatePinDots();return;}
     isAdminUnlocked=true;closePinModal();switchView("admin");resetAutoLockTimer();showBanner("認証成功","マスター管理画面を開きました");return;
   }
-  const st=staffList.find(s=>s.pin===enteredPin);
+  let st=staffList.find(s=>normalizePin(s.pin)===enteredPin);
+  if(!st){
+    document.getElementById("pinError").textContent="データ同期確認中...";
+    if(cloudSyncPromise)await cloudSyncPromise;
+    else await syncFromCloud();
+    normalizeAllPins();
+    st=staffList.find(s=>normalizePin(s.pin)===enteredPin);
+  }
   if(!st){playFeedbackSound("warn");document.getElementById("pinError").textContent="PINコードが一致しません";enteredPin="";updatePinDots();return;}
   if(activeAction==="personal_mypage"){
     loggedInPersonalId=st.id;closePinModal();switchView("mypage");switchMyPageTab(pendingMyPageTab);resetAutoLockTimer();
