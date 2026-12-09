@@ -30,6 +30,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .sync-pill{font-size:10px;font-weight:700;padding:3px 8px;border-radius:var(--rpl);background:rgba(148,163,184,0.14);color:var(--sub);white-space:nowrap}
 .sync-pill.synced{background:rgba(16,185,129,0.2);color:#6ee7b7}
 .sync-pill.syncing{background:rgba(56,189,248,0.2);color:#7dd3fc}
+.sync-pill.err{background:rgba(248,113,113,0.22);color:#fca5a5}
 .nav-pills{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pill-btn{appearance:none;border:1px solid var(--bdr);background:var(--elev);color:var(--sub);font-family:inherit;font-size:13px;font-weight:700;height:42px;padding:0 10px;border-radius:var(--rpl);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;transition:all .15s}
 .pill-btn.active{color:#061018;background:linear-gradient(135deg,#34d399,#22d3ee);border-color:transparent;box-shadow:0 4px 14px rgba(34,211,238,0.25)}
@@ -431,7 +432,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
         <button type="button" class="secondary-btn" style="width:100%" onclick="changeAdminPin()">管理者PIN変更</button>
       </div>
       <div class="grid-2-btns">
-        <button type="button" class="secondary-btn" onclick="syncFromCloud()">☁️ データ再読込</button>
+        <button type="button" class="secondary-btn" onclick="syncFromCloud(true)">☁️ データ再読込</button>
         <button type="button" class="secondary-btn" onclick="confirmResetTodayStatus()">出勤状態を未出勤に戻す</button>
       </div>
       <button type="button" class="danger-btn" style="width:100%" onclick="confirmWipeAllDataClean()">🗑️ テストデータ・履歴・シフトを全消去して初期化する</button>
@@ -770,23 +771,45 @@ function saveLocalCache(){
   }catch(e){}
 }
 
-function saveAll(notifyEvent=null){
+let isSavingToCloud=false;
+async function saveAll(notifyEvent=null){
   syncSessionPays();
   saveLocalCache();
-  if(GAS_URL){
-    setSyncPill("🔄 同期中...","syncing");
-    fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({staffList,shiftList,sessions,adminPin,notifyEvent})})
-      .then(()=>setSyncPill("☁️ 同期済","synced")).catch(()=>setSyncPill("⚠️ 同期確認",""));
+  if(!GAS_URL)return true;
+  isSavingToCloud=true;
+  setSyncPill("🔄 保存中...","syncing");
+  try{
+    const res=await fetch(GAS_URL,{
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      redirect:"follow",
+      cache:"no-store",
+      body:JSON.stringify({staffList,shiftList,sessions,adminPin,notifyEvent})
+    });
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    setSyncPill("☁️ 同期済","synced");
+    return true;
+  }catch(e){
+    console.warn("GAS save error:",e);
+    setSyncPill("⚠️ 保存失敗","err");
+    showBanner("クラウド保存エラー","スプレッドシートへの保存に失敗しました。通信環境とGAS設定を確認してください。",true);
+    return false;
+  }finally{
+    isSavingToCloud=false;
   }
 }
 
 let cloudSyncPromise=null;
-function syncFromCloud(){
+function syncFromCloud(showResultBanner=false){
   if(!GAS_URL){setSyncPill("📱 ローカル","");return Promise.resolve();}
+  if(isSavingToCloud)return Promise.resolve();
   setSyncPill("🔄 読込中...","syncing");
+  const urlWithNoCache=GAS_URL+(GAS_URL.includes("?")?"&":"?")+"t="+Date.now();
   cloudSyncPromise=(async()=>{
     try{
-      const res=await fetch(GAS_URL),data=await res.json();
+      const res=await fetch(urlWithNoCache,{method:"GET",cache:"no-store",redirect:"follow"});
+      if(!res.ok)throw new Error("HTTP "+res.status);
+      const data=await res.json();
       if(data&&!data.empty){
         if(Array.isArray(data.staffList))staffList=data.staffList;
         if(Array.isArray(data.shiftList))shiftList=data.shiftList;
@@ -795,10 +818,16 @@ function syncFromCloud(){
         normalizeAllPins();
         checkMidnightDoneReset();syncSessionPays();saveLocalCache();renderAll();
         setSyncPill("☁️ 同期済","synced");
+        if(showResultBanner)showBanner("再読込完了",`クラウドから最新データを読み込みました（スタッフ${staffList.length}名）`);
       }else{
-        saveAll();
+        setSyncPill("☁️ 同期済","synced");
+        if(showResultBanner)showBanner("同期確認","クラウド上に登録データはありません（0名）");
       }
-    }catch(e){setSyncPill("⚠️ オフライン","");}
+    }catch(e){
+      console.warn("GAS load error:",e);
+      setSyncPill("⚠️ 読込失敗","err");
+      if(showResultBanner)showBanner("読込エラー","スプレッドシートからのデータ取得に失敗しました。",true);
+    }
   })();
   return cloudSyncPromise;
 }
@@ -1078,7 +1107,7 @@ function openStaffModal(id){
 }
 function closeStaffModal(){document.getElementById("staffModal").classList.remove("open");editingStaffId=null;}
 
-function saveStaffModal(retroactiveAll=false){
+async function saveStaffModal(retroactiveAll=false){
   const name=document.getElementById("editStaffName").value.trim();
   const role=document.getElementById("editStaffRole").value.trim()||"スタッフ";
   const wage=Math.max(0,parseInt(document.getElementById("editStaffWage").value,10)||0);
@@ -1137,7 +1166,9 @@ function saveStaffModal(retroactiveAll=false){
     });
     showBanner("スタッフ追加",`${name} さん（時給¥${wage.toLocaleString()} / PIN:${pin}）を登録しました`);
   }
-  saveAll();renderAll();closeStaffModal();
+  renderAll();closeStaffModal();
+  const ok=await saveAll();
+  if(ok)showBanner("クラウド保存完了",`${name} さんの登録・変更を全端末へ反映しました（PIN: ${pin}）`);
 }
 
 function openEditSessionModal(id){
@@ -1392,13 +1423,15 @@ function showBanner(b,d,w=false){const el=document.getElementById("actionBanner"
 function applyQueryAction(){
   const a=new URLSearchParams(window.location.search).get("action")||sessionStorage.getItem("myumyu_pending_action");
   sessionStorage.removeItem("myumyu_pending_action");
+  if(isAdminUnlocked||loggedInPersonalId)return;
   if(a==="clockin"||a==="clockout"||a==="break"){switchView("staff");openPinModal(a);}
   else if(a==="history")requestMyPage("history");
   else if(a==="shift")requestMyPage("shift");
   else if(a==="admin")requestAdminAccess();
 }
 
-checkMidnightDoneReset();updateClock();setInterval(updateClock,1000);renderAll();initLiffSDK();syncFromCloud();
+window.addEventListener("pageshow",()=>{syncFromCloud(false);});
+checkMidnightDoneReset();updateClock();setInterval(updateClock,1000);renderAll();initLiffSDK();syncFromCloud(false);
 </script>
 </body>
 </html>
