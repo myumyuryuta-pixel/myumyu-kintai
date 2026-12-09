@@ -170,6 +170,40 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .result-time{font-family:"Inter",monospace;font-size:38px;font-weight:800;color:#fff;letter-spacing:-0.02em;margin:4px 0 8px}
 .result-detail{font-size:13.5px;font-weight:600;color:#e2e8f0;line-height:1.5;background:rgba(0,0,0,0.28);border-radius:12px;padding:10px 12px;margin-bottom:16px}
 .result-ok-btn{appearance:none;width:100%;border:none;border-radius:14px;padding:13px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;background:#fff;color:#0f172a;box-shadow:0 6px 18px rgba(0,0,0,0.25)}
+
+.sim-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#070c17;padding:4px;border-radius:10px;border:1px solid var(--bdr)}
+.sim-mode-btn{appearance:none;border:none;background:transparent;color:var(--sub);font-family:inherit;font-size:11.5px;font-weight:800;height:34px;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.sim-mode-btn.active{background:linear-gradient(135deg,rgba(16,185,129,0.26),rgba(34,211,238,0.22));color:#6ee7b7;border:1px solid rgba(52,211,153,0.4)}
+.sim-breakdown-box{background:rgba(10,16,29,0.85);border:1px solid var(--bdr);border-radius:10px;padding:10px 11px;font-size:11.5px;color:var(--sub);display:flex;flex-direction:column;gap:5px;line-height:1.45}
+.sim-breakdown-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sim-quick-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.sim-chip{appearance:none;border:1px solid var(--bdr);background:var(--elev);color:#cbd5e1;font-family:"Inter",inherit;font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px;cursor:pointer}
+.sim-chip:active{background:#34d399;color:#061018}
+.sim-range-helper{background:rgba(10,16,29,0.75);border:1px dashed rgba(148,163,184,0.26);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.sim-result-card{background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(14,165,233,0.12));border:1px solid rgba(52,211,153,0.35);border-radius:11px;padding:11px 12px;display:flex;flex-direction:column;gap:6px}
+.sim-result-sub{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#cbd5e1;padding-bottom:6px;border-bottom:1px solid rgba(148,163,184,0.16)}
+.sim-result-main{display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+.admin-legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend-pill{appearance:none;border:1px solid var(--bdr);background:var(--inp);color:var(--txt);font-family:inherit;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.legend-pill.active{border-color:#34d399;background:rgba(16,185,129,0.16);color:#6ee7b7}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.admin-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.admin-cal-cell{appearance:none;border:1px solid var(--bdr);background:var(--inp);color:var(--txt);min-height:68px;padding:4px 3px;border-radius:10px;font-family:inherit;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;cursor:pointer;overflow:hidden;text-align:left}
+.admin-cal-cell.empty{border:none;background:transparent;cursor:default;min-height:0}
+.admin-cal-cell.today{border-color:rgba(56,189,248,0.75);background:rgba(14,165,233,0.08)}
+.admin-cal-cell.selected{border:2px solid #34d399;background:rgba(16,185,129,0.13);box-shadow:0 0 0 2px rgba(16,185,129,0.18)}
+.admin-cal-top{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 1px;margin-bottom:1px}
+.admin-cal-day{font-family:"Inter",sans-serif;font-size:11.5px;font-weight:800;color:#e2e8f0;line-height:1}
+.admin-cal-day.sun{color:#f87171}
+.admin-cal-day.sat{color:#60a5fa}
+.admin-cal-cnt{font-family:"Inter",sans-serif;font-size:9px;font-weight:800;color:#052e16;background:#34d399;padding:1px 4px;border-radius:99px;line-height:1.1}
+.admin-cal-chip{font-size:9.5px;font-weight:700;line-height:1.2;padding:2px 3px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;display:block}
+.admin-cal-more{font-size:9px;font-weight:700;color:var(--sub);text-align:center;line-height:1.1}
+.admin-day-panel{background:rgba(10,16,29,0.9);border:1px solid rgba(52,211,153,0.32);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.admin-day-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.admin-day-title{font-size:13.5px;font-weight:800;color:#f8fafc}
+.admin-unregistered{font-size:11px;color:var(--sub);background:rgba(148,163,184,0.08);border-radius:8px;padding:7px 9px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -272,17 +306,88 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
             <div class="summary-box"><div class="summary-label">月間給料目安</div><div class="summary-val" id="personalTotalPay">¥0</div></div>
           </div>
           <div class="calc-box">
-            <div style="font-size:12.5px;font-weight:700;color:#e2e8f0">🧮 給料見込みシミュレーター</div>
-            <div class="form-row-2">
-              <div><label class="form-label">あと働く時間（h）</label><input type="number" step="0.5" min="0" id="simExtraHoursInput" class="form-input" value="8" oninput="runPersonalCalc()" /></div>
-              <div><label class="form-label">現在の時給（円）</label><input type="number" id="simWageReadonly" class="form-input" readonly style="opacity:0.75" /></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div style="font-size:13px;font-weight:800;color:#e2e8f0">🧮 給料見込みシミュレーター</div>
+              <span style="font-size:10.5px;color:#6ee7b7;font-weight:700" id="simActiveModeBadge">シフト連動中</span>
             </div>
-            <div class="sim-result-row">
-              <div>
-                <div style="font-size:11px;color:var(--sub)">追加分（+<span id="simExtraPayText">¥0</span>）を含めた</div>
-                <div style="font-size:12.5px;font-weight:700;color:#f8fafc">この月の合計見込み額</div>
+
+            <div class="sim-mode-tabs">
+              <button type="button" class="sim-mode-btn active" id="simModeShiftBtn" onclick="setSimMode('shift')">📅 シフトから自動反映</button>
+              <button type="button" class="sim-mode-btn" id="simModeManualBtn" onclick="setSimMode('manual')">✍️ 自分で時間指定</button>
+            </div>
+
+            <!-- モードA：登録シフトから自動反映 -->
+            <div id="simPanelShift" style="display:flex;flex-direction:column;gap:8px">
+              <div class="form-row-2">
+                <div>
+                  <label class="form-label">集計するシフト範囲</label>
+                  <select id="simShiftScope" class="form-select" style="font-size:12.5px;padding:8px 9px" onchange="runPersonalCalc()">
+                    <option value="remaining">実績 ＋ これからの予定</option>
+                    <option value="all_shifts">この月のシフト全体で試算</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label">想定休憩の差し引き</label>
+                  <select id="simShiftBreakRule" class="form-select" style="font-size:12.5px;padding:8px 9px" onchange="saveSimBreakRule()">
+                    <option value="none">差し引きなし (0分)</option>
+                    <option value="over6_60">6h超の枠は60分引く</option>
+                    <option value="over6_45">6h超の枠は45分引く</option>
+                    <option value="each_60">毎枠 60分引く</option>
+                    <option value="each_45">毎枠 45分引く</option>
+                  </select>
+                </div>
               </div>
-              <span style="font-size:19px;font-weight:800;color:#6ee7b7;font-family:'Inter',sans-serif" id="simTotalProjectedPay">¥0</span>
+              <div class="sim-breakdown-box" id="simShiftBreakdown"></div>
+            </div>
+
+            <!-- モードB：自分で時間・時間帯を指定して計算 -->
+            <div id="simPanelManual" class="is-hidden" style="display:flex;flex-direction:column;gap:10px">
+              <div class="sim-range-helper">
+                <div style="font-size:11.5px;font-weight:700;color:#cbd5e1">⏱️ 時間帯×日数から自動セット（任意）</div>
+                <div class="form-row-2">
+                  <div><label class="form-label">開始時刻</label><input type="time" id="simRangeStart" class="form-input" style="padding:8px 10px;font-size:14px" value="09:00" oninput="updateSimRangePreview()" /></div>
+                  <div><label class="form-label">終了時刻</label><input type="time" id="simRangeEnd" class="form-input" style="padding:8px 10px;font-size:14px" value="18:00" oninput="updateSimRangePreview()" /></div>
+                </div>
+                <div class="form-row-2">
+                  <div><label class="form-label">休憩（分）</label><input type="number" id="simRangeBreak" class="form-input" style="padding:8px 10px;font-size:14px" value="60" min="0" step="15" oninput="updateSimRangePreview()" /></div>
+                  <div><label class="form-label">日数（日）</label><input type="number" id="simRangeDays" class="form-input" style="padding:8px 10px;font-size:14px" value="1" min="1" step="1" oninput="updateSimRangePreview()" /></div>
+                </div>
+                <button type="button" class="secondary-btn" id="simApplyRangeBtn" style="width:100%;color:#67e8f9;border-color:rgba(103,232,249,0.35)" onclick="applySimTimeRange()">👇 この時間帯（8.00h）を下の計算時間に反映</button>
+              </div>
+
+              <div class="form-row-2">
+                <div>
+                  <label class="form-label">指定する時間（h）</label>
+                  <input type="number" step="0.25" min="0" id="simExtraHoursInput" class="form-input" value="8" oninput="runPersonalCalc()" />
+                </div>
+                <div>
+                  <label class="form-label">計算する時給（円）</label>
+                  <input type="number" step="10" min="0" id="simWageReadonly" class="form-input" oninput="runPersonalCalc()" />
+                </div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--sub)">ワンタップ時間指定：</div>
+                <div class="sim-quick-chips">
+                  <button type="button" class="sim-chip" onclick="setManualSimHours(4)">4h</button>
+                  <button type="button" class="sim-chip" onclick="setManualSimHours(8)">8h</button>
+                  <button type="button" class="sim-chip" onclick="setManualSimHours(20)">20h</button>
+                  <button type="button" class="sim-chip" onclick="setManualSimHours(40)">40h</button>
+                  <button type="button" class="sim-chip" onclick="setManualSimHours(80)">80h</button>
+                  <button type="button" class="sim-chip" onclick="copyShiftHoursToManual()">📅 シフト時間をコピー</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 共通計算結果カード -->
+            <div class="sim-result-card">
+              <div class="sim-result-sub">
+                <span id="simExtraLabelText">シフト予定分の給料</span>
+                <strong style="color:#67e8f9;font-family:'Inter',sans-serif" id="simExtraPayText">+¥0</strong>
+              </div>
+              <div class="sim-result-main">
+                <div style="font-size:12.5px;font-weight:800;color:#f8fafc" id="simTotalLabelText">確定実績＋シフト予定 合計見込み</div>
+                <span style="font-size:20px;font-weight:800;color:#6ee7b7;font-family:'Inter',sans-serif" id="simTotalProjectedPay">¥0</span>
+              </div>
             </div>
           </div>
         </section>
@@ -339,6 +444,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 
         <section class="section-card">
           <h2 class="section-title" id="myMonthShiftListTitle">あなたの登録済みシフト</h2>
+          <div class="sim-breakdown-box" id="myShiftMonthSummary"></div>
           <div class="log-list" id="myShiftList"></div>
         </section>
       </div>
@@ -417,12 +523,46 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
     <section class="section-card" style="margin-bottom:14px">
       <div class="section-header-row">
         <div class="section-header-text">
-          <h2 class="section-title">📅 全体シフト管理（管理者用）</h2>
-          <p class="section-desc">全スタッフの登録シフト確認・代理追加・削除</p>
+          <h2 class="section-title">📅 全体シフト管理カレンダー</h2>
+          <p class="section-desc">日付をタップして出勤メンバー確認・シフト追加・編集</p>
         </div>
-        <button type="button" class="secondary-btn" onclick="openAdminShiftModal()">＋ シフト追加</button>
+        <button type="button" class="primary-btn" style="padding:9px 12px;font-size:12px" onclick="openAdminShiftModal(adminSelectedDate, null)">＋ シフト追加</button>
       </div>
-      <div class="log-list" id="adminAllShiftList"></div>
+
+      <div class="month-switcher">
+        <button type="button" class="cal-nav-btn" onclick="moveAdminCalMonth(-1)">◀</button>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="month-switcher-label" id="adminShiftMonthLabel"></span>
+          <button type="button" class="secondary-btn" style="padding:4px 8px;font-size:10.5px" onclick="jumpAdminCalToday()">今月</button>
+        </div>
+        <button type="button" class="cal-nav-btn" onclick="moveAdminCalMonth(1)">▶</button>
+      </div>
+
+      <div class="summary-grid-3">
+        <div class="summary-box"><div class="summary-label">出勤シフト枠数</div><div class="summary-val amber" id="admShiftTotalCount">0枠</div></div>
+        <div class="summary-box"><div class="summary-label">シフト総時間</div><div class="summary-val cyan" id="admShiftTotalHours">0.0h</div></div>
+        <div class="summary-box"><div class="summary-label">概算シフト人件費</div><div class="summary-val" id="admShiftTotalPay">¥0</div></div>
+      </div>
+
+      <select id="adminShiftStaffFilter" class="form-select" onchange="renderAdminShifts()"></select>
+      <div class="admin-legend" id="adminStaffLegend"></div>
+
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab-btn active" id="admShiftViewCalBtn" onclick="setAdminShiftView('cal')">📅 カレンダー表示</button>
+        <button type="button" class="sub-tab-btn" id="admShiftViewListBtn" onclick="setAdminShiftView('list')">📋 月間一覧リスト</button>
+      </div>
+
+      <div id="adminShiftCalWrap" style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <div class="cal-weekdays"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+          <div class="admin-cal-grid" id="adminShiftCalGrid"></div>
+        </div>
+        <div class="admin-day-panel" id="adminShiftDayDetail"></div>
+      </div>
+
+      <div id="adminShiftListWrap" class="is-hidden">
+        <div class="log-list" id="adminAllShiftList"></div>
+      </div>
     </section>
 
     <section class="section-card">
@@ -440,7 +580,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理 v6.2</span>
+    <span>MYUMYU 勤怠管理 v7.0</span>
     <button type="button" class="admin-footer-btn" onclick="requestAdminAccess()">🔒 マスター管理</button>
   </footer>
 </div>
@@ -527,24 +667,38 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
   </div>
 </div>
 
-<!-- 管理者用：代理シフト追加モーダル -->
+<!-- 管理者用：代理シフト追加・編集モーダル -->
 <div class="modal-overlay" id="adminShiftModal">
   <div class="modal-card">
-    <div class="modal-title" style="margin-bottom:14px">シフトを追加（管理者用）</div>
+    <div class="modal-title" id="admShiftModalTitle" style="margin-bottom:12px">シフトを追加（管理者用）</div>
     <div class="form-row-2">
       <div class="form-group"><label class="form-label">日付</label><input type="date" id="admShiftDate" class="form-input" /></div>
       <div class="form-group"><label class="form-label">スタッフ</label><select id="admShiftStaff" class="form-select"></select></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ワンタップ時間帯プリセット</label>
+      <div class="preset-grid">
+        <button type="button" class="preset-btn" onclick="applyAdminShiftPreset('09:00','17:00','早番')">早番 9-17</button>
+        <button type="button" class="preset-btn" onclick="applyAdminShiftPreset('11:00','19:00','中番')">中番 11-19</button>
+        <button type="button" class="preset-btn" onclick="applyAdminShiftPreset('13:00','21:00','遅番')">遅番 13-21</button>
+        <button type="button" class="preset-btn" onclick="applyAdminShiftPreset('09:00','18:00','通し')">通し 9-18</button>
+        <button type="button" class="preset-btn" onclick="applyAdminShiftPreset('10:00','16:00','時短')">時短 10-16</button>
+        <button type="button" class="preset-btn off-btn" onclick="applyAdminShiftPreset('','','休み希望')">休み希望</button>
+      </div>
     </div>
     <div class="form-row-2">
       <div class="form-group"><label class="form-label">開始時間</label><input type="time" id="admShiftStart" class="form-input" value="09:00" /></div>
       <div class="form-group"><label class="form-label">終了時間</label><input type="time" id="admShiftEnd" class="form-input" value="18:00" /></div>
     </div>
     <div class="form-group"><label class="form-label">メモ（任意）</label><input type="text" id="admShiftMemo" class="form-input" placeholder="例：ランチ枠、ディナー枠など" /></div>
-    <div class="grid-2-btns" style="margin-bottom:10px">
+    <div id="admShiftNewBtns" class="grid-2-btns" style="margin-bottom:10px">
       <button type="button" class="primary-btn" onclick="saveAdminShift(true)">上書き登録</button>
       <button type="button" class="secondary-btn" onclick="saveAdminShift(false)">＋2枠目を追加</button>
     </div>
-    <button type="button" class="modal-close-btn" onclick="document.getElementById('adminShiftModal').classList.remove('open')">キャンセル</button>
+    <div id="admShiftEditBtns" class="is-hidden" style="margin-bottom:10px">
+      <button type="button" class="primary-btn" style="width:100%" onclick="saveAdminShift(true)">変更を保存する</button>
+    </div>
+    <button type="button" class="modal-close-btn" onclick="closeAdminShiftModal()">キャンセル</button>
   </div>
 </div>
 
@@ -608,6 +762,47 @@ let activeAction="clockin",enteredPin="",isVerifyingPin=false,editingSessionId=n
 const initD=new Date();
 let calYear=initD.getFullYear(),calMonth=initD.getMonth(),reportYear=initD.getFullYear(),reportMonth=initD.getMonth();
 let selectedDates=new Set([getTodayISO()]),isOffMode=false,currentPersonalBasePay=0;
+let simMode="shift",lastLoggedSimStaffId=null,lastAutoShiftHours=0;
+let adminCalYear=initD.getFullYear(),adminCalMonth=initD.getMonth(),adminSelectedDate=getTodayISO(),adminShiftViewMode="cal",editingAdminShiftId=null,admIsOffMode=false;
+const KEY_SIM_BREAK="myumyu_sim_break_rule_v7";
+const STAFF_PALETTE=[
+  {bg:"rgba(16,185,129,0.24)",bdr:"rgba(52,211,153,0.5)",txt:"#6ee7b7",dot:"#10b981"},
+  {bg:"rgba(14,165,233,0.24)",bdr:"rgba(56,189,248,0.5)",txt:"#7dd3fc",dot:"#38bdf8"},
+  {bg:"rgba(168,85,247,0.24)",bdr:"rgba(192,132,252,0.5)",txt:"#d8b4fe",dot:"#c084fc"},
+  {bg:"rgba(245,158,11,0.24)",bdr:"rgba(251,191,36,0.5)",txt:"#fde68a",dot:"#fbbf24"},
+  {bg:"rgba(236,72,153,0.24)",bdr:"rgba(244,114,182,0.5)",txt:"#f9a8d4",dot:"#f472b6"},
+  {bg:"rgba(99,102,241,0.26)",bdr:"rgba(129,140,248,0.5)",txt:"#c7d2fe",dot:"#818cf8"}
+];
+function escHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function getStaffColor(name){
+  const idx=staffList.findIndex(s=>s.name===name);
+  if(idx>=0)return STAFF_PALETTE[idx%STAFF_PALETTE.length];
+  let h=0;for(let i=0;i<String(name).length;i++)h=(h*31+String(name).charCodeAt(i))>>>0;
+  return STAFF_PALETTE[h%STAFF_PALETTE.length];
+}
+function calcShiftRawMin(start,end){
+  if(!start||!end)return 0;
+  const p1=start.split(":").map(Number),p2=end.split(":").map(Number);
+  if(p1.length<2||p2.length<2||Number.isNaN(p1[0])||Number.isNaN(p2[0]))return 0;
+  let df=(p2[0]*60+p2[1])-(p1[0]*60+p1[1]);
+  if(df<=0)df+=1440;
+  return df;
+}
+function calcShiftNetMinWithRule(start,end,rule){
+  const raw=calcShiftRawMin(start,end);
+  if(raw<=0)return 0;
+  let br=0;
+  if(rule==="over6_60"&&raw>360)br=60;
+  else if(rule==="over6_45"&&raw>360)br=45;
+  else if(rule==="each_60")br=60;
+  else if(rule==="each_45")br=45;
+  return Math.max(0,raw-br);
+}
+function formatShortTimeRange(start,end){
+  if(!start||!end)return "";
+  const fmt=t=>{const[h,m]=t.split(":");return m==="00"?String(Number(h)):`${Number(h)}:${m}`;};
+  return `${fmt(start)}-${fmt(end)}`;
+}
 
 function getEffectiveWageForDate(st,dateStr){
   if(!st)return 1100;
@@ -735,7 +930,7 @@ function forceAutoLock(reason){
   if(!isAdminUnlocked&&!loggedInPersonalId)return;
   isAdminUnlocked=false;loggedInPersonalId=null;
   closeStaffModal();closeEditSessionModal();
-  document.getElementById("adminShiftModal").classList.remove("open");closeConfirmModal();
+  closeAdminShiftModal();closeConfirmModal();
   switchView("staff");
   if(reason)showBanner("自動ロック",reason);
 }
@@ -912,10 +1107,54 @@ function switchMyPageTab(tab){
 }
 function logoutMyPage(){loggedInPersonalId=null;renderMyPage();switchView("staff");showBanner("ロック完了","マイページをロックしました");}
 
+function setSimMode(mode){
+  simMode=(mode==="manual")?"manual":"shift";
+  document.getElementById("simModeShiftBtn").classList.toggle("active",simMode==="shift");
+  document.getElementById("simModeManualBtn").classList.toggle("active",simMode==="manual");
+  document.getElementById("simPanelShift").classList.toggle("is-hidden",simMode!=="shift");
+  document.getElementById("simPanelManual").classList.toggle("is-hidden",simMode!=="manual");
+  document.getElementById("simActiveModeBadge").textContent=simMode==="shift"?"シフト自動連動中":"自由時間計算中";
+  if(simMode==="manual")updateSimRangePreview();
+  runPersonalCalc();
+}
+function saveSimBreakRule(){
+  const v=document.getElementById("simShiftBreakRule").value;
+  try{localStorage.setItem(KEY_SIM_BREAK,v);}catch(e){}
+  runPersonalCalc();
+}
+function updateSimRangePreview(){
+  const st=document.getElementById("simRangeStart").value;
+  const en=document.getElementById("simRangeEnd").value;
+  const br=Math.max(0,parseInt(document.getElementById("simRangeBreak").value,10)||0);
+  const days=Math.max(1,parseInt(document.getElementById("simRangeDays").value,10)||1);
+  const raw=calcShiftRawMin(st,en);
+  const netHrs=(Math.max(0,raw-br)*days)/60;
+  document.getElementById("simApplyRangeBtn").textContent=`👇 この時間帯（${netHrs.toFixed(2)}h）を下の計算時間に反映`;
+  return netHrs;
+}
+function applySimTimeRange(){
+  const hrs=updateSimRangePreview();
+  document.getElementById("simExtraHoursInput").value=Number(hrs.toFixed(2));
+  runPersonalCalc();
+}
+function setManualSimHours(h){
+  document.getElementById("simExtraHoursInput").value=h;
+  runPersonalCalc();
+}
+function copyShiftHoursToManual(){
+  document.getElementById("simExtraHoursInput").value=Number(lastAutoShiftHours.toFixed(2));
+  runPersonalCalc();
+}
+
 function renderMyPage(){
   const lk=document.getElementById("mypageLockedCard"),ct=document.getElementById("mypageContent"),st=staffList.find(s=>s.id===loggedInPersonalId);
   if(!st){lk.classList.remove("is-hidden");ct.classList.add("is-hidden");return;}
   lk.classList.add("is-hidden");ct.classList.remove("is-hidden");
+
+  const savedRule=localStorage.getItem(KEY_SIM_BREAK);
+  if(savedRule&&document.getElementById("simShiftBreakRule")){
+    document.getElementById("simShiftBreakRule").value=savedRule;
+  }
 
   document.getElementById("personalPageTitle").textContent=`👤 ${st.name} さん`;
   document.getElementById("myShiftFormTitle").textContent=`📅 ${st.name} さんのシフト登録`;
@@ -931,14 +1170,21 @@ function renderMyPage(){
   document.getElementById("personalWageDisplay").textContent=`¥${wage.toLocaleString()}`;
   document.getElementById("personalTotalHours").textContent=`${hrs.toFixed(2)}h`;
   document.getElementById("personalTotalPay").textContent=`¥${pay.toLocaleString()}`;
-  document.getElementById("simWageReadonly").value=wage;runPersonalCalc();
+
+  const wageInput=document.getElementById("simWageReadonly");
+  if(lastLoggedSimStaffId!==st.id||!wageInput.value){
+    wageInput.value=wage;
+    lastLoggedSimStaffId=st.id;
+  }
+  updateSimRangePreview();
+  runPersonalCalc();
 
   document.getElementById("personalSessionList").innerHTML=myS.length?myS.map(s=>{
     const rowWage=(typeof s.wageUsed==="number"&&!Number.isNaN(s.wageUsed))?s.wageUsed:wage;
     const rowPay=computeSessionPay(s);
     return `<div class="log-row"><div><div class="staff-name">${s.date.slice(5).replace("-","/")}（${s.inTime}〜${s.outTime}）</div>
     <div class="staff-role">実働 ${((s.workMin||0)/60).toFixed(2)}h（休憩${s.breakMin}分）× 時給¥${rowWage.toLocaleString()}</div>
-    ${s.memo?`<span class="memo-tag">📝 ${s.memo}</span>`:""}</div>
+    ${s.memo?`<span class="memo-tag">📝 ${escHtml(s.memo)}</span>`:""}</div>
     <span class="status-badge badge-working">¥${rowPay.toLocaleString()}</span></div>`;
   }).join("")
     :`<div class="empty-box">${ymLbl}の退勤済みデータはまだありません。</div>`;
@@ -966,10 +1212,25 @@ function renderMyCalendar(st){
 
   const ym=`${calYear}-${String(calMonth+1).padStart(2,"0")}`;
   const mShifts=shiftList.filter(s=>s.name===st.name&&s.date.startsWith(ym)).sort((a,b)=>a.date.localeCompare(b.date)||(a.start||"").localeCompare(b.start||""));
-  document.getElementById("myShiftList").innerHTML=mShifts.length?mShifts.map(s=>`
-    <div class="log-row"><div><div class="staff-name">${s.date.slice(5).replace("-","/")}</div>
-    <div class="staff-role">${s.isOff?'休み希望':`${s.start} 〜 ${s.end}`}${s.memo&&!s.isOff?" / "+s.memo:""}</div></div>
-    <button type="button" class="danger-btn" onclick="confirmDeleteShift(${s.id})">削除</button></div>`).join("")
+  const rule=document.getElementById("simShiftBreakRule")?document.getElementById("simShiftBreakRule").value:"none";
+  const activeShifts=mShifts.filter(s=>!s.isOff&&s.start&&s.end);
+  const offCount=mShifts.filter(s=>s.isOff).length;
+  let calMin=0,calPay=0;
+  activeShifts.forEach(s=>{
+    const m=calcShiftNetMinWithRule(s.start,s.end,rule);
+    calMin+=m;
+    calPay+=Math.round((m/60)*getEffectiveWageForDate(st,s.date));
+  });
+  document.getElementById("myShiftMonthSummary").innerHTML=`
+    <div class="sim-breakdown-row"><span>${mStr}の出勤予定：<strong>${activeShifts.length}枠</strong>${offCount?`（休み希望 ${offCount}日）`:""}</span><strong style="color:#67e8f9">${(calMin/60).toFixed(2)}h</strong></div>
+    <div class="sim-breakdown-row"><span>シフト見込み給料（休憩設定反映）</span><strong style="color:#6ee7b7">¥${calPay.toLocaleString()}</strong></div>`;
+
+  document.getElementById("myShiftList").innerHTML=mShifts.length?mShifts.map(s=>{
+    const durMin=(!s.isOff&&s.start&&s.end)?calcShiftNetMinWithRule(s.start,s.end,rule):0;
+    return `<div class="log-row"><div><div class="staff-name">${s.date.slice(5).replace("-","/")}</div>
+    <div class="staff-role">${s.isOff?'休み希望':`${s.start} 〜 ${s.end}（${(durMin/60).toFixed(1)}h）`}${s.memo&&!s.isOff?" / "+escHtml(s.memo):""}</div></div>
+    <button type="button" class="danger-btn" onclick="confirmDeleteShift(${s.id})">削除</button></div>`;
+  }).join("")
     :`<div class="empty-box">この月のあなたのシフト登録はまだありません。</div>`;
 }
 
@@ -999,9 +1260,68 @@ function addMyBulkShifts(overwrite=true){
 function deleteShift(id){shiftList=shiftList.filter(s=>s.id!==id);saveAll();renderAll();}
 
 function runPersonalCalc(){
-  const w=Math.max(0,parseFloat(document.getElementById("simWageReadonly").value)||0),eh=Math.max(0,parseFloat(document.getElementById("simExtraHoursInput").value)||0);
+  const st=staffList.find(s=>s.id===loggedInPersonalId);
+  const ym=getReportYM(),ymLbl=`${reportYear}年${reportMonth+1}月`;
+  const rule=document.getElementById("simShiftBreakRule")?document.getElementById("simShiftBreakRule").value:"none";
+  const scope=document.getElementById("simShiftScope")?document.getElementById("simShiftScope").value:"remaining";
+
+  if(simMode==="shift"&&st){
+    const myS=sessions.filter(s=>(s.staffId===st.id||s.staffName===st.name)&&(s.date||"").startsWith(ym));
+    const workedMin=myS.reduce((a,s)=>a+(s.workMin||0),0);
+    const workedDates=new Set(myS.map(s=>s.date));
+    const allMonthShifts=shiftList.filter(s=>s.name===st.name&&!s.isOff&&s.start&&s.end&&(s.date||"").startsWith(ym));
+    const remShifts=allMonthShifts.filter(s=>!workedDates.has(s.date));
+
+    let allMin=0,allPay=0,remMin=0,remPay=0;
+    allMonthShifts.forEach(s=>{
+      const m=calcShiftNetMinWithRule(s.start,s.end,rule);
+      allMin+=m;allPay+=Math.round((m/60)*getEffectiveWageForDate(st,s.date));
+    });
+    remShifts.forEach(s=>{
+      const m=calcShiftNetMinWithRule(s.start,s.end,rule);
+      remMin+=m;remPay+=Math.round((m/60)*getEffectiveWageForDate(st,s.date));
+    });
+
+    const targetMin=(scope==="all_shifts")?allMin:remMin;
+    lastAutoShiftHours=targetMin/60;
+
+    const bdEl=document.getElementById("simShiftBreakdown");
+    if(allMonthShifts.length===0){
+      bdEl.innerHTML=`<div style="color:#fcd34d;font-weight:700">📅 ${ymLbl}のシフトがまだ登録されていません</div>
+        <div>「📅 シフト登録」タブで予定を登録すると、ここに自動で時間と給料が反映されます。</div>
+        <button type="button" class="secondary-btn" style="margin-top:4px;width:100%" onclick="switchMyPageTab('shift')">📅 シフト登録タブを開く →</button>`;
+    }else if(scope==="remaining"){
+      bdEl.innerHTML=`
+        <div class="sim-breakdown-row"><span>確定済みの勤務実績（${myS.length}回）</span><strong style="color:#f8fafc">${(workedMin/60).toFixed(2)}h（¥${currentPersonalBasePay.toLocaleString()}）</strong></div>
+        <div class="sim-breakdown-row"><span>これからの予定シフト（${remShifts.length}枠）</span><strong style="color:#67e8f9">+${(remMin/60).toFixed(2)}h（+¥${remPay.toLocaleString()}）</strong></div>
+        <div style="font-size:10.5px;color:var(--mut)">※${ymLbl}の全登録シフト：計${allMonthShifts.length}枠（${(allMin/60).toFixed(2)}h ／ ¥${allPay.toLocaleString()}）</div>`;
+    }else{
+      bdEl.innerHTML=`
+        <div class="sim-breakdown-row"><span>${ymLbl}の全登録シフト（${allMonthShifts.length}枠）</span><strong style="color:#67e8f9">${(allMin/60).toFixed(2)}h</strong></div>
+        <div style="font-size:10.5px;color:var(--mut)">※打刻実績とは合算せず、登録シフト全体の時間だけで月収を試算しています。</div>`;
+    }
+
+    if(scope==="remaining"){
+      document.getElementById("simExtraLabelText").textContent=`予定シフト分（${remShifts.length}枠・${(remMin/60).toFixed(2)}h）`;
+      document.getElementById("simExtraPayText").textContent=`+¥${remPay.toLocaleString()}`;
+      document.getElementById("simTotalLabelText").textContent="確定実績＋予定シフト 合計見込み";
+      document.getElementById("simTotalProjectedPay").textContent=`¥${(currentPersonalBasePay+remPay).toLocaleString()}`;
+    }else{
+      document.getElementById("simExtraLabelText").textContent=`全登録シフト時間（${allMonthShifts.length}枠）`;
+      document.getElementById("simExtraPayText").textContent=`${(allMin/60).toFixed(2)}h`;
+      document.getElementById("simTotalLabelText").textContent="登録シフト全体の月間見込み額";
+      document.getElementById("simTotalProjectedPay").textContent=`¥${allPay.toLocaleString()}`;
+    }
+    return;
+  }
+
+  // Manual Time Specification Mode
+  const w=Math.max(0,parseFloat(document.getElementById("simWageReadonly").value)||0);
+  const eh=Math.max(0,parseFloat(document.getElementById("simExtraHoursInput").value)||0);
   const ep=Math.round(w*eh);
+  document.getElementById("simExtraLabelText").textContent=`指定時間単体（${eh.toFixed(2)}h × ¥${w.toLocaleString()}）`;
   document.getElementById("simExtraPayText").textContent=`¥${ep.toLocaleString()}`;
+  document.getElementById("simTotalLabelText").textContent=`今月の実績（¥${currentPersonalBasePay.toLocaleString()}）込み合計`;
   document.getElementById("simTotalProjectedPay").textContent=`¥${(currentPersonalBasePay+ep).toLocaleString()}`;
 }
 
@@ -1041,11 +1361,213 @@ function renderAdmin(){
   if([...fEl.options].some(o=>o.value===pv))fEl.value=pv;
   renderAdminLogs();
 
-  const mShifts=shiftList.filter(s=>s.date.startsWith(ym)).sort((a,b)=>a.date.localeCompare(b.date)||(a.start||"").localeCompare(b.start||""));
-  document.getElementById("adminAllShiftList").innerHTML=mShifts.length?mShifts.map(s=>`
-    <div class="log-row"><div><div class="staff-name">${s.date.slice(5).replace("-","/")}　${s.name}</div>
-    <div class="staff-role">${s.isOff?'休み希望':`${s.start} 〜 ${s.end}`}${s.memo&&!s.isOff?" / "+s.memo:""}</div></div>
-    <button type="button" class="danger-btn" onclick="confirmDeleteShift(${s.id})">削除</button></div>`).join("")
+  const sfEl=document.getElementById("adminShiftStaffFilter");
+  if(sfEl){
+    const prevSf=sfEl.value||"ALL";
+    sfEl.innerHTML=`<option value="ALL">👥 全スタッフのシフトをカレンダー表示</option>`+staffList.map(s=>`<option value="${escHtml(s.name)}">👤 ${escHtml(s.name)} のシフトのみ表示</option>`).join("");
+    if([...sfEl.options].some(o=>o.value===prevSf))sfEl.value=prevSf;
+  }
+  renderAdminShifts();
+}
+
+function moveAdminCalMonth(d){
+  adminCalMonth+=d;
+  if(adminCalMonth<0){adminCalMonth=11;adminCalYear--;}
+  if(adminCalMonth>11){adminCalMonth=0;adminCalYear++;}
+  const ym=`${adminCalYear}-${String(adminCalMonth+1).padStart(2,"0")}`;
+  const today=getTodayISO();
+  adminSelectedDate=today.startsWith(ym)?today:`${ym}-01`;
+  renderAdminShifts();
+}
+function jumpAdminCalToday(){
+  const d=new Date();
+  adminCalYear=d.getFullYear();
+  adminCalMonth=d.getMonth();
+  adminSelectedDate=getTodayISO();
+  renderAdminShifts();
+}
+function setAdminShiftView(mode){
+  adminShiftViewMode=(mode==="list")?"list":"cal";
+  document.getElementById("admShiftViewCalBtn").classList.toggle("active",adminShiftViewMode==="cal");
+  document.getElementById("admShiftViewListBtn").classList.toggle("active",adminShiftViewMode==="list");
+  document.getElementById("adminShiftCalWrap").classList.toggle("is-hidden",adminShiftViewMode!=="cal");
+  document.getElementById("adminShiftListWrap").classList.toggle("is-hidden",adminShiftViewMode!=="list");
+}
+function toggleAdminLegendFilter(staffName){
+  const sfEl=document.getElementById("adminShiftStaffFilter");
+  if(!sfEl)return;
+  sfEl.value=(sfEl.value===staffName)?"ALL":staffName;
+  renderAdminShifts();
+}
+function selectAdminShiftDate(iso){
+  adminSelectedDate=iso;
+  renderAdminShifts();
+}
+
+function renderAdminShifts(){
+  const ym=`${adminCalYear}-${String(adminCalMonth+1).padStart(2,"0")}`;
+  const ymLbl=`${adminCalYear}年${adminCalMonth+1}月`;
+  document.getElementById("adminShiftMonthLabel").textContent=`${ymLbl} シフト`;
+  if(!adminSelectedDate||!adminSelectedDate.startsWith(ym)){
+    const today=getTodayISO();
+    adminSelectedDate=today.startsWith(ym)?today:`${ym}-01`;
+  }
+
+  const sfEl=document.getElementById("adminShiftStaffFilter");
+  const filterName=sfEl?sfEl.value:"ALL";
+
+  // Legend pills
+  const legEl=document.getElementById("adminStaffLegend");
+  if(staffList.length>0){
+    legEl.innerHTML=staffList.map((s,idx)=>{
+      const col=STAFF_PALETTE[idx%STAFF_PALETTE.length];
+      const isAct=filterName===s.name;
+      return `<button type="button" class="legend-pill ${isAct?'active':''}" data-sname="${escHtml(s.name)}"><span class="legend-dot" style="background:${col.dot}"></span><span>${escHtml(s.name)}</span></button>`;
+    }).join("");
+    legEl.querySelectorAll(".legend-pill").forEach(btn=>{
+      btn.onclick=()=>toggleAdminLegendFilter(btn.dataset.sname);
+    });
+  }else{
+    legEl.innerHTML="";
+  }
+
+  const monthAllShifts=shiftList.filter(s=>(s.date||"").startsWith(ym)).sort((a,b)=>a.date.localeCompare(b.date)||(a.start||"").localeCompare(b.start||""));
+  const filteredShifts=filterName==="ALL"?monthAllShifts:monthAllShifts.filter(s=>s.name===filterName);
+
+  // Month summary stats
+  let totalFrames=0,totalMin=0,totalEstPay=0;
+  filteredShifts.forEach(s=>{
+    if(!s.isOff&&s.start&&s.end){
+      totalFrames++;
+      const m=calcShiftRawMin(s.start,s.end);
+      totalMin+=m;
+      const st=staffList.find(x=>x.name===s.name);
+      totalEstPay+=Math.round((m/60)*getEffectiveWageForDate(st,s.date));
+    }
+  });
+  document.getElementById("admShiftTotalCount").textContent=`${totalFrames}枠`;
+  document.getElementById("admShiftTotalHours").textContent=`${(totalMin/60).toFixed(1)}h`;
+  document.getElementById("admShiftTotalPay").textContent=`¥${totalEstPay.toLocaleString()}`;
+
+  // Build Calendar Grid
+  const firstDay=new Date(adminCalYear,adminCalMonth,1).getDay();
+  const daysInMonth=new Date(adminCalYear,adminCalMonth+1,0).getDate();
+  const todayISO=getTodayISO();
+  const calGrid=document.getElementById("adminShiftCalGrid");
+  calGrid.innerHTML="";
+
+  for(let i=0;i<firstDay;i++){
+    const empty=document.createElement("div");
+    empty.className="admin-cal-cell empty";
+    calGrid.appendChild(empty);
+  }
+
+  for(let d=1;d<=daysInMonth;d++){
+    const iso=`${ym}-${String(d).padStart(2,"0")}`;
+    const dow=new Date(adminCalYear,adminCalMonth,d).getDay();
+    const dayShifts=filteredShifts.filter(s=>s.date===iso);
+    const activeCount=new Set(dayShifts.filter(s=>!s.isOff).map(s=>s.name)).size;
+
+    const cell=document.createElement("button");
+    cell.type="button";
+    cell.className="admin-cal-cell";
+    if(iso===todayISO)cell.classList.add("today");
+    if(iso===adminSelectedDate)cell.classList.add("selected");
+
+    const dayClass=dow===0?"sun":(dow===6?"sat":"");
+    const cntHtml=activeCount>0?`<span class="admin-cal-cnt">${activeCount}</span>`:"";
+
+    const maxChips=3;
+    const chipsHtml=dayShifts.slice(0,maxChips).map(s=>{
+      if(s.isOff){
+        const lbl=filterName==="ALL"?`${s.name.replace(/\s+/g,"").slice(0,2)}休`:"休み";
+        return `<span class="admin-cal-chip" style="background:rgba(248,113,113,0.18);color:#fca5a5;border:1px solid rgba(248,113,113,0.32)">${escHtml(lbl)}</span>`;
+      }
+      const col=getStaffColor(s.name);
+      const lbl=filterName==="ALL"
+        ?s.name.replace(/\s+/g,"").slice(0,3)
+        :formatShortTimeRange(s.start,s.end);
+      return `<span class="admin-cal-chip" style="background:${col.bg};color:${col.txt};border:1px solid ${col.bdr}">${escHtml(lbl)}</span>`;
+    }).join("");
+    const moreHtml=dayShifts.length>maxChips?`<span class="admin-cal-more">+他${dayShifts.length-maxChips}</span>`:"";
+
+    cell.innerHTML=`<div class="admin-cal-top"><span class="admin-cal-day ${dayClass}">${d}</span>${cntHtml}</div>${chipsHtml}${moreHtml}`;
+    cell.onclick=()=>selectAdminShiftDate(iso);
+    calGrid.appendChild(cell);
+  }
+
+  // Render Selected Day Detail Panel
+  const detailEl=document.getElementById("adminShiftDayDetail");
+  const selParts=adminSelectedDate.split("-").map(Number);
+  const selDow=["日","月","火","水","木","金","土"][new Date(selParts[0],selParts[1]-1,selParts[2]).getDay()];
+  const selShifts=filteredShifts.filter(s=>s.date===adminSelectedDate);
+  const selActiveNames=new Set(selShifts.filter(s=>!s.isOff).map(s=>s.name));
+  const selOffNames=new Set(selShifts.filter(s=>s.isOff).map(s=>s.name));
+
+  let rowsHtml="";
+  if(selShifts.length===0){
+    rowsHtml=`<div class="empty-box" style="padding:12px">この日のシフト登録はありません。「＋ この日に追加」から登録できます。</div>`;
+  }else{
+    rowsHtml=selShifts.map(s=>{
+      const col=getStaffColor(s.name);
+      const st=staffList.find(x=>x.name===s.name);
+      const rawMin=(!s.isOff&&s.start&&s.end)?calcShiftRawMin(s.start,s.end):0;
+      const estPay=rawMin>0?Math.round((rawMin/60)*getEffectiveWageForDate(st,s.date)):0;
+      const timeBadge=s.isOff
+        ?`<span style="color:#fca5a5;font-weight:700">休み希望</span>`
+        :`<span style="color:#67e8f9;font-weight:700">${s.start} 〜 ${s.end}</span>（${(rawMin/60).toFixed(1)}h ／ 概算¥${estPay.toLocaleString()}）`;
+      return `<div class="log-row" style="padding:10px 12px">
+        <div style="min-width:0;flex:1">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="legend-dot" style="background:${col.dot}"></span>
+            <span class="staff-name">${escHtml(s.name)}</span>
+          </div>
+          <div class="staff-role" style="margin-top:3px">${timeBadge}${s.memo&&!s.isOff?" ／ 📝 "+escHtml(s.memo):""}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button type="button" class="secondary-btn" style="padding:7px 10px" onclick="openAdminShiftModal('${s.date}', ${s.id})">編集</button>
+          <button type="button" class="danger-btn" style="padding:7px 10px" onclick="confirmDeleteShift(${s.id})">削除</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  let unregHtml="";
+  if(filterName==="ALL"&&staffList.length>0){
+    const registeredNames=new Set(monthAllShifts.filter(s=>s.date===adminSelectedDate).map(s=>s.name));
+    const unreg=staffList.filter(s=>!registeredNames.has(s.name)).map(s=>escHtml(s.name));
+    unregHtml=`<div class="admin-unregistered">${unreg.length?`未登録スタッフ（${unreg.length}名）：${unreg.join("、")}`:"✨ 全スタッフこの日の予定が登録されています"}</div>`;
+  }
+
+  detailEl.innerHTML=`
+    <div class="admin-day-header">
+      <div>
+        <div class="admin-day-title">📌 ${selParts[1]}月${selParts[2]}日（${selDow}）のシフト</div>
+        <div style="font-size:11px;color:var(--sub);margin-top:2px">出勤予定 ${selActiveNames.size}名${selOffNames.size?` ／ 休み希望 ${selOffNames.size}名`:""}</div>
+      </div>
+      <button type="button" class="secondary-btn" style="color:#6ee7b7;border-color:rgba(52,211,153,0.4)" onclick="openAdminShiftModal('${adminSelectedDate}', null)">＋ この日に追加</button>
+    </div>
+    <div class="log-list">${rowsHtml}</div>
+    ${unregHtml}`;
+
+  // Also render Monthly List View
+  document.getElementById("adminAllShiftList").innerHTML=filteredShifts.length?filteredShifts.map(s=>{
+    const col=getStaffColor(s.name);
+    const rawMin=(!s.isOff&&s.start&&s.end)?calcShiftRawMin(s.start,s.end):0;
+    return `<div class="log-row">
+      <div style="min-width:0;flex:1">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="legend-dot" style="background:${col.dot}"></span>
+          <span class="staff-name">${s.date.slice(5).replace("-","/")}　${escHtml(s.name)}</span>
+        </div>
+        <div class="staff-role">${s.isOff?'休み希望':`${s.start} 〜 ${s.end}（${(rawMin/60).toFixed(1)}h）`}${s.memo&&!s.isOff?" / "+escHtml(s.memo):""}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <button type="button" class="secondary-btn" style="padding:7px 10px" onclick="openAdminShiftModal('${s.date}', ${s.id})">編集</button>
+        <button type="button" class="danger-btn" style="padding:7px 10px" onclick="confirmDeleteShift(${s.id})">削除</button>
+      </div>
+    </div>`;
+  }).join("")
     :`<div class="empty-box">${ymLbl}の登録シフトはありません。</div>`;
 }
 
@@ -1073,20 +1595,71 @@ function renderAdminLogs(){
     :`<div class="empty-box">この月の勤務履歴はまだありません（「＋ 手動追加」から登録もできます）。</div>`;
 }
 
-function openAdminShiftModal(){
+function applyAdminShiftPreset(st,en,mm){
+  admIsOffMode=!st&&!en;
+  document.getElementById("admShiftStart").value=st||"";
+  document.getElementById("admShiftEnd").value=en||"";
+  document.getElementById("admShiftMemo").value=mm||"";
+}
+function closeAdminShiftModal(){
+  document.getElementById("adminShiftModal").classList.remove("open");
+  editingAdminShiftId=null;
+  admIsOffMode=false;
+}
+function openAdminShiftModal(defaultDate=null,shiftId=null){
   if(!staffList.length)return showBanner("スタッフ未登録","先に「＋ スタッフ追加」からスタッフを登録してください",true);
-  document.getElementById("admShiftDate").value=getTodayISO();
-  document.getElementById("admShiftStaff").innerHTML=staffList.map(s=>`<option value="${s.name}">${s.name}</option>`).join("");
-  document.getElementById("admShiftMemo").value="";
+  editingAdminShiftId=shiftId||null;
+  admIsOffMode=false;
+  const sel=document.getElementById("admShiftStaff");
+  sel.innerHTML=staffList.map(s=>`<option value="${escHtml(s.name)}">${escHtml(s.name)}</option>`).join("");
+  const sfEl=document.getElementById("adminShiftStaffFilter");
+  if(sfEl&&sfEl.value&&sfEl.value!=="ALL")sel.value=sfEl.value;
+
+  if(editingAdminShiftId){
+    const ex=shiftList.find(x=>x.id===editingAdminShiftId);
+    if(!ex)return;
+    document.getElementById("admShiftModalTitle").textContent="シフトを編集（管理者用）";
+    document.getElementById("admShiftDate").value=ex.date||getTodayISO();
+    if([...sel.options].some(o=>o.value===ex.name))sel.value=ex.name;
+    document.getElementById("admShiftStart").value=ex.isOff?"":(ex.start||"09:00");
+    document.getElementById("admShiftEnd").value=ex.isOff?"":(ex.end||"18:00");
+    document.getElementById("admShiftMemo").value=ex.memo||"";
+    admIsOffMode=!!ex.isOff;
+    document.getElementById("admShiftNewBtns").classList.add("is-hidden");
+    document.getElementById("admShiftEditBtns").classList.remove("is-hidden");
+  }else{
+    document.getElementById("admShiftModalTitle").textContent="シフトを追加（管理者用）";
+    document.getElementById("admShiftDate").value=defaultDate||adminSelectedDate||getTodayISO();
+    document.getElementById("admShiftStart").value="09:00";
+    document.getElementById("admShiftEnd").value="18:00";
+    document.getElementById("admShiftMemo").value="";
+    document.getElementById("admShiftNewBtns").classList.remove("is-hidden");
+    document.getElementById("admShiftEditBtns").classList.add("is-hidden");
+  }
   document.getElementById("adminShiftModal").classList.add("open");
 }
 function saveAdminShift(overwrite=true){
   const date=document.getElementById("admShiftDate").value||getTodayISO(),name=document.getElementById("admShiftStaff").value,start=document.getElementById("admShiftStart").value,end=document.getElementById("admShiftEnd").value,memo=document.getElementById("admShiftMemo").value.trim();
   if(!name)return;
-  const off=!start&&!end;
+  const off=admIsOffMode||(!start&&!end);
+
+  if(editingAdminShiftId){
+    const idx=shiftList.findIndex(x=>x.id===editingAdminShiftId);
+    if(idx>=0){
+      shiftList[idx]={...shiftList[idx],date,name,start:off?"":start,end:off?"":end,memo:memo||(off?"休み希望":""),isOff:off};
+    }
+    adminSelectedDate=date;
+    const p=date.split("-").map(Number);adminCalYear=p[0];adminCalMonth=p[1]-1;
+    saveAll();renderAll();closeAdminShiftModal();closeConfirmModal();
+    showBanner("シフト更新",`${date} ${name} さんのシフトを更新しました`);
+    return;
+  }
+
   if(overwrite||off)shiftList=shiftList.filter(s=>!(s.date===date&&s.name===name));
-  shiftList.push({id:Date.now(),date,name,start,end,memo,isOff:off});
-  saveAll();renderAll();document.getElementById("adminShiftModal").classList.remove("open");closeConfirmModal();
+  shiftList.push({id:Date.now(),date,name,start:off?"":start,end:off?"":end,memo:memo||(off?"休み希望":""),isOff:off});
+  adminSelectedDate=date;
+  const p=date.split("-").map(Number);adminCalYear=p[0];adminCalMonth=p[1]-1;
+  saveAll();renderAll();closeAdminShiftModal();closeConfirmModal();
   showBanner("シフト追加",`${date} ${name} さんのシフトを${overwrite?"登録":"追加"}しました`);
 }
 
