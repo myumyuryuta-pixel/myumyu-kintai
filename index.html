@@ -141,6 +141,34 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .key-btn.sub-key{font-size:13.5px;color:#cbd5e1;background:#0f172a}
 .modal-close-btn{appearance:none;width:100%;border:1px solid var(--bdr);background:transparent;color:var(--sub);font-family:inherit;font-size:13px;font-weight:600;padding:10px;border-radius:10px;cursor:pointer}
 .pin-hint{margin-top:8px;font-size:11px;color:var(--mut)}
+
+/* 特大・打刻完了ポップアップ */
+@keyframes popIn{0%{opacity:0;transform:scale(0.84)}70%{transform:scale(1.03)}100%{opacity:1;transform:scale(1)}}
+@keyframes ringPulse{0%{transform:scale(0.9);opacity:0.8}100%{transform:scale(1.35);opacity:0}}
+.result-overlay{position:fixed;inset:0;background:rgba(4,9,18,0.88);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px;z-index:200}
+.result-overlay.open{display:flex}
+.result-card{width:100%;max-width:340px;border-radius:26px;padding:28px 20px 22px;text-align:center;animation:popIn .26s cubic-bezier(.16,1,.3,1);position:relative;overflow:hidden;box-shadow:0 28px 60px rgba(0,0,0,0.65);border:2px solid transparent}
+.result-card.theme-in{background:linear-gradient(165deg,#064e3b 0%,#0f172a 75%);border-color:#34d399}
+.result-card.theme-out{background:linear-gradient(165deg,#0c4a6e 0%,#0f172a 75%);border-color:#38bdf8}
+.result-card.theme-break{background:linear-gradient(165deg,#78350f 0%,#0f172a 75%);border-color:#fbbf24}
+.result-card.theme-warn{background:linear-gradient(165deg,#7f1d1d 0%,#0f172a 75%);border-color:#f87171}
+.result-icon-wrap{position:relative;width:82px;height:82px;margin:0 auto 14px;display:grid;place-items:center}
+.result-ring{position:absolute;inset:0;border-radius:50%;border:3px solid currentColor;animation:ringPulse 1.3s ease-out infinite}
+.result-icon-circle{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:38px;background:rgba(255,255,255,0.1);backdrop-filter:blur(4px)}
+.theme-in .result-icon-wrap{color:#34d399}
+.theme-out .result-icon-wrap{color:#38bdf8}
+.theme-break .result-icon-wrap{color:#fbbf24}
+.theme-warn .result-icon-wrap{color:#f87171}
+.result-action-Tag{display:inline-block;font-size:13px;font-weight:800;padding:5px 16px;border-radius:var(--rpl);margin-bottom:10px;letter-spacing:0.04em}
+.theme-in .result-action-Tag{background:#10b981;color:#042f2e}
+.theme-out .result-action-Tag{background:#38bdf8;color:#082f49}
+.theme-break .result-action-Tag{background:#fbbf24;color:#451a03}
+.theme-warn .result-action-Tag{background:#f87171;color:#450a0a}
+.result-staff{font-size:22px;font-weight:800;color:#fff;margin-bottom:4px}
+.result-time{font-family:"Inter",monospace;font-size:38px;font-weight:800;color:#fff;letter-spacing:-0.02em;margin:4px 0 8px}
+.result-detail{font-size:13.5px;font-weight:600;color:#e2e8f0;line-height:1.5;background:rgba(0,0,0,0.28);border-radius:12px;padding:10px 12px;margin-bottom:16px}
+.result-ok-btn{appearance:none;width:100%;border:none;border-radius:14px;padding:13px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;background:#fff;color:#0f172a;box-shadow:0 6px 18px rgba(0,0,0,0.25)}
+.result-ok-btn:active{transform:scale(0.97)}
 </style>
 </head>
 <body>
@@ -415,6 +443,21 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
   </footer>
 </div>
 
+<!-- 特大・打刻完了ポップアップモーダル -->
+<div class="result-overlay" id="punchResultOverlay" onclick="closePunchResult()">
+  <div class="result-card theme-in" id="punchResultCard" onclick="event.stopPropagation()">
+    <div class="result-icon-wrap">
+      <div class="result-ring"></div>
+      <div class="result-icon-circle" id="punchResultIcon">☀️</div>
+    </div>
+    <div class="result-action-Tag" id="punchResultTag">出勤完了</div>
+    <div class="result-staff" id="punchResultStaff">山田 太郎 さん</div>
+    <div class="result-time" id="punchResultTime">09:00</div>
+    <div class="result-detail" id="punchResultDetail">おはようございます！出勤を受け付けました。</div>
+    <button type="button" class="result-ok-btn" onclick="closePunchResult()">OK（自動で閉じます）</button>
+  </div>
+</div>
+
 <!-- 高感度PINモーダル -->
 <div class="modal-overlay" id="pinModal">
   <div class="modal-card">
@@ -531,10 +574,53 @@ let staffList=loadLocal(KEY_STAFF,DEFAULT_STAFF),shiftList=loadLocal(KEY_SHIFTS,
 let notifyPrefs=loadLocal(KEY_NOTIFY_PREFS,{clockInOut:true,breakNotify:true,autoClose:false});
 let adminPin=localStorage.getItem(KEY_ADMIN_PIN)||"9999",lastResetDate=localStorage.getItem(KEY_LAST_DATE)||getTodayISO();
 let isAdminUnlocked=false,loggedInPersonalId=null,pendingMyPageTab="history",isLiffReady=false;
-let activeAction="clockin",enteredPin="",isVerifyingPin=false,editingSessionId=null,editingStaffId=null,autoLockTimer=null;
+let activeAction="clockin",enteredPin="",isVerifyingPin=false,editingSessionId=null,editingStaffId=null,autoLockTimer=null,resultPopupTimer=null;
 const initD=new Date();
 let calYear=initD.getFullYear(),calMonth=initD.getMonth(),reportYear=initD.getFullYear(),reportMonth=initD.getMonth();
 let selectedDates=new Set([getTodayISO()]),isOffMode=false,currentPersonalBasePay=0;
+
+// 心地よい打刻完了音＆エラー音（Web Audio API・外部ファイル不要）
+function playFeedbackSound(type){
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx)return;
+    const ctx=new Ctx(),now=ctx.currentTime;
+    const playTone=(freq,start,dur,vol=0.12)=>{
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.type=type==="warn"?"sawtooth":"sine";
+      osc.frequency.setValueAtTime(freq,start);
+      gain.gain.setValueAtTime(vol,start);
+      gain.gain.exponentialRampToValueAtTime(0.001,start+dur);
+      osc.connect(gain);gain.connect(ctx.destination);
+      osc.start(start);osc.stop(start+dur);
+    };
+    if(type==="in"){playTone(587.33,now,0.12);playTone(880,now+0.11,0.24);}
+    else if(type==="out"){playTone(659.25,now,0.12);playTone(523.25,now+0.11,0.12);playTone(783.99,now+0.22,0.28);}
+    else if(type==="break"){playTone(659.25,now,0.18);}
+    else if(type==="warn"){playTone(220,now,0.22,0.08);}
+  }catch(e){}
+}
+
+// 特大・打刻完了ポップアップ表示
+function showPunchResult(theme,icon,tagText,staffName,timeStr,detailHtml){
+  const overlay=document.getElementById("punchResultOverlay");
+  const card=document.getElementById("punchResultCard");
+  card.className=`result-card theme-${theme}`;
+  document.getElementById("punchResultIcon").textContent=icon;
+  document.getElementById("punchResultTag").textContent=tagText;
+  document.getElementById("punchResultStaff").textContent=`${staffName} さん`;
+  document.getElementById("punchResultTime").textContent=timeStr;
+  document.getElementById("punchResultDetail").innerHTML=detailHtml;
+  overlay.classList.add("open");
+  playFeedbackSound(theme);
+  if(resultPopupTimer)clearTimeout(resultPopupTimer);
+  resultPopupTimer=setTimeout(()=>closePunchResult(),2700);
+}
+
+function closePunchResult(){
+  document.getElementById("punchResultOverlay").classList.remove("open");
+  if(resultPopupTimer){clearTimeout(resultPopupTimer);resultPopupTimer=null;}
+}
 
 // LIFF初期化
 async function initLiffSDK(){
@@ -555,7 +641,7 @@ async function initLiffSDK(){
   applyQueryAction();
 }
 
-// LINEトークへ打刻通知を自動送信（通数カウント対象外・完全無料）
+// LINEトークへ打刻通知を自動送信
 async function sendFreeLineNotification(type,textMessage){
   if(type==="break"&&!notifyPrefs.breakNotify)return false;
   if((type==="clockin"||type==="clockout")&&!notifyPrefs.clockInOut)return false;
@@ -566,7 +652,7 @@ async function sendFreeLineNotification(type,textMessage){
       await liff.sendMessages([{type:"text",text:textMessage}]);
       sent=true;
       if(notifyPrefs.autoClose){
-        setTimeout(()=>liff.closeWindow(),1100);
+        setTimeout(()=>liff.closeWindow(),2200);
       }
     }catch(err){
       console.warn("LIFF sendMessages error:",err);
@@ -689,7 +775,6 @@ async function syncFromCloud(){
       renderAll();
       setSyncPill("☁️ 同期済","synced");
     }else{
-      // 初回スプレッドシートが空のときは現在のデータを自動初期書き込みしてシートを生成する
       saveAll();
     }
   }catch(e){
@@ -993,45 +1078,63 @@ function clearPin(){if(isVerifyingPin)return;enteredPin="";document.getElementBy
 
 async function verifyPin(){
   if(activeAction==="admin"){
-    if(enteredPin!==adminPin){document.getElementById("pinError").textContent="管理者PINが正しくありません";enteredPin="";updatePinDots();return;}
+    if(enteredPin!==adminPin){playFeedbackSound("warn");document.getElementById("pinError").textContent="管理者PINが正しくありません";enteredPin="";updatePinDots();return;}
     isAdminUnlocked=true;closePinModal();switchView("admin");resetAutoLockTimer();showBanner("認証成功","マスター管理画面を開きました");return;
   }
   const st=staffList.find(s=>s.pin===enteredPin);
-  if(!st){document.getElementById("pinError").textContent="PINコードが一致しません";enteredPin="";updatePinDots();return;}
+  if(!st){playFeedbackSound("warn");document.getElementById("pinError").textContent="PINコードが一致しません";enteredPin="";updatePinDots();return;}
   if(activeAction==="personal_mypage"){
     loggedInPersonalId=st.id;closePinModal();switchView("mypage");switchMyPageTab(pendingMyPageTab);resetAutoLockTimer();
     showBanner("マイページ",`${st.name} さんのマイページを開きました`);return;
   }
 
   const now=new Date(),ms=now.getTime(),ts=now.toTimeString().slice(0,5),today=getTodayISO();
-  let lbl="",msg="",lineText="",notifyType=activeAction;
+  let lbl="",msg="",lineText="",notifyType=activeAction,popTheme="in",popIcon="☀️",popDetail="";
 
   if(activeAction==="clockin"){
-    if(st.status==="working"||st.status==="break"){closePinModal();return showBanner("確認",`${st.name} さんはすでに勤務中です`,true);}
+    if(st.status==="working"||st.status==="break"){
+      closePinModal();
+      showPunchResult("warn","⚠️","すでに出勤中です",st.name,ts,"現在は勤務中です。<br>退勤や休憩はそれぞれのボタンを押してください。");
+      return showBanner("確認",`${st.name} さんはすでに勤務中です`,true);
+    }
     const prevCount=sessions.filter(x=>x.date===today&&(x.staffId===st.id||x.staffName===st.name)).length;
     st.status="working";st.doneDate="";st.clockInTs=ms;st.breakStartTs=null;st.breakMs=0;st.lastTime=ts;
+    popTheme="in";popIcon="☀️";
     if(prevCount>0){
-      lbl=`再出勤（${prevCount+1}回目）`;
+      lbl=`再出勤（本日${prevCount+1}回目）`;
       msg=`${st.name} さん、本日${prevCount+1}回目の出勤を受け付けました！（${ts}〜）`;
+      popDetail=`本日 <strong>${prevCount+1}回目</strong> の出勤を受け付けました！`;
       lineText=`☀️【再出勤（本日${prevCount+1}回目）】\n${st.name} さんが ${ts} に出勤しました。`;
     }else{
-      lbl="出勤完了";
+      lbl="出勤完了！";
       msg=`${st.name} さん、おはようございます！（${ts} 出勤）`;
+      popDetail=`おはようございます！<br><strong>出勤登録</strong> が完了しました。`;
       lineText=`☀️【出勤通知】\n${st.name} さんが ${ts} に出勤しました。`;
     }
   }else if(activeAction==="break"){
-    if(st.status==="idle"||st.status==="done"){closePinModal();return showBanner("確認",`${st.name} さんは現在勤務中ではありません`,true);}
+    if(st.status==="idle"||st.status==="done"){
+      closePinModal();
+      showPunchResult("warn","⚠️","未出勤です",st.name,ts,"まだ出勤打刻がされていません。<br>先に「出勤打刻」を押してください。");
+      return showBanner("確認",`${st.name} さんは現在勤務中ではありません`,true);
+    }
+    popTheme="break";
     if(st.status==="break"){
       if(st.breakStartTs)st.breakMs+=(ms-st.breakStartTs);st.breakStartTs=null;st.status="working";st.lastTime=ts;
-      lbl="休憩終了";msg=`${st.name} さん（${ts}）勤務を再開しました`;
+      popIcon="▶️";lbl="休憩終了・勤務再開！";msg=`${st.name} さん（${ts}）勤務を再開しました`;
+      popDetail=`休憩を終了し、<strong>勤務中</strong> に戻りました！`;
       lineText=`▶️【休憩終了】\n${st.name} さんが ${ts} に勤務を再開しました。`;
     }else{
       st.status="break";st.breakStartTs=ms;st.lastTime=ts;
-      lbl="休憩開始";msg=`${st.name} さん（${ts}）休憩に入りました`;
+      popIcon="☕";lbl="休憩開始！";msg=`${st.name} さん（${ts}）休憩に入りました`;
+      popDetail=`ゆっくり休んでくださいね。<br>戻ったらもう一度「休憩切替」を押してください。`;
       lineText=`☕【休憩開始】\n${st.name} さんが ${ts} から休憩に入りました。`;
     }
   }else if(activeAction==="clockout"){
-    if(st.status==="idle"||st.status==="done"){closePinModal();return showBanner("確認",`${st.name} さんは現在勤務中ではありません`,true);}
+    if(st.status==="idle"||st.status==="done"){
+      closePinModal();
+      showPunchResult("warn","⚠️","未出勤・退勤済です",st.name,ts,"現在勤務中ではありません。<br>出勤する場合は「出勤打刻」を押してください。");
+      return showBanner("確認",`${st.name} さんは現在勤務中ではありません`,true);
+    }
     const sTs=st.clockInTs||(ms-3600000);let bMs=st.breakMs||0;if(st.status==="break"&&st.breakStartTs)bMs+=(ms-st.breakStartTs);
     const wMin=Math.max(1,Math.round(Math.max(60000,(ms-sTs)-bMs)/60000)),bMin=Math.round(bMs/60000),wg=Number(st.wage)||1100,pay=Math.round((wMin/60)*wg);
     const inStr=new Date(sTs).toTimeString().slice(0,5);
@@ -1042,13 +1145,16 @@ async function verifyPin(){
       memo:shiftNum>1?`本日${shiftNum}枠目`:""
     });
     st.status="done";st.doneDate=today;st.clockInTs=null;st.breakStartTs=null;st.breakMs=0;st.lastTime=ts;
-    lbl="退勤完了";msg=`${st.name} さんお疲れさまでした！（実働${(wMin/60).toFixed(2)}h / 概算¥${pay.toLocaleString()}）`;
+    popTheme="out";popIcon="🌙";lbl="退勤完了！";
+    msg=`${st.name} さんお疲れさまでした！（実働${(wMin/60).toFixed(2)}h / 概算¥${pay.toLocaleString()}）`;
+    popDetail=`お疲れさまでした！<strong>退勤登録</strong> が完了しました。<br>（${inStr}〜${ts} ／ 実働 <strong>${(wMin/60).toFixed(2)}h</strong> ／ 概算 <strong>¥${pay.toLocaleString()}</strong>）`;
     lineText=`🌙【退勤通知】\n${st.name} さんが ${ts} に退勤しました。\n（${inStr}〜${ts} ／ 実働 ${(wMin/60).toFixed(2)}h ／ 休憩 ${bMin}分）`;
   }
 
   saveAll({type:notifyType,staffName:st.name,time:ts,message:lineText});
   renderAll();
   closePinModal();
+  showPunchResult(popTheme,popIcon,lbl,st.name,ts,popDetail);
 
   const sentToLine=await sendFreeLineNotification(notifyType,lineText);
   showBanner(lbl,sentToLine?`${msg}（💬LINE通知送信済）`:msg);
