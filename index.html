@@ -4,6 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>🕒MYUMYU 勤怠管理🕒</title>
+<meta property="og:title" content="MYUMYU 勤怠管理" />
+<meta property="og:description" content="4桁PINで3秒打刻・シフト登録・給料確認ができるクラウド勤怠管理アプリ" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://myumyuryuta-pixel.github.io/myumyu-kintai/" />
+<meta property="og:image" content="https://myumyuryuta-pixel.github.io/myumyu-kintai/ogp.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
@@ -64,6 +70,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .section-header-text{min-width:0;flex:1}
 .section-title{font-size:15px;font-weight:700;color:var(--txt);line-height:1.35}
 .section-desc{font-size:11.5px;color:var(--sub);line-height:1.45;margin-top:3px}
+.empty-box{background:var(--inp);border:1px dashed rgba(148,163,184,0.25);border-radius:12px;padding:16px 12px;text-align:center;font-size:12px;color:var(--sub);line-height:1.5}
 .month-switcher{display:flex;align-items:center;justify-content:space-between;background:var(--inp);border:1px solid var(--bdr);border-radius:12px;padding:7px 10px}
 .month-switcher-label{font-size:13.5px;font-weight:800;color:#f8fafc}
 .primary-btn{appearance:none;border:none;background:linear-gradient(135deg,#10b981 0%,#0ea5e9 100%);color:#061018;font-family:inherit;font-size:13px;font-weight:800;padding:11px 14px;border-radius:11px;cursor:pointer;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:4px}
@@ -76,6 +83,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .admin-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .pin-tag{font-family:"Inter",monospace;font-size:11.5px;font-weight:700;color:#cbd5e1;background:rgba(148,163,184,0.16);padding:3px 8px;border-radius:6px;white-space:nowrap}
 .pay-highlight{font-family:"Inter",sans-serif;font-size:14px;font-weight:800;color:#6ee7b7;white-space:nowrap}
+.wage-history-chip{font-size:11px;color:#93c5fd;background:rgba(59,130,246,0.14);border:1px solid rgba(59,130,246,0.25);border-radius:8px;padding:6px 9px;line-height:1.4}
 .cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .cal-month-label{font-size:15px;font-weight:800;color:#f8fafc}
 .cal-nav-btn{appearance:none;border:1px solid var(--bdr);background:var(--elev);color:var(--txt);width:34px;height:34px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0}
@@ -142,7 +150,6 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .modal-close-btn{appearance:none;width:100%;border:1px solid var(--bdr);background:transparent;color:var(--sub);font-family:inherit;font-size:13px;font-weight:600;padding:10px;border-radius:10px;cursor:pointer}
 .pin-hint{margin-top:8px;font-size:11px;color:var(--mut)}
 
-/* 特大・打刻完了ポップアップ */
 @keyframes popIn{0%{opacity:0;transform:scale(0.84)}70%{transform:scale(1.03)}100%{opacity:1;transform:scale(1)}}
 @keyframes ringPulse{0%{transform:scale(0.9);opacity:0.8}100%{transform:scale(1.35);opacity:0}}
 .result-overlay{position:fixed;inset:0;background:rgba(4,9,18,0.88);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px;z-index:200}
@@ -155,20 +162,13 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .result-icon-wrap{position:relative;width:82px;height:82px;margin:0 auto 14px;display:grid;place-items:center}
 .result-ring{position:absolute;inset:0;border-radius:50%;border:3px solid currentColor;animation:ringPulse 1.3s ease-out infinite}
 .result-icon-circle{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:38px;background:rgba(255,255,255,0.1);backdrop-filter:blur(4px)}
-.theme-in .result-icon-wrap{color:#34d399}
-.theme-out .result-icon-wrap{color:#38bdf8}
-.theme-break .result-icon-wrap{color:#fbbf24}
-.theme-warn .result-icon-wrap{color:#f87171}
+.theme-in .result-icon-wrap{color:#34d399}.theme-out .result-icon-wrap{color:#38bdf8}.theme-break .result-icon-wrap{color:#fbbf24}.theme-warn .result-icon-wrap{color:#f87171}
 .result-action-Tag{display:inline-block;font-size:13px;font-weight:800;padding:5px 16px;border-radius:var(--rpl);margin-bottom:10px;letter-spacing:0.04em}
-.theme-in .result-action-Tag{background:#10b981;color:#042f2e}
-.theme-out .result-action-Tag{background:#38bdf8;color:#082f49}
-.theme-break .result-action-Tag{background:#fbbf24;color:#451a03}
-.theme-warn .result-action-Tag{background:#f87171;color:#450a0a}
+.theme-in .result-action-Tag{background:#10b981;color:#042f2e}.theme-out .result-action-Tag{background:#38bdf8;color:#082f49}.theme-break .result-action-Tag{background:#fbbf24;color:#451a03}.theme-warn .result-action-Tag{background:#f87171;color:#450a0a}
 .result-staff{font-size:22px;font-weight:800;color:#fff;margin-bottom:4px}
 .result-time{font-family:"Inter",monospace;font-size:38px;font-weight:800;color:#fff;letter-spacing:-0.02em;margin:4px 0 8px}
 .result-detail{font-size:13.5px;font-weight:600;color:#e2e8f0;line-height:1.5;background:rgba(0,0,0,0.28);border-radius:12px;padding:10px 12px;margin-bottom:16px}
 .result-ok-btn{appearance:none;width:100%;border:none;border-radius:14px;padding:13px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;background:#fff;color:#0f172a;box-shadow:0 6px 18px rgba(0,0,0,0.25)}
-.result-ok-btn:active{transform:scale(0.97)}
 </style>
 </head>
 <body>
@@ -206,7 +206,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
       <div class="shift-box">
         <div class="shift-box-header">
           <span class="shift-box-title">📅 本日のシフト予定</span>
-          <span class="shift-count-badge" id="shiftCountBadge">0名</span>
+          <span class="shift-count-badge" id="shiftCountBadge">0名出勤予定</span>
         </div>
         <div class="shift-list" id="todayShiftList"></div>
       </div>
@@ -226,7 +226,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
     <section class="section-card">
       <div>
         <h2 class="section-title">スタッフ出勤状況</h2>
-        <p class="section-desc">全端末でGoogleスプレッドシートとリアルタイム同期されます（同日2回目以降の再出勤もOK）。</p>
+        <p class="section-desc">スタッフ登録は最下部の「🔒 マスター管理」から行えます（同日2回目以降の再出勤もOK）。</p>
       </div>
       <div class="staff-list" id="staffList"></div>
     </section>
@@ -266,7 +266,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
             <button type="button" class="cal-nav-btn" onclick="moveReportMonth(1)">▶</button>
           </div>
           <div class="summary-grid-3">
-            <div class="summary-box"><div class="summary-label">設定時給</div><div class="summary-val amber" id="personalWageDisplay">¥0</div></div>
+            <div class="summary-box"><div class="summary-label">現在の時給</div><div class="summary-val amber" id="personalWageDisplay">¥0</div></div>
             <div class="summary-box"><div class="summary-label">月間労働時間</div><div class="summary-val cyan" id="personalTotalHours">0.00h</div></div>
             <div class="summary-box"><div class="summary-label">月間給料目安</div><div class="summary-val" id="personalTotalPay">¥0</div></div>
           </div>
@@ -274,7 +274,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
             <div style="font-size:12.5px;font-weight:700;color:#e2e8f0">🧮 給料見込みシミュレーター</div>
             <div class="form-row-2">
               <div><label class="form-label">あと働く時間（h）</label><input type="number" step="0.5" min="0" id="simExtraHoursInput" class="form-input" value="8" oninput="runPersonalCalc()" /></div>
-              <div><label class="form-label">あなたの時給（円）</label><input type="number" id="simWageReadonly" class="form-input" readonly style="opacity:0.75" /></div>
+              <div><label class="form-label">現在の時給（円）</label><input type="number" id="simWageReadonly" class="form-input" readonly style="opacity:0.75" /></div>
             </div>
             <div class="sim-result-row">
               <div>
@@ -350,7 +350,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
       <div class="section-header-row">
         <div class="section-header-text">
           <h2 class="section-title">⚙️ マスター管理</h2>
-          <p class="section-desc">管理者専用（無操作60秒・画面切替で自動ロック）</p>
+          <p class="section-desc">時給変更履歴を保持した自動給料計算・スタッフ管理</p>
         </div>
         <button type="button" class="secondary-btn" onclick="logoutAdmin()">🔒 ロック</button>
       </div>
@@ -378,7 +378,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
     <section class="section-card" style="margin-bottom:14px">
       <div>
         <h2 class="section-title">💬 LINE通知設定（完全無料・通数無制限）</h2>
-        <p class="section-desc">LINEアプリ内から開いて打刻した際、公式LINEトークに打刻通知メッセージを自動送信します。店長スマホの「LINE公式アカウント」アプリのチャット通知をONにするとリアルタイムで届きます。</p>
+        <p class="section-desc">LINEアプリ内から開いて打刻した際、トーク（グループ含む）に打刻通知メッセージを自動送信します。</p>
       </div>
       <label class="toggle-row">
         <span>出勤・退勤時にLINEトーク通知を送る</span>
@@ -425,15 +425,16 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
     </section>
 
     <section class="section-card">
-      <h2 class="section-title">🔐 管理者PIN変更・同期＆リセット</h2>
+      <h2 class="section-title">🔐 管理者PIN変更・同期＆初期化</h2>
       <div class="form-row-2">
         <input type="tel" id="newAdminPinInput" class="form-input" maxlength="4" placeholder="新4桁PIN" />
         <button type="button" class="secondary-btn" style="width:100%" onclick="changeAdminPin()">管理者PIN変更</button>
       </div>
       <div class="grid-2-btns">
         <button type="button" class="secondary-btn" onclick="syncFromCloud()">☁️ データ再読込</button>
-        <button type="button" class="danger-btn" onclick="resetTodayStatus()">全員を未出勤に戻す</button>
+        <button type="button" class="secondary-btn" onclick="resetTodayStatus()">出勤状態を未出勤に戻す</button>
       </div>
+      <button type="button" class="danger-btn" style="width:100%" onclick="wipeAllDataClean()">🗑️ テストデータ・履歴・シフトを全消去して初期化する</button>
     </section>
   </div>
 
@@ -451,9 +452,9 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
       <div class="result-icon-circle" id="punchResultIcon">☀️</div>
     </div>
     <div class="result-action-Tag" id="punchResultTag">出勤完了</div>
-    <div class="result-staff" id="punchResultStaff">山田 太郎 さん</div>
+    <div class="result-staff" id="punchResultStaff">スタッフ さん</div>
     <div class="result-time" id="punchResultTime">09:00</div>
-    <div class="result-detail" id="punchResultDetail">おはようございます！出勤を受け付けました。</div>
+    <div class="result-detail" id="punchResultDetail">打刻が完了しました。</div>
     <button type="button" class="result-ok-btn" onclick="closePunchResult()">OK（自動で閉じます）</button>
   </div>
 </div>
@@ -485,7 +486,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
   </div>
 </div>
 
-<!-- スタッフ追加・時給設定モーダル -->
+<!-- スタッフ追加・途中時給変更モーダル -->
 <div class="modal-overlay" id="staffModal">
   <div class="modal-card">
     <div class="modal-title" id="staffModalTitle" style="margin-bottom:14px">スタッフ登録・時給設定</div>
@@ -493,10 +494,15 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
     <div class="form-group"><label class="form-label">役割・雇用形態</label><input type="text" id="editStaffRole" class="form-input" placeholder="例：アルバイト / ホール" /></div>
     <div class="form-row-2">
       <div class="form-group"><label class="form-label">時給（円）</label><input type="number" id="editStaffWage" class="form-input" value="1100" min="0" /></div>
-      <div class="form-group"><label class="form-label">個人用 4桁PIN</label><input type="tel" id="editStaffPin" class="form-input" maxlength="4" placeholder="3333" /></div>
+      <div class="form-group"><label class="form-label">個人用 4桁PIN</label><input type="tel" id="editStaffPin" class="form-input" maxlength="4" placeholder="1234" /></div>
+    </div>
+    <div class="form-group" id="wageEffectiveGroup">
+      <label class="form-label">新時給の適用開始日（この日以降に新時給を適用・過去分は維持）</label>
+      <input type="date" id="editWageEffectiveDate" class="form-input" />
     </div>
     <div class="pin-error" id="staffModalError"></div>
-    <button type="button" class="primary-btn" style="width:100%;margin-bottom:10px" onclick="saveStaffModal()">保存して給料を再計算</button>
+    <button type="button" class="primary-btn" style="width:100%;margin-bottom:8px" onclick="saveStaffModal(false)">適用日以降に新時給を適用して保存</button>
+    <button type="button" class="secondary-btn" style="width:100%;margin-bottom:10px" id="retroactiveWageBtn" onclick="saveStaffModal(true)">※全期間（過去分も）この時給で再計算</button>
     <button type="button" class="modal-close-btn" onclick="closeStaffModal()">キャンセル</button>
   </div>
 </div>
@@ -515,7 +521,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
     </div>
     <div class="form-group"><label class="form-label">休憩時間（分）</label><input type="number" id="editSessionBreak" class="form-input" value="0" min="0" /></div>
     <div class="form-group"><label class="form-label">メモ（遅刻・早退・押し忘れなど）</label><input type="text" id="editSessionMemo" class="form-input" placeholder="例：15分遅刻、退勤押し忘れ修正" /></div>
-    <button type="button" class="primary-btn" style="width:100%;margin-bottom:10px" onclick="saveEditedSession()">保存して給料を再計算</button>
+    <button type="button" class="primary-btn" style="width:100%;margin-bottom:10px" onclick="saveEditedSession()">保存して給料を計算</button>
     <button type="button" class="modal-close-btn" onclick="closeEditSessionModal()">キャンセル</button>
   </div>
 </div>
@@ -542,35 +548,24 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 </div>
 
 <script>
-// ① 設定済みのLIFF ID（LINE自動トーク通知用）
 const LIFF_ID = "2013071666-9ElroTGS";
-
-// ② 設定済みのGoogleスプレッドシート連携URL（全端末リアルタイム同期用）
 const GAS_URL = "https://script.google.com/macros/s/AKfycbxNW2pWxPI2L60RoTE-JipZUbmz65Cou1IxBBcz-6p0oSPle1UnUYEB5HGZjsR7wMJH/exec";
 
-const KEY_STAFF="myumyu_staff_v4",KEY_SHIFTS="myumyu_shifts_v4",KEY_SESSIONS="myumyu_sessions_v4",KEY_ADMIN_PIN="myumyu_admin_pin_v4",KEY_LAST_DATE="myumyu_last_reset_date_v4",KEY_NOTIFY_PREFS="myumyu_notify_prefs_v4";
+const KEY_STAFF="myumyu_staff_v5",KEY_SHIFTS="myumyu_shifts_v5",KEY_SESSIONS="myumyu_sessions_v5",KEY_ADMIN_PIN="myumyu_admin_pin_v5",KEY_LAST_DATE="myumyu_last_reset_date_v5",KEY_NOTIFY_PREFS="myumyu_notify_prefs_v5",KEY_CLEAN_BOOT="myumyu_clean_boot_v5";
 function getTodayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 
 const initialUrlAction=new URLSearchParams(window.location.search).get("action");
 if(initialUrlAction)sessionStorage.setItem("myumyu_pending_action",initialUrlAction);
 
-const DEFAULT_STAFF=[
-  {id:1,name:"山田 太郎",role:"正社員 / 店舗スタッフ",pin:"1111",wage:1300,status:"idle",doneDate:"",clockInTs:null,breakStartTs:null,breakMs:0,lastTime:""},
-  {id:2,name:"佐藤 花子",role:"パート / 接客",pin:"2222",wage:1100,status:"idle",doneDate:"",clockInTs:null,breakStartTs:null,breakMs:0,lastTime:""}
-];
-const DEFAULT_SHIFTS=[
-  {id:101,date:getTodayISO(),name:"山田 太郎",start:"09:00",end:"18:00",memo:"通し",isOff:false},
-  {id:102,date:getTodayISO(),name:"佐藤 花子",start:"10:00",end:"16:00",memo:"",isOff:false}
-];
 const ACTION_CONFIG={
   clockin:{label:"☀️ 出勤打刻",badgeBg:"rgba(16,185,129,0.22)",badgeColor:"#6ee7b7",title:"4桁PINを入力して出勤",hint:"※同日2回目以降の再出勤もこのまま入力できます"},
-  clockout:{label:"🌙 退勤打刻",badgeBg:"rgba(56,189,248,0.22)",badgeColor:"#7dd3fc",title:"4桁PINを入力して退勤",hint:"初期PIN：山田 1111 / 佐藤 2222"},
-  break:{label:"☕ 休憩切替",badgeBg:"rgba(245,158,11,0.22)",badgeColor:"#fcd34d",title:"4桁PINで休憩開始/終了",hint:"初期PIN：山田 1111 / 佐藤 2222"},
+  clockout:{label:"🌙 退勤打刻",badgeBg:"rgba(56,189,248,0.22)",badgeColor:"#7dd3fc",title:"4桁PINを入力して退勤",hint:"登録済みの個人4桁PINを入力してください"},
+  break:{label:"☕ 休憩切替",badgeBg:"rgba(245,158,11,0.22)",badgeColor:"#fcd34d",title:"4桁PINで休憩開始/終了",hint:"登録済みの個人4桁PINを入力してください"},
   personal_mypage:{label:"🔐 マイページ認証",badgeBg:"rgba(56,189,248,0.22)",badgeColor:"#7dd3fc",title:"自分の4桁PINを入力",hint:"※本人の履歴・給料・シフト登録が開きます"},
   admin:{label:"⚙️ 管理者認証",badgeBg:"rgba(168,85,247,0.25)",badgeColor:"#d8b4fe",title:"管理者PINを入力",hint:"初期管理者PIN：9999"}
 };
 
-let staffList=loadLocal(KEY_STAFF,DEFAULT_STAFF),shiftList=loadLocal(KEY_SHIFTS,DEFAULT_SHIFTS),sessions=loadLocal(KEY_SESSIONS,[]);
+let staffList=loadLocal(KEY_STAFF,[]),shiftList=loadLocal(KEY_SHIFTS,[]),sessions=loadLocal(KEY_SESSIONS,[]);
 let notifyPrefs=loadLocal(KEY_NOTIFY_PREFS,{clockInOut:true,breakNotify:true,autoClose:false});
 let adminPin=localStorage.getItem(KEY_ADMIN_PIN)||"9999",lastResetDate=localStorage.getItem(KEY_LAST_DATE)||getTodayISO();
 let isAdminUnlocked=false,loggedInPersonalId=null,pendingMyPageTab="history",isLiffReady=false;
@@ -579,7 +574,26 @@ const initD=new Date();
 let calYear=initD.getFullYear(),calMonth=initD.getMonth(),reportYear=initD.getFullYear(),reportMonth=initD.getMonth();
 let selectedDates=new Set([getTodayISO()]),isOffMode=false,currentPersonalBasePay=0;
 
-// 心地よい打刻完了音＆エラー音（Web Audio API・外部ファイル不要）
+function getEffectiveWageForDate(st,dateStr){
+  if(!st)return 1100;
+  const hist=Array.isArray(st.wageHistory)?st.wageHistory:[];
+  if(hist.length===0)return Number(st.wage)||1100;
+  const sorted=[...hist].sort((a,b)=>a.effectiveDate.localeCompare(b.effectiveDate));
+  let chosen=sorted[0].wage;
+  for(const item of sorted){
+    if(item.effectiveDate<=dateStr)chosen=item.wage;
+  }
+  return Number(chosen)||0;
+}
+
+function computeSessionPay(sess){
+  const st=staffList.find(x=>x.id===sess.staffId||x.name===sess.staffName);
+  const w=(typeof sess.wageUsed==="number"&&!Number.isNaN(sess.wageUsed))
+    ?sess.wageUsed
+    :getEffectiveWageForDate(st,sess.date||getTodayISO());
+  return Math.round(((sess.workMin||0)/60)*w);
+}
+
 function playFeedbackSound(type){
   try{
     const Ctx=window.AudioContext||window.webkitAudioContext;
@@ -601,7 +615,6 @@ function playFeedbackSound(type){
   }catch(e){}
 }
 
-// 特大・打刻完了ポップアップ表示
 function showPunchResult(theme,icon,tagText,staffName,timeStr,detailHtml){
   const overlay=document.getElementById("punchResultOverlay");
   const card=document.getElementById("punchResultCard");
@@ -622,41 +635,30 @@ function closePunchResult(){
   if(resultPopupTimer){clearTimeout(resultPopupTimer);resultPopupTimer=null;}
 }
 
-// LIFF初期化
 async function initLiffSDK(){
   const pill=document.getElementById("lineNotifyPill");
   if(!LIFF_ID){pill.textContent="💬 LIFF未設定";applyQueryAction();return;}
   try{
     await liff.init({liffId:LIFF_ID});
     if(liff.isInClient()){
-      isLiffReady=true;
-      pill.textContent="💬 LINE通知ON";
-      pill.className="sync-pill synced";
+      isLiffReady=true;pill.textContent="💬 LINE通知ON";pill.className="sync-pill synced";
     }else{
       pill.textContent="🌐 ブラウザ表示";
     }
-  }catch(e){
-    pill.textContent="⚠️ LIFF確認";
-  }
+  }catch(e){pill.textContent="⚠️ LIFF確認";}
   applyQueryAction();
 }
 
-// LINEトークへ打刻通知を自動送信
 async function sendFreeLineNotification(type,textMessage){
   if(type==="break"&&!notifyPrefs.breakNotify)return false;
   if((type==="clockin"||type==="clockout")&&!notifyPrefs.clockInOut)return false;
-
   let sent=false;
   if(isLiffReady&&window.liff&&liff.isInClient()){
     try{
       await liff.sendMessages([{type:"text",text:textMessage}]);
       sent=true;
-      if(notifyPrefs.autoClose){
-        setTimeout(()=>liff.closeWindow(),2200);
-      }
-    }catch(err){
-      console.warn("LIFF sendMessages error:",err);
-    }
+      if(notifyPrefs.autoClose)setTimeout(()=>liff.closeWindow(),2200);
+    }catch(err){console.warn("LIFF sendMessages error:",err);}
   }
   return sent;
 }
@@ -676,24 +678,18 @@ function saveNotifyPrefs(){
   showBanner("設定保存","LINE通知設定を更新しました");
 }
 
-// 高感度テンキー＆ダブルタップズーム完全無効化
 document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 (function initFastKeypad(){
   const pad=document.getElementById("pinKeypad");
   pad.addEventListener("pointerdown",e=>{
     const btn=e.target.closest(".key-btn");
     if(!btn)return;
-    e.preventDefault();
-    btn.classList.add("pressed");
-    setTimeout(()=>btn.classList.remove("pressed"),90);
+    e.preventDefault();btn.classList.add("pressed");setTimeout(()=>btn.classList.remove("pressed"),90);
     const k=btn.dataset.key;
-    if(k==="clear")clearPin();
-    else if(k==="back")backspacePin();
-    else if(k)pressKey(k);
+    if(k==="clear")clearPin();else if(k==="back")backspacePin();else if(k)pressKey(k);
   });
 })();
 
-// 3重の自動セキュリティロック
 function resetAutoLockTimer(){
   if(autoLockTimer)clearTimeout(autoLockTimer);
   if(isAdminUnlocked||loggedInPersonalId){
@@ -712,14 +708,10 @@ function forceAutoLock(reason){
 document.addEventListener("visibilitychange",()=>{if(document.hidden)forceAutoLock("画面を離れたため自動ロックしました");});
 window.addEventListener("pagehide",()=>forceAutoLock(""));
 
-// 夜0時（日付変更）で「退勤済」の人を全員自動で「未出勤」にリセット
 function checkMidnightDoneReset(){
-  const today=getTodayISO();
-  let changed=false;
+  const today=getTodayISO();let changed=false;
   staffList.forEach(s=>{
-    if(s.status==="done"&&s.doneDate!==today){
-      s.status="idle";s.lastTime="";s.doneDate="";changed=true;
-    }
+    if(s.status==="done"&&s.doneDate!==today){s.status="idle";s.lastTime="";s.doneDate="";changed=true;}
   });
   if(lastResetDate!==today){lastResetDate=today;localStorage.setItem(KEY_LAST_DATE,today);}
   if(changed){saveAll();renderAll();}
@@ -730,12 +722,11 @@ function getReportYM(){return `${reportYear}-${String(reportMonth+1).padStart(2,
 function moveReportMonth(d){reportMonth+=d;if(reportMonth<0){reportMonth=11;reportYear--;}if(reportMonth>11){reportMonth=0;reportYear++;}renderMyPage();renderAdmin();}
 function setSyncPill(t,c){const el=document.getElementById("syncStatusPill");el.textContent=t;el.className="sync-pill"+(c?" "+c:"");}
 
-function recalculateAllSessionPays(){
+function syncSessionPays(){
   sessions.forEach(s=>{
     const st=staffList.find(x=>x.id===s.staffId||x.name===s.staffName);
-    const w=st?(Number(st.wage)||0):(Number(s.wageUsed)||1100);
     if(st){s.staffId=st.id;s.staffName=st.name;}
-    s.wageUsed=w;s.pay=Math.round(((s.workMin||0)/60)*w);
+    s.pay=computeSessionPay(s);
   });
 }
 
@@ -746,11 +737,12 @@ function saveLocalCache(){
     localStorage.setItem(KEY_SESSIONS,JSON.stringify(sessions));
     localStorage.setItem(KEY_ADMIN_PIN,adminPin);
     localStorage.setItem(KEY_LAST_DATE,getTodayISO());
+    localStorage.setItem(KEY_CLEAN_BOOT,"1");
   }catch(e){}
 }
 
 function saveAll(notifyEvent=null){
-  recalculateAllSessionPays();
+  syncSessionPays();
   saveLocalCache();
   if(GAS_URL){
     setSyncPill("🔄 同期中...","syncing");
@@ -765,21 +757,16 @@ async function syncFromCloud(){
   try{
     const res=await fetch(GAS_URL),data=await res.json();
     if(data&&!data.empty){
-      if(data.staffList)staffList=data.staffList;
-      if(data.shiftList)shiftList=data.shiftList;
-      if(data.sessions)sessions=data.sessions;
+      if(Array.isArray(data.staffList))staffList=data.staffList;
+      if(Array.isArray(data.shiftList))shiftList=data.shiftList;
+      if(Array.isArray(data.sessions))sessions=data.sessions;
       if(data.adminPin)adminPin=data.adminPin;
-      checkMidnightDoneReset();
-      recalculateAllSessionPays();
-      saveLocalCache();
-      renderAll();
+      checkMidnightDoneReset();syncSessionPays();saveLocalCache();renderAll();
       setSyncPill("☁️ 同期済","synced");
     }else{
       saveAll();
     }
-  }catch(e){
-    setSyncPill("⚠️ オフライン","");
-  }
+  }catch(e){setSyncPill("⚠️ オフライン","");}
 }
 
 function updateClock(){
@@ -789,7 +776,7 @@ function updateClock(){
   checkMidnightDoneReset();
 }
 
-function renderAll(){recalculateAllSessionPays();renderStaff();renderTodayShifts();renderMyPage();renderAdmin();}
+function renderAll(){syncSessionPays();renderStaff();renderTodayShifts();renderMyPage();renderAdmin();}
 
 function renderTodayShifts(){
   const today=getTodayISO();
@@ -799,26 +786,30 @@ function renderTodayShifts(){
   document.getElementById("todayShiftList").innerHTML=tShifts.length?tShifts.map(s=>`
     <div class="shift-item"><div><span class="shift-member">${s.name}</span>${s.memo&&!s.isOff?`<span class="shift-memo-inline">(${s.memo})</span>`:""}</div>
     <span class="shift-time ${s.isOff?'off':''}">${s.isOff?'休み希望':`${s.start} - ${s.end}`}</span></div>`).join("")
-    :`<div style="font-size:12px;color:#64748b;text-align:center;padding:6px">本日のシフト登録はありません</div>`;
+    :`<div class="empty-box" style="padding:10px;border:none;background:transparent">本日のシフト登録はありません</div>`;
 }
 
 function renderStaff(){
   const el=document.getElementById("staffList");el.innerHTML="";let w=0,br=0,dn=0;
   const today=getTodayISO();
   const bm={idle:{t:"未出勤",c:"badge-idle"},working:{t:"勤務中",c:"badge-working"},break:{t:"休憩中",c:"badge-break"},done:{t:"退勤済",c:"badge-done"}};
-  staffList.forEach(s=>{
-    if(s.status==="working")w++;if(s.status==="break")br++;if(s.status==="done")dn++;
-    const b=bm[s.status]||bm.idle;
-    const todayCount=sessions.filter(x=>x.date===today&&(x.staffId===s.id||x.staffName===s.name)).length;
-    let bt=b.t;
-    if(s.status==="working"||s.status==="break")bt=todayCount>0?`${b.t} (${todayCount+1}回目 ${s.lastTime}〜)`:`${b.t} (${s.lastTime}〜)`;
-    else if(s.status==="done"&&s.lastTime)bt=todayCount>1?`退勤済 (${todayCount}回完了 ${s.lastTime})`:`退勤済 (${s.lastTime})`;
+  if(!staffList.length){
+    el.innerHTML=`<div class="empty-box">まだスタッフが登録されていません。<br>右下の「🔒 マスター管理」からスタッフを追加してください。</div>`;
+  }else{
+    staffList.forEach(s=>{
+      if(s.status==="working")w++;if(s.status==="break")br++;if(s.status==="done")dn++;
+      const b=bm[s.status]||bm.idle;
+      const todayCount=sessions.filter(x=>x.date===today&&(x.staffId===s.id||x.staffName===s.name)).length;
+      let bt=b.t;
+      if(s.status==="working"||s.status==="break")bt=todayCount>0?`${b.t} (${todayCount+1}回目 ${s.lastTime}〜)`:`${b.t} (${s.lastTime}〜)`;
+      else if(s.status==="done"&&s.lastTime)bt=todayCount>1?`退勤済 (${todayCount}回完了 ${s.lastTime})`:`退勤済 (${s.lastTime})`;
 
-    const r=document.createElement("div");r.className="staff-row";
-    r.onclick=()=>openPinModal((s.status==="working"||s.status==="break")?"clockout":"clockin");
-    r.innerHTML=`<div class="staff-meta"><div class="avatar">${s.name.slice(0,1)}</div><div><div class="staff-name">${s.name}</div><div class="staff-role">${s.role}</div></div></div><span class="status-badge ${b.c}">${bt}</span>`;
-    el.appendChild(r);
-  });
+      const r=document.createElement("div");r.className="staff-row";
+      r.onclick=()=>openPinModal((s.status==="working"||s.status==="break")?"clockout":"clockin");
+      r.innerHTML=`<div class="staff-meta"><div class="avatar">${s.name.slice(0,1)}</div><div><div class="staff-name">${s.name}</div><div class="staff-role">${s.role}</div></div></div><span class="status-badge ${b.c}">${bt}</span>`;
+      el.appendChild(r);
+    });
+  }
   document.getElementById("workingCount").textContent=`${w}名`;document.getElementById("breakCount").textContent=`${br}名`;document.getElementById("doneCount").textContent=`${dn}名`;
 }
 
@@ -848,19 +839,24 @@ function renderMyPage(){
   document.getElementById("personalMonthLabel").textContent=`${ymLbl}の実績・給料`;
   document.getElementById("personalLogTitle").textContent=`📋 ${ymLbl}の勤務履歴明細`;
   const myS=sessions.filter(s=>(s.staffId===st.id||s.staffName===st.name)&&(s.date||"").startsWith(ym));
-  const min=myS.reduce((a,s)=>a+(s.workMin||0),0),hrs=min/60,wage=Number(st.wage)||0,pay=Math.round(hrs*wage);
+  const min=myS.reduce((a,s)=>a+(s.workMin||0),0),hrs=min/60,wage=Number(st.wage)||0;
+  const pay=myS.reduce((a,s)=>a+computeSessionPay(s),0);
   currentPersonalBasePay=pay;
+
   document.getElementById("personalWageDisplay").textContent=`¥${wage.toLocaleString()}`;
   document.getElementById("personalTotalHours").textContent=`${hrs.toFixed(2)}h`;
   document.getElementById("personalTotalPay").textContent=`¥${pay.toLocaleString()}`;
   document.getElementById("simWageReadonly").value=wage;runPersonalCalc();
 
-  document.getElementById("personalSessionList").innerHTML=myS.length?myS.map(s=>`
-    <div class="log-row"><div><div class="staff-name">${s.date.slice(5).replace("-","/")}（${s.inTime}〜${s.outTime}）</div>
-    <div class="staff-role">実働 ${((s.workMin||0)/60).toFixed(2)}h（休憩${s.breakMin}分）× ¥${wage.toLocaleString()}</div>
+  document.getElementById("personalSessionList").innerHTML=myS.length?myS.map(s=>{
+    const rowWage=(typeof s.wageUsed==="number"&&!Number.isNaN(s.wageUsed))?s.wageUsed:wage;
+    const rowPay=computeSessionPay(s);
+    return `<div class="log-row"><div><div class="staff-name">${s.date.slice(5).replace("-","/")}（${s.inTime}〜${s.outTime}）</div>
+    <div class="staff-role">実働 ${((s.workMin||0)/60).toFixed(2)}h（休憩${s.breakMin}分）× 時給¥${rowWage.toLocaleString()}</div>
     ${s.memo?`<span class="memo-tag">📝 ${s.memo}</span>`:""}</div>
-    <span class="status-badge badge-working">¥${Math.round(((s.workMin||0)/60)*wage).toLocaleString()}</span></div>`).join("")
-    :`<p class="section-desc">${ymLbl}の退勤済みデータはまだありません。</p>`;
+    <span class="status-badge badge-working">¥${rowPay.toLocaleString()}</span></div>`;
+  }).join("")
+    :`<div class="empty-box">${ymLbl}の退勤済みデータはまだありません。</div>`;
 
   renderMyCalendar(st);
 }
@@ -889,7 +885,7 @@ function renderMyCalendar(st){
     <div class="log-row"><div><div class="staff-name">${s.date.slice(5).replace("-","/")}</div>
     <div class="staff-role">${s.isOff?'休み希望':`${s.start} 〜 ${s.end}`}${s.memo&&!s.isOff?" / "+s.memo:""}</div></div>
     <button type="button" class="danger-btn" onclick="deleteShift(${s.id})">削除</button></div>`).join("")
-    :`<p class="section-desc">この月のあなたのシフト登録はまだありません。</p>`;
+    :`<div class="empty-box">この月のあなたのシフト登録はまだありません。</div>`;
 }
 
 function selectWeekdaysInMonth(){
@@ -929,24 +925,34 @@ function renderAdmin(){
   document.getElementById("adminMonthLabel").textContent=`${ymLbl} 給与集計`;
   const mS=sessions.filter(s=>(s.date||"").startsWith(ym));
   document.getElementById("adminTotalHours").textContent=`${(mS.reduce((a,s)=>a+(s.workMin||0),0)/60).toFixed(1)}h`;
-  document.getElementById("adminTotalPayroll").textContent=`¥${mS.reduce((a,s)=>a+(s.pay||0),0).toLocaleString()}`;
+  document.getElementById("adminTotalPayroll").textContent=`¥${mS.reduce((a,s)=>a+computeSessionPay(s),0).toLocaleString()}`;
   document.getElementById("adminStaffCount").textContent=`${staffList.length}名`;
 
-  document.getElementById("adminStaffList").innerHTML=staffList.map(s=>{
-    const my=mS.filter(x=>x.staffId===s.id||x.staffName===s.name),min=my.reduce((a,x)=>a+(x.workMin||0),0),pay=Math.round((min/60)*(Number(s.wage)||0));
-    return `<div class="admin-item-card">
-      <div class="admin-item-top"><div class="staff-name">${s.name}</div><span class="pin-tag">PIN: ${s.pin}</span></div>
-      <div class="admin-item-top"><div class="staff-role" style="margin:0">${s.role} ／ 時給 ¥${Number(s.wage).toLocaleString()} × ${(min/60).toFixed(2)}h</div><span class="pay-highlight">¥${pay.toLocaleString()}</span></div>
-      <div class="grid-3-btns">
-        <button type="button" class="secondary-btn" onclick="inspectStaffInAdmin('${s.name}')">明細を見る</button>
-        <button type="button" class="secondary-btn" onclick="openStaffModal(${s.id})">時給・編集</button>
-        <button type="button" class="danger-btn" onclick="deleteStaff(${s.id})">削除</button>
-      </div>
-    </div>`;
-  }).join("");
+  if(!staffList.length){
+    document.getElementById("adminStaffList").innerHTML=`<div class="empty-box">スタッフが登録されていません。「＋ スタッフ追加」から最初のスタッフを登録してください。</div>`;
+  }else{
+    document.getElementById("adminStaffList").innerHTML=staffList.map(s=>{
+      const my=mS.filter(x=>x.staffId===s.id||x.staffName===s.name);
+      const min=my.reduce((a,x)=>a+(x.workMin||0),0);
+      const pay=my.reduce((a,x)=>a+computeSessionPay(x),0);
+      const histText=(Array.isArray(s.wageHistory)&&s.wageHistory.length>1)
+        ?`<div class="wage-history-chip">時給推移：${s.wageHistory.map(h=>`${h.effectiveDate}〜 ¥${Number(h.wage).toLocaleString()}`).join(" ／ ")}</div>`
+        :"";
+      return `<div class="admin-item-card">
+        <div class="admin-item-top"><div class="staff-name">${s.name}</div><span class="pin-tag">PIN: ${s.pin}</span></div>
+        <div class="admin-item-top"><div class="staff-role" style="margin:0">${s.role} ／ 現在時給 ¥${Number(s.wage).toLocaleString()}（${ymLbl} ${(min/60).toFixed(2)}h）</div><span class="pay-highlight">¥${pay.toLocaleString()}</span></div>
+        ${histText}
+        <div class="grid-3-btns">
+          <button type="button" class="secondary-btn" onclick="inspectStaffInAdmin('${s.name}')">明細を見る</button>
+          <button type="button" class="secondary-btn" onclick="openStaffModal(${s.id})">時給変更・編集</button>
+          <button type="button" class="danger-btn" onclick="deleteStaff(${s.id})">削除</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
 
   const fEl=document.getElementById("adminStaffFilter"),pv=fEl.value||"ALL";
-  fEl.innerHTML=`<option value="ALL">${ymLbl}：全員の勤務明細を表示</option>`+staffList.map(s=>`<option value="${s.name}">${s.name}（時給 ¥${Number(s.wage).toLocaleString()}）の明細</option>`).join("");
+  fEl.innerHTML=`<option value="ALL">${ymLbl}：全員の勤務明細を表示</option>`+staffList.map(s=>`<option value="${s.name}">${s.name}（現時給 ¥${Number(s.wage).toLocaleString()}）の明細</option>`).join("");
   if([...fEl.options].some(o=>o.value===pv))fEl.value=pv;
   renderAdminLogs();
 
@@ -955,7 +961,7 @@ function renderAdmin(){
     <div class="log-row"><div><div class="staff-name">${s.date.slice(5).replace("-","/")}　${s.name}</div>
     <div class="staff-role">${s.isOff?'休み希望':`${s.start} 〜 ${s.end}`}${s.memo&&!s.isOff?" / "+s.memo:""}</div></div>
     <button type="button" class="danger-btn" onclick="deleteShift(${s.id})">削除</button></div>`).join("")
-    :`<p class="section-desc">${ymLbl}の登録シフトはありません。</p>`;
+    :`<div class="empty-box">${ymLbl}の登録シフトはありません。</div>`;
 }
 
 function inspectStaffInAdmin(n){const f=document.getElementById("adminStaffFilter");f.value=n;renderAdminLogs();f.scrollIntoView({behavior:"smooth",block:"center"});}
@@ -964,21 +970,26 @@ function renderAdminLogs(){
   const ym=getReportYM(),fv=document.getElementById("adminStaffFilter").value||"ALL",mS=sessions.filter(s=>(s.date||"").startsWith(ym));
   const tg=fv==="ALL"?mS:mS.filter(s=>s.staffName===fv);
   document.getElementById("adminFilteredHours").textContent=`${(tg.reduce((a,s)=>a+(s.workMin||0),0)/60).toFixed(2)}h`;
-  document.getElementById("adminFilteredPay").textContent=`¥${tg.reduce((a,s)=>a+(s.pay||0),0).toLocaleString()}`;
-  document.getElementById("adminLogList").innerHTML=tg.length?tg.map(s=>`
-    <div class="admin-item-card">
-      <div class="admin-item-top"><div class="staff-name">${s.date}　${s.staffName}</div><span class="pay-highlight">¥${s.pay.toLocaleString()}</span></div>
-      <div class="staff-role" style="margin:0">${s.inTime} 〜 ${s.outTime}（実働 ${((s.workMin||0)/60).toFixed(2)}h ／ 休憩 ${s.breakMin}分）</div>
+  document.getElementById("adminFilteredPay").textContent=`¥${tg.reduce((a,s)=>a+computeSessionPay(s),0).toLocaleString()}`;
+  document.getElementById("adminLogList").innerHTML=tg.length?tg.map(s=>{
+    const st=staffList.find(x=>x.id===s.staffId||x.name===s.staffName);
+    const w=(typeof s.wageUsed==="number"&&!Number.isNaN(s.wageUsed))?s.wageUsed:getEffectiveWageForDate(st,s.date||getTodayISO());
+    const p=computeSessionPay(s);
+    return `<div class="admin-item-card">
+      <div class="admin-item-top"><div class="staff-name">${s.date}　${s.staffName}</div><span class="pay-highlight">¥${p.toLocaleString()}</span></div>
+      <div class="staff-role" style="margin:0">${s.inTime} 〜 ${s.outTime}（実働 ${((s.workMin||0)/60).toFixed(2)}h ／ 休憩 ${s.breakMin}分 ／ 時給¥${w.toLocaleString()}）</div>
       ${s.memo?`<div><span class="memo-tag">📝 ${s.memo}</span></div>`:""}
       <div class="grid-2-btns">
         <button type="button" class="secondary-btn" onclick="openEditSessionModal(${s.id})">時刻・メモ修正</button>
         <button type="button" class="danger-btn" onclick="deleteSession(${s.id})">削除</button>
       </div>
-    </div>`).join("")
-    :`<p class="section-desc">この月の勤務履歴はまだありません（「＋ 手動追加」から登録もできます）。</p>`;
+    </div>`;
+  }).join("")
+    :`<div class="empty-box">この月の勤務履歴はまだありません（「＋ 手動追加」から登録もできます）。</div>`;
 }
 
 function openAdminShiftModal(){
+  if(!staffList.length)return showBanner("スタッフ未登録","先に「＋ スタッフ追加」からスタッフを登録してください",true);
   document.getElementById("admShiftDate").value=getTodayISO();
   document.getElementById("admShiftStaff").innerHTML=staffList.map(s=>`<option value="${s.name}">${s.name}</option>`).join("");
   document.getElementById("admShiftMemo").value="";
@@ -997,8 +1008,12 @@ function saveAdminShift(overwrite=true){
 function downloadMonthlyCSV(){
   const ym=getReportYM(),mS=sessions.filter(s=>(s.date||"").startsWith(ym)).sort((a,b)=>a.date.localeCompare(b.date));
   if(!mS.length)return showBanner("データなし",`${reportYear}年${reportMonth+1}月の勤務データがありません`,true);
-  const hd=["日付","スタッフ名","出勤","退勤","休憩(分)","実働(分)","実働(時間)","時給(円)","支給額(円)","メモ"];
-  const rows=mS.map(s=>[s.date,`"${(s.staffName||"").replace(/"/g,'""')}"`,s.inTime,s.outTime,s.breakMin||0,s.workMin||0,((s.workMin||0)/60).toFixed(2),s.wageUsed||0,s.pay||0,`"${(s.memo||"").replace(/"/g,'""')}"`]);
+  const hd=["日付","スタッフ名","出勤","退勤","休憩(分)","実働(分)","実働(時間)","適用時給(円)","支給額(円)","メモ"];
+  const rows=mS.map(s=>{
+    const st=staffList.find(x=>x.id===s.staffId||x.name===s.staffName);
+    const w=(typeof s.wageUsed==="number"&&!Number.isNaN(s.wageUsed))?s.wageUsed:getEffectiveWageForDate(st,s.date||getTodayISO());
+    return [s.date,`"${(s.staffName||"").replace(/"/g,'""')}"`,s.inTime,s.outTime,s.breakMin||0,s.workMin||0,((s.workMin||0)/60).toFixed(2),w,computeSessionPay(s),`"${(s.memo||"").replace(/"/g,'""')}"`];
+  });
   const blob=new Blob(["\uFEFF"+[hd.join(","),...rows.map(r=>r.join(","))].join("\n")],{type:"text/csv;charset=utf-8;"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`MYUMYU給与集計_${ym}.csv`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
   showBanner("CSV出力完了",`${ym}分の給与データをダウンロードしました`);
@@ -1006,45 +1021,118 @@ function downloadMonthlyCSV(){
 
 function openStaffModal(id){
   editingStaffId=id;document.getElementById("staffModalError").textContent="";
-  if(id){const st=staffList.find(s=>s.id===id);if(!st)return;document.getElementById("staffModalTitle").textContent=`${st.name} さんの時給・情報設定`;document.getElementById("editStaffName").value=st.name;document.getElementById("editStaffRole").value=st.role;document.getElementById("editStaffWage").value=st.wage;document.getElementById("editStaffPin").value=st.pin;}
-  else{document.getElementById("staffModalTitle").textContent="新しいスタッフ登録";document.getElementById("editStaffName").value="";document.getElementById("editStaffRole").value="";document.getElementById("editStaffWage").value="1100";document.getElementById("editStaffPin").value="";}
+  if(id){
+    const st=staffList.find(s=>s.id===id);if(!st)return;
+    document.getElementById("staffModalTitle").textContent=`${st.name} さんの時給変更・情報編集`;
+    document.getElementById("editStaffName").value=st.name;
+    document.getElementById("editStaffRole").value=st.role;
+    document.getElementById("editStaffWage").value=st.wage;
+    document.getElementById("editStaffPin").value=st.pin;
+    document.getElementById("wageEffectiveGroup").classList.remove("is-hidden");
+    document.getElementById("editWageEffectiveDate").value=getTodayISO();
+    document.getElementById("retroactiveWageBtn").classList.remove("is-hidden");
+  }else{
+    document.getElementById("staffModalTitle").textContent="新しいスタッフ登録";
+    document.getElementById("editStaffName").value="";
+    document.getElementById("editStaffRole").value="";
+    document.getElementById("editStaffWage").value="1100";
+    document.getElementById("editStaffPin").value="";
+    document.getElementById("wageEffectiveGroup").classList.add("is-hidden");
+    document.getElementById("retroactiveWageBtn").classList.add("is-hidden");
+  }
   document.getElementById("staffModal").classList.add("open");
 }
 function closeStaffModal(){document.getElementById("staffModal").classList.remove("open");editingStaffId=null;}
-function saveStaffModal(){
-  const name=document.getElementById("editStaffName").value.trim(),role=document.getElementById("editStaffRole").value.trim()||"スタッフ",wage=Math.max(0,parseInt(document.getElementById("editStaffWage").value,10)||0),pin=document.getElementById("editStaffPin").value.trim();
+
+function saveStaffModal(retroactiveAll=false){
+  const name=document.getElementById("editStaffName").value.trim();
+  const role=document.getElementById("editStaffRole").value.trim()||"スタッフ";
+  const wage=Math.max(0,parseInt(document.getElementById("editStaffWage").value,10)||0);
+  const pin=document.getElementById("editStaffPin").value.trim();
+  const effDate=document.getElementById("editWageEffectiveDate").value||getTodayISO();
+
   if(!name)return document.getElementById("staffModalError").textContent="お名前を入力してください";
   if(!/^\d{4}$/.test(pin))return document.getElementById("staffModalError").textContent="PINは4桁の半角数字で入力してください";
   if(staffList.some(s=>s.pin===pin&&s.id!==editingStaffId))return document.getElementById("staffModalError").textContent="このPINは他のスタッフに使用されています";
+
   if(editingStaffId){
     const st=staffList.find(s=>s.id===editingStaffId);
-    if(st){const old=st.name;st.name=name;st.role=role;st.wage=wage;st.pin=pin;sessions.forEach(x=>{if(x.staffId===st.id||x.staffName===old){x.staffId=st.id;x.staffName=name;}});shiftList.forEach(x=>{if(x.name===old)x.name=name;});}
-    showBanner("更新完了",`${name} さんの時給（¥${wage.toLocaleString()}）を保存し再計算しました`);
+    if(st){
+      const oldName=st.name;
+      const prevWage=Number(st.wage)||wage;
+      st.name=name;st.role=role;st.wage=wage;st.pin=pin;
+
+      if(!Array.isArray(st.wageHistory)||st.wageHistory.length===0){
+        st.wageHistory=[{effectiveDate:"2000-01-01",wage:prevWage}];
+      }
+      if(retroactiveAll){
+        st.wageHistory=[{effectiveDate:"2000-01-01",wage:wage}];
+        sessions.forEach(x=>{
+          if(x.staffId===st.id||x.staffName===oldName){
+            x.staffId=st.id;x.staffName=name;x.wageUsed=wage;
+          }
+        });
+      }else{
+        const existingIdx=st.wageHistory.findIndex(h=>h.effectiveDate===effDate);
+        if(existingIdx>=0)st.wageHistory[existingIdx].wage=wage;
+        else st.wageHistory.push({effectiveDate:effDate,wage:wage});
+        st.wageHistory.sort((a,b)=>a.effectiveDate.localeCompare(b.effectiveDate));
+
+        sessions.forEach(x=>{
+          if(x.staffId===st.id||x.staffName===oldName){
+            x.staffId=st.id;x.staffName=name;
+            if((x.date||getTodayISO())>=effDate){
+              x.wageUsed=wage;
+            }
+          }
+        });
+      }
+      shiftList.forEach(x=>{if(x.name===oldName)x.name=name;});
+    }
+    showBanner(
+      retroactiveAll?"全期間再計算完了":"時給変更を保存",
+      retroactiveAll
+        ?`${name} さんの全勤務履歴を新時給 ¥${wage.toLocaleString()} で再計算しました`
+        :`${name} さんの時給を ${effDate} から ¥${wage.toLocaleString()} に変更しました（それ以前の過去分は維持）`
+    );
   }else{
-    staffList.push({id:Date.now(),name,role,pin,wage,status:"idle",doneDate:"",clockInTs:null,breakStartTs:null,breakMs:0,lastTime:""});
-    showBanner("スタッフ追加",`${name} さん（時給¥${wage.toLocaleString()}）を登録しました`);
+    staffList.push({
+      id:Date.now(),name,role,pin,wage,
+      wageHistory:[{effectiveDate:getTodayISO(),wage:wage}],
+      status:"idle",doneDate:"",clockInTs:null,breakStartTs:null,breakMs:0,lastTime:""
+    });
+    showBanner("スタッフ追加",`${name} さん（時給¥${wage.toLocaleString()} / PIN:${pin}）を登録しました`);
   }
   saveAll();renderAll();closeStaffModal();
 }
 
 function openEditSessionModal(id){
+  if(!staffList.length)return showBanner("スタッフ未登録","先に「＋ スタッフ追加」からスタッフを登録してください",true);
   editingSessionId=id;const sel=document.getElementById("editSessionStaff");
-  sel.innerHTML=staffList.map(s=>`<option value="${s.name}">${s.name}（時給¥${Number(s.wage).toLocaleString()}）</option>`).join("");
+  sel.innerHTML=staffList.map(s=>`<option value="${s.name}">${s.name}（現時給¥${Number(s.wage).toLocaleString()}）</option>`).join("");
   if(id){const s=sessions.find(x=>x.id===id);if(!s)return;document.getElementById("editSessionTitle").textContent="打刻・労働時間の修正";document.getElementById("editSessionDate").value=s.date;sel.value=s.staffName;document.getElementById("editSessionIn").value=s.inTime;document.getElementById("editSessionOut").value=s.outTime;document.getElementById("editSessionBreak").value=s.breakMin||0;document.getElementById("editSessionMemo").value=s.memo||"";}
   else{document.getElementById("editSessionTitle").textContent="労働時間を手動追加（自動給料計算）";document.getElementById("editSessionDate").value=getTodayISO();const cf=document.getElementById("adminStaffFilter").value;if(cf&&cf!=="ALL")sel.value=cf;document.getElementById("editSessionIn").value="09:00";document.getElementById("editSessionOut").value="18:00";document.getElementById("editSessionBreak").value="60";document.getElementById("editSessionMemo").value="";}
   document.getElementById("editSessionModal").classList.add("open");
 }
 function closeEditSessionModal(){document.getElementById("editSessionModal").classList.remove("open");editingSessionId=null;}
+
 function saveEditedSession(){
   const date=document.getElementById("editSessionDate").value||getTodayISO(),staffName=document.getElementById("editSessionStaff").value,inTime=document.getElementById("editSessionIn").value,outTime=document.getElementById("editSessionOut").value,breakMin=Math.max(0,parseInt(document.getElementById("editSessionBreak").value,10)||0),memo=document.getElementById("editSessionMemo").value.trim();
   if(!staffName||!inTime||!outTime)return;
   const t2m=t=>{const[h,m]=t.split(":").map(Number);return h*60+m;};
   let df=t2m(outTime)-t2m(inTime);if(df<0)df+=1440;const workMin=Math.max(1,df-breakMin);
-  const st=staffList.find(s=>s.name===staffName),wage=st?(Number(st.wage)||0):1100,pay=Math.round((workMin/60)*wage);
-  if(editingSessionId){const i=sessions.findIndex(x=>x.id===editingSessionId);if(i>=0)sessions[i]={...sessions[i],date,staffId:st?st.id:null,staffName,inTime,outTime,workMin,breakMin,pay,memo};}
-  else sessions.unshift({id:Date.now(),date,staffId:st?st.id:null,staffName,inTime,outTime,workMin,breakMin,pay,memo});
+  const st=staffList.find(s=>s.name===staffName);
+  const wage=getEffectiveWageForDate(st,date);
+  const pay=Math.round((workMin/60)*wage);
+
+  if(editingSessionId){
+    const i=sessions.findIndex(x=>x.id===editingSessionId);
+    if(i>=0)sessions[i]={...sessions[i],date,staffId:st?st.id:null,staffName,inTime,outTime,workMin,breakMin,wageUsed:wage,pay,memo};
+  }else{
+    sessions.unshift({id:Date.now(),date,staffId:st?st.id:null,staffName,inTime,outTime,workMin,breakMin,wageUsed:wage,pay,memo});
+  }
   saveAll();renderAll();closeEditSessionModal();
-  showBanner("計算＆保存完了",`${staffName} さん：実働${(workMin/60).toFixed(2)}h × ¥${wage.toLocaleString()} ＝ ¥${pay.toLocaleString()}`);
+  showBanner("計算＆保存完了",`${staffName} さん（${date}）：実働${(workMin/60).toFixed(2)}h × ¥${wage.toLocaleString()} ＝ ¥${pay.toLocaleString()}`);
 }
 function deleteSession(id){sessions=sessions.filter(x=>x.id!==id);saveAll();renderAll();showBanner("削除完了","打刻データを削除しました");}
 
@@ -1136,7 +1224,9 @@ async function verifyPin(){
       return showBanner("確認",`${st.name} さんは現在勤務中ではありません`,true);
     }
     const sTs=st.clockInTs||(ms-3600000);let bMs=st.breakMs||0;if(st.status==="break"&&st.breakStartTs)bMs+=(ms-st.breakStartTs);
-    const wMin=Math.max(1,Math.round(Math.max(60000,(ms-sTs)-bMs)/60000)),bMin=Math.round(bMs/60000),wg=Number(st.wage)||1100,pay=Math.round((wMin/60)*wg);
+    const wMin=Math.max(1,Math.round(Math.max(60000,(ms-sTs)-bMs)/60000)),bMin=Math.round(bMs/60000);
+    const wg=getEffectiveWageForDate(st,today);
+    const pay=Math.round((wMin/60)*wg);
     const inStr=new Date(sTs).toTimeString().slice(0,5);
     const shiftNum=sessions.filter(x=>x.date===today&&(x.staffId===st.id||x.staffName===st.name)).length+1;
     sessions.unshift({
@@ -1163,6 +1253,14 @@ async function verifyPin(){
 function deleteStaff(id){staffList=staffList.filter(s=>s.id!==id);saveAll();renderAll();showBanner("削除完了","スタッフを削除しました");}
 function changeAdminPin(){const v=document.getElementById("newAdminPinInput").value.trim();if(!/^\d{4}$/.test(v))return showBanner("エラー","管理者PINは4桁の半角数字で入力してください",true);adminPin=v;document.getElementById("newAdminPinInput").value="";saveAll();showBanner("変更完了","管理者PINを変更しました");}
 function resetTodayStatus(){staffList.forEach(s=>{s.status="idle";s.doneDate="";s.clockInTs=null;s.breakStartTs=null;s.breakMs=0;s.lastTime="";});saveAll();renderAll();showBanner("リセット","全員の勤務状態を「未出勤」に戻しました");}
+
+function wipeAllDataClean(){
+  if(!confirm("登録済みのスタッフ・シフト・打刻履歴をすべて消去して綺麗な初期状態にしますか？"))return;
+  staffList=[];shiftList=[];sessions=[];
+  saveAll();renderAll();
+  showBanner("完全初期化完了","すべてのテストデータ・履歴・シフトを消去しました。新しいスタッフを登録してください。");
+}
+
 function showBanner(b,d,w=false){const el=document.getElementById("actionBanner");document.getElementById("actionBadge").textContent=b;document.getElementById("actionDescription").textContent=d;el.classList.toggle("warn",w);el.classList.add("visible");}
 function applyQueryAction(){
   const a=new URLSearchParams(window.location.search).get("action")||sessionStorage.getItem("myumyu_pending_action");
