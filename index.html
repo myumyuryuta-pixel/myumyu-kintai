@@ -1,1360 +1,753 @@
+
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🕒MYUMYU 勤怠管理🕒</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-main: #0c1220;
-      --bg-card: #131c31;
-      --bg-card-elevated: #19243e;
-      --bg-input: #0a101d;
-      --border-subtle: rgba(148, 163, 184, 0.16);
-      --border-accent: rgba(52, 211, 153, 0.45);
-      --text-primary: #f1f5f9;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-pill: 999px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.12), transparent 42%),
-        radial-gradient(circle at 90% 10%, rgba(34, 211, 238, 0.10), transparent 45%),
-        var(--bg-main);
-      color: var(--text-primary);
-      font-family: "Plus Jakarta Sans", "Inter", "Noto Sans JP", sans-serif;
-      -webkit-font-smoothing: antialiased;
-      padding: 18px 14px 40px;
-    }
-
-    .app-container {
-      max-width: 540px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .is-hidden { display: none !important; }
-
-    .brand-header {
-      background: rgba(19, 28, 49, 0.88);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .brand-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .brand-left { display: flex; align-items: center; gap: 12px; }
-
-    .brand-mark {
-      width: 42px; height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
-      display: grid; place-items: center;
-      font-size: 18px; flex-shrink: 0;
-      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
-    }
-
-    .brand-title {
-      font-size: 17px; font-weight: 800; letter-spacing: -0.02em;
-      display: flex; align-items: center; gap: 4px;
-    }
-
-    .brand-title-text {
-      background: linear-gradient(90deg, #f8fafc 0%, #6ee7b7 55%, #67e8f9 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .brand-subtitle { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
-
-    .sync-pill {
-      font-size: 10.5px; font-weight: 700;
-      padding: 4px 8px; border-radius: var(--radius-pill);
-      background: rgba(148, 163, 184, 0.14); color: var(--text-secondary);
-      white-space: nowrap;
-    }
-    .sync-pill.synced { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-    .sync-pill.syncing { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
-
-    .nav-pills {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .pill-btn {
-      appearance: none;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-card-elevated);
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 12px; font-weight: 700;
-      padding: 9px 6px;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.18s ease;
-    }
-
-    .pill-btn.active {
-      color: #061018;
-      background: linear-gradient(135deg, #34d399, #22d3ee);
-      border-color: transparent;
-    }
-
-    .action-banner {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(34, 211, 238, 0.14));
-      border: 1px solid var(--border-accent);
-      font-size: 13px;
-    }
-    .action-banner.visible { display: flex; }
-
-    .action-badge {
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      background: rgba(16, 185, 129, 0.25);
-      color: #6ee7b7;
-      font-weight: 700; font-size: 12px; white-space: nowrap;
-    }
-
-    /* 本日の情報カード（白バック） */
-    .clock-card {
-      background: #ffffff;
-      color: #0f172a;
-      border-radius: var(--radius-lg);
-      padding: 20px 18px;
-      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45);
-    }
-
-    .date-label { font-size: 13px; color: #475569; font-weight: 700; }
-
-    .time-display {
-      font-family: "Inter", monospace;
-      font-size: 40px; font-weight: 800; letter-spacing: -0.03em;
-      color: #0f172a; margin: 2px 0 14px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .shift-box {
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-
-    .shift-box-header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
-    .shift-box-title { font-size: 12px; font-weight: 700; color: #334155; }
-
-    .shift-count-badge {
-      font-size: 11px; font-weight: 700; color: #047857;
-      background: #d1fae5; padding: 2px 8px; border-radius: var(--radius-pill);
-    }
-
-    .shift-list { display: flex; flex-direction: column; gap: 6px; }
-
-    .shift-item {
-      display: flex; align-items: center; justify-content: space-between;
-      background: #ffffff; border: 1px solid #e2e8f0;
-      border-radius: 8px; padding: 7px 10px;
-    }
-
-    .shift-member { font-size: 13px; font-weight: 700; color: #0f172a; }
-
-    .shift-time {
-      font-family: "Inter", monospace;
-      font-size: 12px; font-weight: 700; color: #0369a1;
-      background: #e0f2fe; padding: 3px 8px; border-radius: 6px;
-    }
-    .shift-time.off { color: #b91c1c; background: #fee2e2; }
-
-    .status-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      padding-top: 12px; border-top: 1px solid #e2e8f0; text-align: center;
-    }
-
-    .status-item { background: #f8fafc; border-radius: 10px; padding: 8px 4px; }
-    .status-item-label { font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 2px; }
-    .status-item-value { font-size: 18px; font-weight: 800; color: #0f172a; }
-
-    .punch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-
-    .punch-btn {
-      appearance: none;
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 15px 8px;
-      font-family: inherit; font-weight: 700; font-size: 14px;
-      cursor: pointer; transition: transform 0.12s ease;
-    }
-    .punch-btn:active { transform: scale(0.96); }
-    .punch-btn.clock-in { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
-    .punch-btn.clock-out { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
-    .punch-btn.break-btn { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
-
-    .section-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 18px 16px;
-      display: flex; flex-direction: column; gap: 12px;
-    }
-
-    .section-header-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-
-    .section-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
-    .section-desc { font-size: 12.5px; color: var(--text-secondary); }
-
-    .primary-btn {
-      appearance: none; border: none;
-      background: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
-      color: #061018; font-family: inherit;
-      font-size: 13.5px; font-weight: 700;
-      padding: 11px 16px; border-radius: var(--radius-md);
-      cursor: pointer; align-self: flex-start;
-    }
-
-    .secondary-btn {
-      appearance: none;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-card-elevated);
-      color: var(--text-primary);
-      font-family: inherit; font-size: 12px; font-weight: 700;
-      padding: 7px 11px; border-radius: 9px; cursor: pointer;
-    }
-
-    .danger-btn {
-      appearance: none;
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      background: rgba(248, 113, 113, 0.12);
-      color: #fca5a5;
-      font-family: inherit; font-size: 12px; font-weight: 700;
-      padding: 7px 11px; border-radius: 9px; cursor: pointer;
-    }
-
-    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    /* カレンダー＆プリセット */
-    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-    .cal-month-label { font-size: 15px; font-weight: 800; color: #f8fafc; }
-    .cal-nav-btn {
-      appearance: none; border: 1px solid var(--border-subtle);
-      background: var(--bg-card-elevated); color: var(--text-primary);
-      width: 34px; height: 34px; border-radius: 10px;
-      font-size: 14px; font-weight: 700; cursor: pointer;
-    }
-    .cal-weekdays {
-      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
-      text-align: center; font-size: 11px; font-weight: 700; color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-    .cal-weekdays span:first-child { color: #f87171; }
-    .cal-weekdays span:last-child { color: #60a5fa; }
-
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-    .cal-cell {
-      appearance: none; border: 1px solid var(--border-subtle);
-      background: var(--bg-input); color: var(--text-primary);
-      height: 40px; border-radius: 10px;
-      font-family: "Inter", sans-serif; font-size: 13px; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      cursor: pointer;
-    }
-    .cal-cell.empty { border: none; background: transparent; cursor: default; }
-    .cal-cell.today { border-color: #38bdf8; }
-    .cal-cell.selected { background: linear-gradient(135deg, #10b981, #0ea5e9); color: #061018; border-color: transparent; }
-    .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: #34d399; margin-top: 2px; }
-    .cal-cell.selected .cal-dot { background: #061018; }
-
-    .selected-dates-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--bg-input); border: 1px solid var(--border-subtle);
-      border-radius: 10px; padding: 8px 12px; font-size: 12px; color: var(--text-secondary);
-    }
-
-    .preset-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-    .preset-btn {
-      appearance: none; border: 1px solid var(--border-subtle);
-      background: var(--bg-card-elevated); color: var(--text-primary);
-      font-family: inherit; font-size: 11.5px; font-weight: 700;
-      padding: 7px 10px; border-radius: 9px; cursor: pointer;
-    }
-    .preset-btn.off-btn { border-color: rgba(248, 113, 113, 0.35); color: #fca5a5; }
-
-    .staff-list, .log-list { display: flex; flex-direction: column; gap: 10px; }
-
-    .staff-row, .log-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 14px; border-radius: var(--radius-md);
-      background: var(--bg-input); border: 1px solid var(--border-subtle);
-    }
-    .staff-row { cursor: pointer; }
-
-    .staff-meta { display: flex; align-items: center; gap: 12px; }
-
-    .avatar {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: rgba(148, 163, 184, 0.14);
-      color: #e2e8f0; font-weight: 700; font-size: 14px;
-      display: grid; place-items: center; flex-shrink: 0;
-    }
-
-    .staff-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
-    .staff-role { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-    .memo-tag {
-      display: inline-block; margin-top: 4px;
-      font-size: 11px; font-weight: 700; color: #fcd34d;
-      background: rgba(245, 158, 11, 0.16); padding: 2px 7px; border-radius: 6px;
-    }
-
-    .status-badge {
-      font-size: 11.5px; font-weight: 700;
-      padding: 5px 10px; border-radius: var(--radius-pill); white-space: nowrap;
-    }
-    .badge-idle { color: var(--text-secondary); background: rgba(148, 163, 184, 0.14); }
-    .badge-working { color: #6ee7b7; background: rgba(16, 185, 129, 0.22); }
-    .badge-break { color: #fcd34d; background: rgba(245, 158, 11, 0.22); }
-    .badge-done { color: #7dd3fc; background: rgba(56, 189, 248, 0.22); }
-
-    .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .summary-box {
-      background: var(--bg-input); border: 1px solid var(--border-subtle);
-      border-radius: 12px; padding: 12px;
-    }
-    .summary-label { font-size: 11.5px; color: var(--text-secondary); margin-bottom: 4px; }
-    .summary-val { font-size: 20px; font-weight: 800; color: #6ee7b7; font-family: "Inter", sans-serif; }
-    .summary-val.cyan { color: #67e8f9; }
-
-    .form-group { text-align: left; margin-bottom: 10px; }
-    .form-label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; }
-    .form-input, .form-select {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      background: #0a101d; color: #f8fafc;
-      font-size: 14px; font-family: inherit;
-    }
-    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .app-footer {
-      margin-top: 10px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-subtle);
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 12px; color: var(--text-muted);
-    }
-
-    .admin-footer-btn {
-      appearance: none; background: transparent;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      color: var(--text-secondary); font-family: inherit;
-      font-size: 12px; font-weight: 600;
-      padding: 6px 12px; border-radius: var(--radius-pill); cursor: pointer;
-    }
-
-    /* モーダル */
-    .modal-overlay {
-      position: fixed; inset: 0;
-      background: rgba(4, 9, 18, 0.8); backdrop-filter: blur(6px);
-      display: none; align-items: center; justify-content: center;
-      padding: 16px; z-index: 100;
-    }
-    .modal-overlay.open { display: flex; }
-
-    .modal-card {
-      width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto;
-      background: #131c31; border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 20px; padding: 22px 18px 18px;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55); text-align: center;
-    }
-
-    .modal-badge {
-      display: inline-block; padding: 4px 12px; border-radius: var(--radius-pill);
-      font-size: 12px; font-weight: 700; margin-bottom: 10px;
-    }
-    .modal-title { font-size: 17px; font-weight: 800; color: #f8fafc; margin-bottom: 4px; }
-    .modal-sub { font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; }
-
-    .pin-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 10px; }
-    .pin-dot {
-      width: 16px; height: 16px; border-radius: 50%;
-      border: 2px solid #475569; transition: all 0.12s ease;
-    }
-    .pin-dot.filled { border-color: #34d399; background: #34d399; transform: scale(1.1); }
-
-    .pin-error { min-height: 18px; font-size: 12px; font-weight: 700; color: #f87171; margin-bottom: 10px; }
-
-    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-    .key-btn {
-      appearance: none; border: 1px solid var(--border-subtle);
-      background: #1e293b; color: #f8fafc;
-      font-family: "Inter", sans-serif; font-size: 22px; font-weight: 700;
-      height: 54px; border-radius: 12px; cursor: pointer;
-    }
-    .key-btn:active { background: #334155; transform: scale(0.96); }
-    .key-btn.sub-key { font-size: 14px; color: #94a3b8; background: #0f172a; }
-
-    .modal-close-btn {
-      appearance: none; width: 100%;
-      border: 1px solid var(--border-subtle); background: transparent;
-      color: var(--text-secondary); font-family: inherit;
-      font-size: 13px; font-weight: 600; padding: 10px;
-      border-radius: 10px; cursor: pointer;
-    }
-    .pin-hint { margin-top: 10px; font-size: 11px; color: var(--text-muted); }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🕒MYUMYU 勤怠管理🕒</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#0c1220;--card:#131c31;--elev:#19243e;--inp:#0a101d;--bdr:rgba(148,163,184,0.16);--acc:rgba(52,211,153,0.45);--txt:#f1f5f9;--sub:#94a3b8;--mut:#64748b;--rlg:18px;--rmd:12px;--rpl:999px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at 12% 0%,rgba(16,185,129,0.12),transparent 42%),radial-gradient(circle at 90% 10%,rgba(34,211,238,0.10),transparent 45%),var(--bg);color:var(--txt);font-family:"Plus Jakarta Sans","Inter","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased;padding:16px 14px 44px}
+.app-container{max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.is-hidden{display:none!important}
+.brand-header{background:rgba(19,28,49,0.9);backdrop-filter:blur(12px);border:1px solid var(--bdr);border-radius:var(--rlg);padding:15px;display:flex;flex-direction:column;gap:12px}
+.brand-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand-left{display:flex;align-items:center;gap:11px}
+.brand-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#10b981 0%,#0284c7 100%);display:grid;place-items:center;font-size:18px;flex-shrink:0;box-shadow:0 8px 20px rgba(16,185,129,0.25)}
+.brand-title{font-size:17px;font-weight:800;letter-spacing:-0.02em;display:flex;align-items:center;gap:4px}
+.brand-title-text{background:linear-gradient(90deg,#f8fafc 0%,#6ee7b7 55%,#67e8f9 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.brand-subtitle{font-size:11px;color:var(--sub);margin-top:2px}
+.sync-pill{font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:var(--rpl);background:rgba(148,163,184,0.14);color:var(--sub);white-space:nowrap}
+.sync-pill.synced{background:rgba(16,185,129,0.2);color:#6ee7b7}
+.sync-pill.syncing{background:rgba(56,189,248,0.2);color:#7dd3fc}
+.nav-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pill-btn{appearance:none;border:1px solid var(--bdr);background:var(--elev);color:var(--sub);font-family:inherit;font-size:12px;font-weight:700;padding:10px 6px;border-radius:var(--rpl);cursor:pointer;text-align:center;transition:all .18s}
+.pill-btn.active{color:#061018;background:linear-gradient(135deg,#34d399,#22d3ee);border-color:transparent;box-shadow:0 4px 14px rgba(34,211,238,0.25)}
+.action-banner{display:none;align-items:center;gap:8px;padding:12px 14px;border-radius:var(--rmd);background:linear-gradient(135deg,rgba(16,185,129,0.18),rgba(34,211,238,0.14));border:1px solid var(--acc);font-size:13px;line-height:1.4}
+.action-banner.visible{display:flex}
+.action-banner.warn{background:rgba(245,158,11,0.16);border-color:rgba(245,158,11,0.45)}
+.action-badge{padding:4px 10px;border-radius:var(--rpl);background:rgba(16,185,129,0.25);color:#6ee7b7;font-weight:700;font-size:11.5px;white-space:nowrap}
+.action-banner.warn .action-badge{background:rgba(245,158,11,0.25);color:#fcd34d}
+.clock-card{background:#fff;color:#0f172a;border-radius:var(--rlg);padding:20px 18px;box-shadow:0 18px 38px rgba(0,0,0,0.45)}
+.date-label{font-size:13px;color:#475569;font-weight:700}
+.time-display{font-family:"Inter",monospace;font-size:40px;font-weight:800;letter-spacing:-0.03em;color:#0f172a;margin:2px 0 14px;font-variant-numeric:tabular-nums}
+.shift-box{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:var(--rmd);padding:12px 14px;margin-bottom:14px}
+.shift-box-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.shift-box-title{font-size:12px;font-weight:700;color:#334155}
+.shift-count-badge{font-size:11px;font-weight:700;color:#047857;background:#d1fae5;padding:2px 8px;border-radius:var(--rpl)}
+.shift-list{display:flex;flex-direction:column;gap:6px}
+.shift-item{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px}
+.shift-member{font-size:13px;font-weight:700;color:#0f172a}
+.shift-memo-inline{font-size:11px;color:#64748b;font-weight:600;margin-left:6px}
+.shift-time{font-family:"Inter",monospace;font-size:12px;font-weight:700;color:#0369a1;background:#e0f2fe;padding:3px 8px;border-radius:6px}
+.shift-time.off{color:#b91c1c;background:#fee2e2}
+.status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:12px;border-top:1px solid #e2e8f0;text-align:center}
+.status-item{background:#f8fafc;border-radius:10px;padding:8px 4px}
+.status-item-label{font-size:11px;font-weight:600;color:#64748b;margin-bottom:2px}
+.status-item-value{font-size:18px;font-weight:800;color:#0f172a}
+.punch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.punch-btn{appearance:none;border:1px solid var(--bdr);border-radius:14px;padding:16px 6px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .12s}
+.punch-btn span.icon{font-size:20px}
+.punch-btn:active{transform:scale(0.96)}
+.punch-btn.clock-in{border-color:rgba(16,185,129,0.5);background:rgba(16,185,129,0.18);color:#6ee7b7}
+.punch-btn.clock-out{border-color:rgba(56,189,248,0.5);background:rgba(56,189,248,0.18);color:#7dd3fc}
+.punch-btn.break-btn{border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.18);color:#fcd34d}
+.section-card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--rlg);padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+.section-header-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.section-title{font-size:15px;font-weight:700;color:var(--txt)}
+.section-desc{font-size:12px;color:var(--sub);line-height:1.45}
+.month-switcher{display:flex;align-items:center;justify-content:space-between;background:var(--inp);border:1px solid var(--bdr);border-radius:12px;padding:8px 10px}
+.month-switcher-label{font-size:14px;font-weight:800;color:#f8fafc}
+.primary-btn{appearance:none;border:none;background:linear-gradient(135deg,#10b981 0%,#0ea5e9 100%);color:#061018;font-family:inherit;font-size:13.5px;font-weight:800;padding:12px 16px;border-radius:var(--rmd);cursor:pointer;align-self:flex-start}
+.secondary-btn{appearance:none;border:1px solid var(--bdr);background:var(--elev);color:var(--txt);font-family:inherit;font-size:12px;font-weight:700;padding:8px 12px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.danger-btn{appearance:none;border:1px solid rgba(248,113,113,0.45);background:rgba(248,113,113,0.12);color:#fca5a5;font-family:inherit;font-size:12px;font-weight:700;padding:8px 12px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal-month-label{font-size:15px;font-weight:800;color:#f8fafc}
+.cal-nav-btn{appearance:none;border:1px solid var(--bdr);background:var(--elev);color:var(--txt);width:34px;height:34px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:4px}
+.cal-weekdays span:first-child{color:#f87171}
+.cal-weekdays span:last-child{color:#60a5fa}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-cell{appearance:none;border:1px solid var(--bdr);background:var(--inp);color:var(--txt);height:42px;border-radius:10px;font-family:"Inter",sans-serif;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.cal-cell.empty{border:none;background:transparent;cursor:default}
+.cal-cell.today{border-color:#38bdf8}
+.cal-cell.selected{background:linear-gradient(135deg,#10b981,#0ea5e9);color:#061018;border-color:transparent}
+.cal-dot{width:5px;height:5px;border-radius:50%;background:#34d399;margin-top:2px}
+.cal-cell.selected .cal-dot{background:#061018}
+.selected-dates-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--inp);border:1px solid var(--bdr);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--sub)}
+.preset-grid{display:flex;flex-wrap:wrap;gap:6px}
+.preset-btn{appearance:none;border:1px solid var(--bdr);background:var(--elev);color:var(--txt);font-family:inherit;font-size:11.5px;font-weight:700;padding:8px 10px;border-radius:9px;cursor:pointer}
+.preset-btn.off-btn{border-color:rgba(248,113,113,0.35);color:#fca5a5}
+.staff-list,.log-list{display:flex;flex-direction:column;gap:10px}
+.staff-row,.log-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:var(--rmd);background:var(--inp);border:1px solid var(--bdr)}
+.staff-row{cursor:pointer}
+.staff-meta{display:flex;align-items:center;gap:12px}
+.avatar{width:36px;height:36px;border-radius:10px;background:rgba(148,163,184,0.14);color:#e2e8f0;font-weight:700;font-size:14px;display:grid;place-items:center;flex-shrink:0}
+.staff-name{font-size:14px;font-weight:700;color:var(--txt)}
+.staff-role{font-size:12px;color:var(--mut);margin-top:2px}
+.memo-tag{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;color:#fcd34d;background:rgba(245,158,11,0.16);padding:2px 7px;border-radius:6px}
+.status-badge{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:var(--rpl);white-space:nowrap}
+.badge-idle{color:var(--sub);background:rgba(148,163,184,0.14)}
+.badge-working{color:#6ee7b7;background:rgba(16,185,129,0.22)}
+.badge-break{color:#fcd34d;background:rgba(245,158,11,0.22)}
+.badge-done{color:#7dd3fc;background:rgba(56,189,248,0.22)}
+.summary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.summary-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.summary-box{background:var(--inp);border:1px solid var(--bdr);border-radius:12px;padding:12px 10px}
+.summary-label{font-size:11px;color:var(--sub);margin-bottom:4px}
+.summary-val{font-size:18px;font-weight:800;color:#6ee7b7;font-family:"Inter",sans-serif}
+.summary-val.cyan{color:#67e8f9}
+.summary-val.amber{color:#fcd34d}
+.calc-box{background:rgba(15,23,42,0.78);border:1px solid var(--bdr);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.sim-result-row{display:flex;justify-content:space-between;align-items:center;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);border-radius:10px;padding:9px 12px}
+.form-group{text-align:left;margin-bottom:10px}
+.form-label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px}
+.form-input,.form-select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--bdr);background:#0a101d;color:#f8fafc;font-size:14px;font-family:inherit}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lock-card{text-align:center;padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.lock-icon{width:52px;height:52px;border-radius:16px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);display:grid;place-items:center;font-size:24px}
+.app-footer{margin-top:10px;padding-top:14px;border-top:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--mut)}
+.admin-footer-btn{appearance:none;background:transparent;border:1px solid rgba(148,163,184,0.22);color:var(--sub);font-family:inherit;font-size:12px;font-weight:600;padding:6px 12px;border-radius:var(--rpl);cursor:pointer}
+.modal-overlay{position:fixed;inset:0;background:rgba(4,9,18,0.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-overlay.open{display:flex}
+.modal-card{width:100%;max-width:380px;max-height:90vh;overflow-y:auto;background:#131c31;border:1px solid rgba(148,163,184,0.25);border-radius:20px;padding:22px 18px 18px;box-shadow:0 24px 48px rgba(0,0,0,0.55);text-align:center}
+.modal-badge{display:inline-block;padding:4px 12px;border-radius:var(--rpl);font-size:12px;font-weight:700;margin-bottom:10px}
+.modal-title{font-size:17px;font-weight:800;color:#f8fafc;margin-bottom:4px}
+.modal-sub{font-size:12px;color:var(--sub);margin-bottom:16px}
+.pin-dots{display:flex;justify-content:center;gap:14px;margin-bottom:10px}
+.pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid #475569;transition:all .12s}
+.pin-dot.filled{border-color:#34d399;background:#34d399;transform:scale(1.1)}
+.pin-error{min-height:18px;font-size:12px;font-weight:700;color:#f87171;margin-bottom:10px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.key-btn{appearance:none;border:1px solid var(--bdr);background:#1e293b;color:#f8fafc;font-family:"Inter",sans-serif;font-size:22px;font-weight:700;height:54px;border-radius:12px;cursor:pointer}
+.key-btn:active{background:#334155;transform:scale(0.96)}
+.key-btn.sub-key{font-size:14px;color:#94a3b8;background:#0f172a}
+.modal-close-btn{appearance:none;width:100%;border:1px solid var(--bdr);background:transparent;color:var(--sub);font-family:inherit;font-size:13px;font-weight:600;padding:10px;border-radius:10px;cursor:pointer}
+.pin-hint{margin-top:10px;font-size:11px;color:var(--mut)}
+</style>
 </head>
 <body>
-  <div class="app-container">
-    <header class="brand-header">
-      <div class="brand-top">
-        <div class="brand-left">
-          <div class="brand-mark">🕒</div>
+<div class="app-container">
+  <header class="brand-header">
+    <div class="brand-top">
+      <div class="brand-left">
+        <div class="brand-mark">🕒</div>
+        <div>
+          <h1 class="brand-title"><span>🕒</span><span class="brand-title-text">MYUMYU 勤怠管理</span><span>🕒</span></h1>
+          <p class="brand-subtitle">クラウド＆LINE連携 勤怠管理システム</p>
+        </div>
+      </div>
+      <span class="sync-pill" id="syncStatusPill">📱 ローカル</span>
+    </div>
+    <nav class="nav-pills">
+      <button type="button" class="pill-btn active" data-view="staff" onclick="switchView('staff')">打刻・ホーム</button>
+      <button type="button" class="pill-btn" data-view="history" onclick="requestPersonalHistory()">マイ履歴・給料</button>
+      <button type="button" class="pill-btn" data-view="shift" onclick="switchView('shift')">シフト登録</button>
+    </nav>
+  </header>
+
+  <div class="action-banner" id="actionBanner">
+    <span class="action-badge" id="actionBadge">完了</span>
+    <span id="actionDescription"></span>
+  </div>
+
+  <!-- ① スタッフ打刻・ホーム -->
+  <div id="view-staff">
+    <section class="clock-card" style="margin-bottom:14px">
+      <div class="date-label" id="currentDate"></div>
+      <div class="time-display" id="currentTime">00:00:00</div>
+      <div class="shift-box">
+        <div class="shift-box-header">
+          <span class="shift-box-title">📅 本日のシフト予定</span>
+          <span class="shift-count-badge" id="shiftCountBadge">0名</span>
+        </div>
+        <div class="shift-list" id="todayShiftList"></div>
+      </div>
+      <div class="status-grid">
+        <div class="status-item"><div class="status-item-label">勤務中</div><div class="status-item-value" id="workingCount">0名</div></div>
+        <div class="status-item"><div class="status-item-label">休憩中</div><div class="status-item-value" id="breakCount">0名</div></div>
+        <div class="status-item"><div class="status-item-label">本日退勤</div><div class="status-item-value" id="doneCount">0名</div></div>
+      </div>
+    </section>
+
+    <div class="punch-grid" style="margin-bottom:14px">
+      <button type="button" class="punch-btn clock-in" onclick="openPinModal('clockin')"><span class="icon">☀️</span><span>出勤打刻</span></button>
+      <button type="button" class="punch-btn break-btn" onclick="openPinModal('break')"><span class="icon">☕</span><span>休憩切替</span></button>
+      <button type="button" class="punch-btn clock-out" onclick="openPinModal('clockout')"><span class="icon">🌙</span><span>退勤打刻</span></button>
+    </div>
+
+    <section class="section-card">
+      <div>
+        <h2 class="section-title">スタッフ出勤状況</h2>
+        <p class="section-desc">名前をタップしても4桁PINで打刻できます（退勤すると自動で未出勤にリセットされます）</p>
+      </div>
+      <div class="staff-list" id="staffList"></div>
+    </section>
+  </div>
+
+  <!-- ② マイ履歴・給料（個人PIN専用） -->
+  <div id="view-history" class="is-hidden">
+    <section class="section-card lock-card" id="historyLockedCard">
+      <div class="lock-icon">🔐</div>
+      <div>
+        <h2 class="section-title">個人マイページ（PINロック中）</h2>
+        <p class="section-desc" style="margin-top:4px">あなたの勤務履歴・給料・今後のシフト予定を確認できます。他のスタッフからは見られません。</p>
+      </div>
+      <button type="button" class="primary-btn" style="align-self:center" onclick="openPinModal('personal_history')">4桁PINを入力して開く</button>
+    </section>
+
+    <div id="historyPersonalContent" class="is-hidden">
+      <section class="section-card" style="margin-bottom:14px">
+        <div class="section-header-row">
           <div>
-            <h1 class="brand-title">
-              <span>🕒</span>
-              <span class="brand-title-text">MYUMYU 勤怠管理</span>
-              <span>🕒</span>
-            </h1>
-            <p class="brand-subtitle">クラウド＆LINE連携 勤怠管理システム</p>
+            <h2 class="section-title" id="personalPageTitle">💰 マイページ</h2>
+            <p class="section-desc">※時給の変更はマスター管理者のみ行えます</p>
           </div>
+          <button type="button" class="secondary-btn" onclick="logoutPersonalHistory()">🔒 閉じる</button>
         </div>
-        <span class="sync-pill" id="syncStatusPill">📱 ローカル</span>
-      </div>
-      <nav class="nav-pills" aria-label="画面切り替え">
-        <button type="button" class="pill-btn active" data-view="staff" onclick="switchView('staff')">スタッフ画面</button>
-        <button type="button" class="pill-btn" data-view="history" onclick="switchView('history')">今月履歴・給料</button>
-        <button type="button" class="pill-btn" data-view="shift" onclick="switchView('shift')">シフト登録</button>
-      </nav>
-    </header>
-
-    <div class="action-banner" id="actionBanner">
-      <span class="action-badge" id="actionBadge">完了</span>
-      <span id="actionDescription"></span>
-    </div>
-
-    <!-- ① スタッフ画面 -->
-    <div id="view-staff">
-      <section class="clock-card" style="margin-bottom: 14px;">
-        <div class="date-label" id="currentDate">2026年12月9日（水）</div>
-        <div class="time-display" id="currentTime">06:38:00</div>
-
-        <div class="shift-box">
-          <div class="shift-box-header">
-            <span class="shift-box-title">📅 本日のシフト登録</span>
-            <span class="shift-count-badge" id="shiftCountBadge">0名</span>
-          </div>
-          <div class="shift-list" id="todayShiftList"></div>
+        <div class="month-switcher">
+          <button type="button" class="cal-nav-btn" onclick="moveReportMonth(-1)">◀</button>
+          <div class="month-switcher-label" id="personalMonthLabel"></div>
+          <button type="button" class="cal-nav-btn" onclick="moveReportMonth(1)">▶</button>
         </div>
-
-        <div class="status-grid">
-          <div class="status-item">
-            <div class="status-item-label">勤務中</div>
-            <div class="status-item-value" id="workingCount">0名</div>
+        <div class="summary-grid-3">
+          <div class="summary-box"><div class="summary-label">現在の設定時給</div><div class="summary-val amber" id="personalWageDisplay">¥0</div></div>
+          <div class="summary-box"><div class="summary-label">この月の労働時間</div><div class="summary-val cyan" id="personalTotalHours">0.00h</div></div>
+          <div class="summary-box"><div class="summary-label">この月の給料目安</div><div class="summary-val" id="personalTotalPay">¥0</div></div>
+        </div>
+        <div class="calc-box">
+          <div style="font-size:12.5px;font-weight:700;color:#e2e8f0">🧮 給料見込みシミュレーター（あと何時間働くと合計いくら？）</div>
+          <div class="form-row-2">
+            <div><label class="form-label">あと働く予定の時間（h）</label><input type="number" step="0.5" min="0" id="simExtraHoursInput" class="form-input" value="8" oninput="runPersonalCalc()" /></div>
+            <div><label class="form-label">計算時給（円）</label><input type="number" id="simWageReadonly" class="form-input" readonly style="opacity:0.75" /></div>
           </div>
-          <div class="status-item">
-            <div class="status-item-label">休憩中</div>
-            <div class="status-item-value" id="breakCount">0名</div>
-          </div>
-          <div class="status-item">
-            <div class="status-item-label">本日退勤</div>
-            <div class="status-item-value" id="doneCount">0名</div>
+          <div class="sim-result-row">
+            <div>
+              <div style="font-size:11px;color:var(--sub)">追加分（+<span id="simExtraPayText">¥0</span>）を含めた</div>
+              <div style="font-size:12.5px;font-weight:700;color:#f8fafc">この月の合計見込み額</div>
+            </div>
+            <span style="font-size:20px;font-weight:800;color:#6ee7b7;font-family:'Inter',sans-serif" id="simTotalProjectedPay">¥0</span>
           </div>
         </div>
       </section>
 
-      <div class="punch-grid" style="margin-bottom: 14px;">
-        <button type="button" class="punch-btn clock-in" onclick="openPinModal('clockin')">出勤打刻</button>
-        <button type="button" class="punch-btn clock-out" onclick="openPinModal('clockout')">退勤打刻</button>
-        <button type="button" class="punch-btn break-btn" onclick="openPinModal('break')">休憩切替</button>
-      </div>
+      <section class="section-card" style="margin-bottom:14px">
+        <h2 class="section-title">📅 あなたの今後のシフト予定</h2>
+        <div class="log-list" id="personalUpcomingShifts"></div>
+      </section>
 
       <section class="section-card">
-        <div>
-          <h2 class="section-title">スタッフ一覧（現在の状態）</h2>
-          <p class="section-desc">退勤打刻をすると自動で「未出勤」にリセットされます</p>
-        </div>
-        <div class="staff-list" id="staffList"></div>
+        <h2 class="section-title" id="personalLogTitle">📋 勤務履歴明細</h2>
+        <div class="log-list" id="personalSessionList"></div>
       </section>
     </div>
+  </div>
 
-    <!-- ② 今月履歴・給料詳細画面 -->
-    <div id="view-history" class="is-hidden">
-      <section class="section-card">
-        <div>
-          <h2 class="section-title">💰 今月の勤務実績・給料目安</h2>
-          <p class="section-desc">スタッフを選ぶと実働時間と概算給料の詳細を確認できます</p>
+  <!-- ③ シフト登録 -->
+  <div id="view-shift" class="is-hidden">
+    <section class="section-card" style="margin-bottom:14px">
+      <div>
+        <h2 class="section-title">📅 カレンダーまとめシフト登録</h2>
+        <p class="section-desc">①カレンダーで日付を複数タップ ➔ ②スタッフと時間を選ぶ ➔ ③まとめて登録！</p>
+      </div>
+      <div>
+        <div class="cal-header">
+          <button type="button" class="cal-nav-btn" onclick="moveCalMonth(-1)">◀</button>
+          <div class="cal-month-label" id="calMonthLabel"></div>
+          <button type="button" class="cal-nav-btn" onclick="moveCalMonth(1)">▶</button>
         </div>
-        <div class="form-group" style="margin-bottom: 0;">
-          <select id="historyStaffFilter" class="form-select" onchange="renderHistory()"></select>
-        </div>
-        <div class="summary-grid">
-          <div class="summary-box">
-            <div class="summary-label">今月の実働時間</div>
-            <div class="summary-val cyan" id="historyTotalHours">0.0h</div>
-          </div>
-          <div class="summary-box">
-            <div class="summary-label">概算給料（目安）</div>
-            <div class="summary-val" id="historyTotalPay">¥0</div>
-          </div>
-        </div>
-        <div class="log-list" id="historySessionList"></div>
-      </section>
-    </div>
-
-    <!-- ③ シフト登録画面 -->
-    <div id="view-shift" class="is-hidden">
-      <section class="section-card" style="margin-bottom: 14px;">
-        <div>
-          <h2 class="section-title">📅 カレンダーまとめシフト登録</h2>
-          <p class="section-desc">日付を複数タップして選び、下のプリセットや時間で一気に登録できます</p>
-        </div>
-
-        <div>
-          <div class="cal-header">
-            <button type="button" class="cal-nav-btn" onclick="moveCalMonth(-1)">◀</button>
-            <div class="cal-month-label" id="calMonthLabel">2026年12月</div>
-            <button type="button" class="cal-nav-btn" onclick="moveCalMonth(1)">▶</button>
-          </div>
-          <div class="cal-weekdays">
-            <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
-          </div>
-          <div class="cal-grid" id="calGrid"></div>
-        </div>
-
-        <div class="selected-dates-bar">
-          <span id="selectedDatesInfo">日付をタップして選択</span>
+        <div class="cal-weekdays"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="selected-dates-bar">
+        <span id="selectedDatesInfo">日付をタップ</span>
+        <div class="btn-row">
+          <button type="button" class="secondary-btn" onclick="selectWeekdaysInMonth()">平日まとめ選択</button>
           <button type="button" class="secondary-btn" onclick="clearSelectedDates()">クリア</button>
         </div>
-
-        <div class="form-group" style="margin-bottom: 0;">
-          <label class="form-label">スタッフ</label>
-          <select id="shiftStaffSelect" class="form-select"></select>
-        </div>
-
-        <div class="form-group" style="margin-bottom: 0;">
-          <label class="form-label">時間帯プリセット</label>
-          <div class="preset-grid">
-            <button type="button" class="preset-btn" onclick="applyPreset('09:00', '17:00', '早番')">早番 9-17</button>
-            <button type="button" class="preset-btn" onclick="applyPreset('11:00', '19:00', '中番')">中番 11-19</button>
-            <button type="button" class="preset-btn" onclick="applyPreset('13:00', '21:00', '遅番')">遅番 13-21</button>
-            <button type="button" class="preset-btn" onclick="applyPreset('09:00', '18:00', '通し')">通し 9-18</button>
-            <button type="button" class="preset-btn off-btn" onclick="applyPreset('', '', '休み希望')">休み希望</button>
-          </div>
-        </div>
-
-        <div class="form-row-2">
-          <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label">開始時間</label>
-            <input type="time" id="shiftStart" class="form-input" value="09:00" />
-          </div>
-          <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label">終了時間</label>
-            <input type="time" id="shiftEnd" class="form-input" value="18:00" />
-          </div>
-        </div>
-
-        <div class="form-group" style="margin-bottom: 0;">
-          <label class="form-label">メモ（任意）</label>
-          <input type="text" id="shiftMemo" class="form-input" placeholder="例：早番、レジ担当など" />
-        </div>
-
-        <button type="button" class="primary-btn" style="width: 100%;" onclick="addBulkShifts()">選択した日付にまとめて登録する</button>
-      </section>
-
-      <section class="section-card">
-        <h2 class="section-title" id="monthShiftListTitle">登録シフト一覧</h2>
-        <div class="log-list" id="allShiftList"></div>
-      </section>
-    </div>
-
-    <!-- ④ マスター管理画面 -->
-    <div id="view-admin" class="is-hidden">
-      <section class="section-card" style="margin-bottom: 14px;">
-        <div class="section-header-row">
-          <div>
-            <h2 class="section-title">⚙️ マスター管理（認証済）</h2>
-            <p class="section-desc">スタッフ・時給・PIN管理と今月の給与集計</p>
-          </div>
-          <button type="button" class="secondary-btn" onclick="logoutAdmin()">ロックする</button>
-        </div>
-
-        <div class="summary-grid">
-          <div class="summary-box">
-            <div class="summary-label">今月の総人件費（目安）</div>
-            <div class="summary-val" id="adminTotalPayroll">¥0</div>
-          </div>
-          <div class="summary-box">
-            <div class="summary-label">登録スタッフ数</div>
-            <div class="summary-val cyan" id="adminStaffCount">0名</div>
-          </div>
-        </div>
-
-        <button type="button" class="primary-btn" onclick="openAddStaffModal()">+ スタッフを追加</button>
-        <div class="staff-list" id="adminStaffList"></div>
-      </section>
-
-      <section class="section-card" style="margin-bottom: 14px;">
-        <div class="section-header-row">
-          <div>
-            <h2 class="section-title">📝 打刻修正・遅刻/早退メモ</h2>
-            <p class="section-desc">押し忘れの手動追加や、時刻・メモの修正ができます</p>
-          </div>
-          <button type="button" class="secondary-btn" onclick="openEditSessionModal(null)">+ 手動追加</button>
-        </div>
-        <div class="log-list" id="adminLogList"></div>
-      </section>
-
-      <section class="section-card">
-        <h2 class="section-title">🔐 管理者PIN変更・同期＆リセット</h2>
-        <div class="form-row-2">
-          <input type="tel" id="newAdminPinInput" class="form-input" maxlength="4" placeholder="新しい4桁PIN" />
-          <button type="button" class="secondary-btn" onclick="changeAdminPin()">PINを変更</button>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="secondary-btn" onclick="syncFromCloud()">☁️ 最新データを再読込</button>
-          <button type="button" class="danger-btn" onclick="resetTodayStatus()">全員を「未出勤」にリセット</button>
-        </div>
-      </section>
-    </div>
-
-    <footer class="app-footer">
-      <span>MYUMYU 勤怠管理</span>
-      <button type="button" class="admin-footer-btn" onclick="requestAdminAccess()">🔒 マスター管理</button>
-    </footer>
-  </div>
-
-  <!-- 4桁PIN入力モーダル -->
-  <div class="modal-overlay" id="pinModal">
-    <div class="modal-card">
-      <div class="modal-badge" id="pinModalBadge">出勤打刻</div>
-      <div class="modal-title" id="pinModalTitle">4桁PINを入力してください</div>
-      <div class="modal-sub">入力が完了すると自動で実行されます</div>
-      <div class="pin-dots" id="pinDots">
-        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
       </div>
-      <div class="pin-error" id="pinError"></div>
-      <div class="keypad">
-        <button type="button" class="key-btn" onclick="pressKey('1')">1</button>
-        <button type="button" class="key-btn" onclick="pressKey('2')">2</button>
-        <button type="button" class="key-btn" onclick="pressKey('3')">3</button>
-        <button type="button" class="key-btn" onclick="pressKey('4')">4</button>
-        <button type="button" class="key-btn" onclick="pressKey('5')">5</button>
-        <button type="button" class="key-btn" onclick="pressKey('6')">6</button>
-        <button type="button" class="key-btn" onclick="pressKey('7')">7</button>
-        <button type="button" class="key-btn" onclick="pressKey('8')">8</button>
-        <button type="button" class="key-btn" onclick="pressKey('9')">9</button>
-        <button type="button" class="key-btn sub-key" onclick="clearPin()">クリア</button>
-        <button type="button" class="key-btn" onclick="pressKey('0')">0</button>
-        <button type="button" class="key-btn sub-key" onclick="backspacePin()">⌫</button>
-      </div>
-      <button type="button" class="modal-close-btn" onclick="closePinModal()">キャンセル</button>
-      <div class="pin-hint" id="pinHintText">テスト用PIN：山田 1111 / 佐藤 2222</div>
-    </div>
-  </div>
-
-  <!-- 新規スタッフ追加モーダル -->
-  <div class="modal-overlay" id="addStaffModal">
-    <div class="modal-card">
-      <div class="modal-title" style="margin-bottom: 14px;">新しいスタッフ登録</div>
-      <div class="form-group">
-        <label class="form-label">お名前</label>
-        <input type="text" id="newStaffName" class="form-input" placeholder="例：鈴木 一郎" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">役割・雇用形態</label>
-        <input type="text" id="newStaffRole" class="form-input" placeholder="例：アルバイト / ホール" />
-      </div>
-      <div class="form-row-2">
-        <div class="form-group">
-          <label class="form-label">時給（円）</label>
-          <input type="number" id="newStaffWage" class="form-input" value="1100" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">4桁PIN</label>
-          <input type="tel" id="newStaffPin" class="form-input" maxlength="4" placeholder="3333" />
-        </div>
-      </div>
-      <div class="pin-error" id="addStaffError"></div>
-      <button type="button" class="primary-btn" style="width: 100%; margin-bottom: 10px;" onclick="saveNewStaff()">登録する</button>
-      <button type="button" class="modal-close-btn" onclick="closeAddStaffModal()">キャンセル</button>
-    </div>
-  </div>
-
-  <!-- 打刻修正・手動追加モーダル -->
-  <div class="modal-overlay" id="editSessionModal">
-    <div class="modal-card">
-      <div class="modal-title" id="editSessionTitle" style="margin-bottom: 14px;">打刻の修正・メモ</div>
-      <div class="form-row-2">
-        <div class="form-group">
-          <label class="form-label">日付</label>
-          <input type="date" id="editSessionDate" class="form-input" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">スタッフ</label>
-          <select id="editSessionStaff" class="form-select"></select>
+      <div class="form-group" style="margin-bottom:0"><label class="form-label">スタッフ</label><select id="shiftStaffSelect" class="form-select"></select></div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">時間帯プリセット（ワンタップ入力）</label>
+        <div class="preset-grid">
+          <button type="button" class="preset-btn" onclick="applyPreset('09:00','17:00','早番')">早番 9-17</button>
+          <button type="button" class="preset-btn" onclick="applyPreset('11:00','19:00','中番')">中番 11-19</button>
+          <button type="button" class="preset-btn" onclick="applyPreset('13:00','21:00','遅番')">遅番 13-21</button>
+          <button type="button" class="preset-btn" onclick="applyPreset('09:00','18:00','通し')">通し 9-18</button>
+          <button type="button" class="preset-btn off-btn" onclick="applyPreset('','','休み希望')">休み希望</button>
         </div>
       </div>
       <div class="form-row-2">
-        <div class="form-group">
-          <label class="form-label">出勤時刻</label>
-          <input type="time" id="editSessionIn" class="form-input" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">退勤時刻</label>
-          <input type="time" id="editSessionOut" class="form-input" />
-        </div>
+        <div class="form-group" style="margin-bottom:0"><label class="form-label">開始時間</label><input type="time" id="shiftStart" class="form-input" value="09:00" /></div>
+        <div class="form-group" style="margin-bottom:0"><label class="form-label">終了時間</label><input type="time" id="shiftEnd" class="form-input" value="18:00" /></div>
       </div>
-      <div class="form-group">
-        <label class="form-label">休憩時間（分）</label>
-        <input type="number" id="editSessionBreak" class="form-input" value="0" min="0" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">メモ（遅刻・早退・押し忘れなど）</label>
-        <input type="text" id="editSessionMemo" class="form-input" placeholder="例：15分遅刻、退勤押し忘れ修正" />
-      </div>
-      <button type="button" class="primary-btn" style="width: 100%; margin-bottom: 10px;" onclick="saveEditedSession()">保存して給料を再計算</button>
-      <button type="button" class="modal-close-btn" onclick="closeEditSessionModal()">キャンセル</button>
-    </div>
+      <div class="form-group" style="margin-bottom:0"><label class="form-label">メモ（任意）</label><input type="text" id="shiftMemo" class="form-input" placeholder="例：早番、ホール担当など" /></div>
+      <button type="button" class="primary-btn" style="width:100%" onclick="addBulkShifts()">選択した日付にまとめて登録する</button>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title" id="monthShiftListTitle">登録シフト一覧</h2>
+      <div class="log-list" id="allShiftList"></div>
+    </section>
   </div>
 
-  <script>
-    // ▼ここにステップ1で発行したGASの「ウェブアプリURL」を貼り付けてください
-    const GAS_URL = "";
+  <!-- ④ マスター管理 -->
+  <div id="view-admin" class="is-hidden">
+    <section class="section-card" style="margin-bottom:14px">
+      <div class="section-header-row">
+        <div>
+          <h2 class="section-title">⚙️ マスター管理（管理者専用）</h2>
+          <p class="section-desc">時給の設定・スタッフ追加・月別の給与集計を管理します</p>
+        </div>
+        <button type="button" class="secondary-btn" onclick="logoutAdmin()">🔒 ロック</button>
+      </div>
+      <div class="month-switcher">
+        <button type="button" class="cal-nav-btn" onclick="moveReportMonth(-1)">◀</button>
+        <div class="month-switcher-label" id="adminMonthLabel"></div>
+        <button type="button" class="cal-nav-btn" onclick="moveReportMonth(1)">▶</button>
+      </div>
+      <div class="summary-grid-3">
+        <div class="summary-box"><div class="summary-label">月間 総労働時間</div><div class="summary-val cyan" id="adminTotalHours">0.0h</div></div>
+        <div class="summary-box"><div class="summary-label">月間 総人件費</div><div class="summary-val" id="adminTotalPayroll">¥0</div></div>
+        <div class="summary-box"><div class="summary-label">スタッフ数</div><div class="summary-val amber" id="adminStaffCount">0名</div></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="primary-btn" onclick="openStaffModal(null)">+ スタッフを追加</button>
+        <button type="button" class="secondary-btn" onclick="downloadMonthlyCSV()">📥 この月の給与CSV出力</button>
+      </div>
+      <div class="staff-list" id="adminStaffList"></div>
+    </section>
 
-    const KEY_STAFF = "myumyu_staff_v4";
-    const KEY_SHIFTS = "myumyu_shifts_v4";
-    const KEY_SESSIONS = "myumyu_sessions_v4";
-    const KEY_ADMIN_PIN = "myumyu_admin_pin_v4";
+    <section class="section-card" style="margin-bottom:14px">
+      <div class="section-header-row">
+        <div>
+          <h2 class="section-title">📊 スタッフ別明細＆打刻修正・手動追加</h2>
+          <p class="section-desc">押し忘れ追加や、遅刻・早退メモ、労働時間の修正ができます</p>
+        </div>
+        <button type="button" class="secondary-btn" onclick="openEditSessionModal(null)">+ 手動打刻追加</button>
+      </div>
+      <div class="form-group" style="margin-bottom:0"><select id="adminStaffFilter" class="form-select" onchange="renderAdminLogs()"></select></div>
+      <div class="summary-grid">
+        <div class="summary-box"><div class="summary-label">選択中の月間労働時間</div><div class="summary-val cyan" id="adminFilteredHours">0.00h</div></div>
+        <div class="summary-box"><div class="summary-label">選択中の月間給料</div><div class="summary-val" id="adminFilteredPay">¥0</div></div>
+      </div>
+      <div class="log-list" id="adminLogList"></div>
+    </section>
 
-    function getTodayISO() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    <section class="section-card">
+      <h2 class="section-title">🔐 管理者PIN変更・同期＆リセット</h2>
+      <div class="form-row-2">
+        <input type="tel" id="newAdminPinInput" class="form-input" maxlength="4" placeholder="新しい4桁PIN" />
+        <button type="button" class="secondary-btn" onclick="changeAdminPin()">管理者PIN変更</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="secondary-btn" onclick="syncFromCloud()">☁️ 最新データを再読込</button>
+        <button type="button" class="danger-btn" onclick="resetTodayStatus()">全員を「未出勤」にリセット</button>
+      </div>
+    </section>
+  </div>
+
+  <footer class="app-footer">
+    <span>MYUMYU 勤怠管理</span>
+    <button type="button" class="admin-footer-btn" onclick="requestAdminAccess()">🔒 マスター管理</button>
+  </footer>
+</div>
+
+<!-- PINモーダル -->
+<div class="modal-overlay" id="pinModal">
+  <div class="modal-card">
+    <div class="modal-badge" id="pinModalBadge">出勤打刻</div>
+    <div class="modal-title" id="pinModalTitle">4桁PINを入力</div>
+    <div class="modal-sub">4桁入力すると自動で完了します</div>
+    <div class="pin-dots" id="pinDots"><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div></div>
+    <div class="pin-error" id="pinError"></div>
+    <div class="keypad">
+      <button type="button" class="key-btn" onclick="pressKey('1')">1</button><button type="button" class="key-btn" onclick="pressKey('2')">2</button><button type="button" class="key-btn" onclick="pressKey('3')">3</button>
+      <button type="button" class="key-btn" onclick="pressKey('4')">4</button><button type="button" class="key-btn" onclick="pressKey('5')">5</button><button type="button" class="key-btn" onclick="pressKey('6')">6</button>
+      <button type="button" class="key-btn" onclick="pressKey('7')">7</button><button type="button" class="key-btn" onclick="pressKey('8')">8</button><button type="button" class="key-btn" onclick="pressKey('9')">9</button>
+      <button type="button" class="key-btn sub-key" onclick="clearPin()">クリア</button><button type="button" class="key-btn" onclick="pressKey('0')">0</button><button type="button" class="key-btn sub-key" onclick="backspacePin()">⌫</button>
+    </div>
+    <button type="button" class="modal-close-btn" onclick="closePinModal()">キャンセル</button>
+    <div class="pin-hint" id="pinHintText"></div>
+  </div>
+</div>
+
+<!-- スタッフ追加・時給設定モーダル -->
+<div class="modal-overlay" id="staffModal">
+  <div class="modal-card">
+    <div class="modal-title" id="staffModalTitle" style="margin-bottom:14px">スタッフ登録・時給設定</div>
+    <div class="form-group"><label class="form-label">お名前</label><input type="text" id="editStaffName" class="form-input" placeholder="例：鈴木 一郎" /></div>
+    <div class="form-group"><label class="form-label">役割・雇用形態</label><input type="text" id="editStaffRole" class="form-input" placeholder="例：アルバイト / ホール" /></div>
+    <div class="form-row-2">
+      <div class="form-group"><label class="form-label">時給（円）</label><input type="number" id="editStaffWage" class="form-input" value="1100" min="0" /></div>
+      <div class="form-group"><label class="form-label">個人用 4桁PIN</label><input type="tel" id="editStaffPin" class="form-input" maxlength="4" placeholder="3333" /></div>
+    </div>
+    <div class="pin-error" id="staffModalError"></div>
+    <button type="button" class="primary-btn" style="width:100%;margin-bottom:10px" onclick="saveStaffModal()">保存して給料を再計算</button>
+    <button type="button" class="modal-close-btn" onclick="closeStaffModal()">キャンセル</button>
+  </div>
+</div>
+
+<!-- 打刻修正・手動追加モーダル -->
+<div class="modal-overlay" id="editSessionModal">
+  <div class="modal-card">
+    <div class="modal-title" id="editSessionTitle" style="margin-bottom:14px">打刻の修正・メモ</div>
+    <div class="form-row-2">
+      <div class="form-group"><label class="form-label">日付</label><input type="date" id="editSessionDate" class="form-input" /></div>
+      <div class="form-group"><label class="form-label">スタッフ</label><select id="editSessionStaff" class="form-select"></select></div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-group"><label class="form-label">出勤時刻</label><input type="time" id="editSessionIn" class="form-input" /></div>
+      <div class="form-group"><label class="form-label">退勤時刻</label><input type="time" id="editSessionOut" class="form-input" /></div>
+    </div>
+    <div class="form-group"><label class="form-label">休憩時間（分）</label><input type="number" id="editSessionBreak" class="form-input" value="0" min="0" /></div>
+    <div class="form-group"><label class="form-label">メモ（遅刻・早退・押し忘れなど）</label><input type="text" id="editSessionMemo" class="form-input" placeholder="例：15分遅刻、退勤押し忘れ修正" /></div>
+    <button type="button" class="primary-btn" style="width:100%;margin-bottom:10px" onclick="saveEditedSession()">保存して給料を再計算</button>
+    <button type="button" class="modal-close-btn" onclick="closeEditSessionModal()">キャンセル</button>
+  </div>
+</div>
+
+<script>
+const GAS_URL = ""; // Googleスプレッドシート連携時はここにGASのURLを貼る
+const KEY_STAFF="myumyu_staff_v4",KEY_SHIFTS="myumyu_shifts_v4",KEY_SESSIONS="myumyu_sessions_v4",KEY_ADMIN_PIN="myumyu_admin_pin_v4";
+function getTodayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+const DEFAULT_STAFF=[
+  {id:1,name:"山田 太郎",role:"正社員 / 店舗スタッフ",pin:"1111",wage:1300,status:"idle",clockInTs:null,breakStartTs:null,breakMs:0,lastTime:""},
+  {id:2,name:"佐藤 花子",role:"パート / 接客",pin:"2222",wage:1100,status:"idle",clockInTs:null,breakStartTs:null,breakMs:0,lastTime:""}
+];
+const DEFAULT_SHIFTS=[
+  {id:101,date:getTodayISO(),name:"山田 太郎",start:"09:00",end:"18:00",memo:"通し",isOff:false},
+  {id:102,date:getTodayISO(),name:"佐藤 花子",start:"10:00",end:"16:00",memo:"",isOff:false}
+];
+const ACTION_CONFIG={
+  clockin:{label:"☀️ 出勤打刻",badgeBg:"rgba(16,185,129,0.22)",badgeColor:"#6ee7b7",title:"4桁PINを入力して出勤",hint:"初期PIN：山田 1111 / 佐藤 2222"},
+  clockout:{label:"🌙 退勤打刻",badgeBg:"rgba(56,189,248,0.22)",badgeColor:"#7dd3fc",title:"4桁PINを入力して退勤",hint:"初期PIN：山田 1111 / 佐藤 2222"},
+  break:{label:"☕ 休憩切替",badgeBg:"rgba(245,158,11,0.22)",badgeColor:"#fcd34d",title:"4桁PINで休憩開始/終了",hint:"初期PIN：山田 1111 / 佐藤 2222"},
+  personal_history:{label:"🔐 マイページ認証",badgeBg:"rgba(56,189,248,0.22)",badgeColor:"#7dd3fc",title:"自分の4桁PINを入力",hint:"※入力した本人の履歴・給料のみ表示されます"},
+  admin:{label:"⚙️ 管理者認証",badgeBg:"rgba(168,85,247,0.25)",badgeColor:"#d8b4fe",title:"管理者PINを入力",hint:"初期管理者PIN：9999"}
+};
+
+let staffList=loadLocal(KEY_STAFF,DEFAULT_STAFF),shiftList=loadLocal(KEY_SHIFTS,DEFAULT_SHIFTS),sessions=loadLocal(KEY_SESSIONS,[]);
+let adminPin=localStorage.getItem(KEY_ADMIN_PIN)||"9999",isAdminUnlocked=false,loggedInPersonalId=null,activeAction="clockin",enteredPin="",editingSessionId=null,editingStaffId=null;
+const initD=new Date();
+let calYear=initD.getFullYear(),calMonth=initD.getMonth(),reportYear=initD.getFullYear(),reportMonth=initD.getMonth();
+let selectedDates=new Set([getTodayISO()]),isOffMode=false,currentPersonalBasePay=0;
+
+function loadLocal(k,fb){try{const r=localStorage.getItem(k);if(r)return JSON.parse(r);}catch(e){}return JSON.parse(JSON.stringify(fb));}
+function getReportYM(){return `${reportYear}-${String(reportMonth+1).padStart(2,"0")}`;}
+function moveReportMonth(d){reportMonth+=d;if(reportMonth<0){reportMonth=11;reportYear--;}if(reportMonth>11){reportMonth=0;reportYear++;}renderPersonalHistory();renderAdmin();}
+function setSyncPill(t,c){const el=document.getElementById("syncStatusPill");el.textContent=t;el.className="sync-pill"+(c?" "+c:"");}
+
+function recalculateAllSessionPays(){
+  sessions.forEach(s=>{
+    const st=staffList.find(x=>x.id===s.staffId||x.name===s.staffName);
+    const w=st?(Number(st.wage)||0):(Number(s.wageUsed)||1100);
+    if(st){s.staffId=st.id;s.staffName=st.name;}
+    s.wageUsed=w;s.pay=Math.round(((s.workMin||0)/60)*w);
+  });
+}
+
+function saveAll(){
+  recalculateAllSessionPays();
+  try{localStorage.setItem(KEY_STAFF,JSON.stringify(staffList));localStorage.setItem(KEY_SHIFTS,JSON.stringify(shiftList));localStorage.setItem(KEY_SESSIONS,JSON.stringify(sessions));localStorage.setItem(KEY_ADMIN_PIN,adminPin);}catch(e){}
+  if(GAS_URL){
+    setSyncPill("🔄 同期中...","syncing");
+    fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({staffList,shiftList,sessions,adminPin})})
+      .then(()=>setSyncPill("☁️ 同期済","synced")).catch(()=>setSyncPill("⚠️ 同期失敗",""));
+  }
+}
+
+async function syncFromCloud(){
+  if(!GAS_URL){setSyncPill("📱 ローカル","");return;}
+  setSyncPill("🔄 読込中...","syncing");
+  try{
+    const res=await fetch(GAS_URL),data=await res.json();
+    if(data&&!data.empty){
+      if(data.staffList)staffList=data.staffList;if(data.shiftList)shiftList=data.shiftList;
+      if(data.sessions)sessions=data.sessions;if(data.adminPin)adminPin=data.adminPin;
+      recalculateAllSessionPays();saveAll();renderAll();
     }
-
-    const DEFAULT_STAFF = [
-      { id: 1, name: "山田 太郎", role: "正社員 / 店舗スタッフ", pin: "1111", wage: 1300, status: "idle", clockInTs: null, breakStartTs: null, breakMs: 0, lastTime: "" },
-      { id: 2, name: "佐藤 花子", role: "パート / 接客", pin: "2222", wage: 1100, status: "idle", clockInTs: null, breakStartTs: null, breakMs: 0, lastTime: "" }
-    ];
-
-    const DEFAULT_SHIFTS = [
-      { id: 101, date: getTodayISO(), name: "山田 太郎", start: "09:00", end: "18:00", memo: "通し", isOff: false },
-      { id: 102, date: getTodayISO(), name: "佐藤 花子", start: "10:00", end: "16:00", memo: "", isOff: false }
-    ];
-
-    const ACTION_CONFIG = {
-      clockin: { label: "出勤打刻", badgeBg: "rgba(16, 185, 129, 0.22)", badgeColor: "#6ee7b7", hint: "テスト用PIN：山田 1111 / 佐藤 2222" },
-      clockout: { label: "退勤打刻", badgeBg: "rgba(56, 189, 248, 0.22)", badgeColor: "#7dd3fc", hint: "テスト用PIN：山田 1111 / 佐藤 2222" },
-      break: { label: "休憩切替", badgeBg: "rgba(245, 158, 11, 0.22)", badgeColor: "#fcd34d", hint: "テスト用PIN：山田 1111 / 佐藤 2222" },
-      admin: { label: "管理者認証", badgeBg: "rgba(168, 85, 247, 0.25)", badgeColor: "#d8b4fe", hint: "初期管理者PIN：9999" }
-    };
-
-    let staffList = loadLocal(KEY_STAFF, DEFAULT_STAFF);
-    let shiftList = loadLocal(KEY_SHIFTS, DEFAULT_SHIFTS);
-    let sessions = loadLocal(KEY_SESSIONS, []);
-    let adminPin = localStorage.getItem(KEY_ADMIN_PIN) || "9999";
-    let isAdminUnlocked = false;
-    let activeAction = "clockin";
-    let enteredPin = "";
-    let editingSessionId = null;
-
-    const initDate = new Date();
-    let calYear = initDate.getFullYear();
-    let calMonth = initDate.getMonth();
-    let selectedDates = new Set([getTodayISO()]);
-    let isOffMode = false;
-
-    function loadLocal(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(fallback));
-    }
-
-    function setSyncPill(text, cls) {
-      const el = document.getElementById("syncStatusPill");
-      el.textContent = text;
-      el.className = "sync-pill" + (cls ? " " + cls : "");
-    }
-
-    // ローカル保存＋Googleスプレッドシートへ自動送信
-    function saveAll() {
-      try {
-        localStorage.setItem(KEY_STAFF, JSON.stringify(staffList));
-        localStorage.setItem(KEY_SHIFTS, JSON.stringify(shiftList));
-        localStorage.setItem(KEY_SESSIONS, JSON.stringify(sessions));
-        localStorage.setItem(KEY_ADMIN_PIN, adminPin);
-      } catch (e) {}
-
-      if (GAS_URL) {
-        setSyncPill("🔄 同期中...", "syncing");
-        fetch(GAS_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ staffList, shiftList, sessions, adminPin })
-        })
-          .then(() => setSyncPill("☁️ 同期済", "synced"))
-          .catch(() => setSyncPill("⚠️ 同期失敗", ""));
-      }
-    }
-
-    // 起動時にGoogleスプレッドシートから最新データを読み込み
-    async function syncFromCloud() {
-      if (!GAS_URL) {
-        setSyncPill("📱 ローカル", "");
-        return;
-      }
-      setSyncPill("🔄 読込中...", "syncing");
-      try {
-        const res = await fetch(GAS_URL);
-        const data = await res.json();
-        if (data && !data.empty) {
-          if (data.staffList) staffList = data.staffList;
-          if (data.shiftList) shiftList = data.shiftList;
-          if (data.sessions) sessions = data.sessions;
-          if (data.adminPin) adminPin = data.adminPin;
-          localStorage.setItem(KEY_STAFF, JSON.stringify(staffList));
-          localStorage.setItem(KEY_SHIFTS, JSON.stringify(shiftList));
-          localStorage.setItem(KEY_SESSIONS, JSON.stringify(sessions));
-          localStorage.setItem(KEY_ADMIN_PIN, adminPin);
-          renderAll();
-        }
-        setSyncPill("☁️ 同期済", "synced");
-      } catch (e) {
-        setSyncPill("⚠️ オフライン", "");
-      }
-    }
-
-    function updateClock() {
-      const now = new Date();
-      const w = ["日", "月", "火", "水", "木", "金", "土"][now.getDay()];
-      document.getElementById("currentDate").textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日（${w}）`;
-      document.getElementById("currentTime").textContent = now.toTimeString().slice(0, 8);
-    }
-
-    function renderAll() {
-      renderStaff();
-      renderShifts();
-      renderCalendar();
-      renderHistory();
-      renderAdmin();
-    }
-
-    function renderCalendar() {
-      const monthStr = `${calYear}年${calMonth + 1}月`;
-      document.getElementById("calMonthLabel").textContent = monthStr;
-      document.getElementById("monthShiftListTitle").textContent = `${monthStr}の登録シフト`;
-
-      const firstDay = new Date(calYear, calMonth, 1).getDay();
-      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-      const todayISO = getTodayISO();
-      const shiftDatesSet = new Set(shiftList.map((s) => s.date));
-
-      const grid = document.getElementById("calGrid");
-      grid.innerHTML = "";
-      for (let i = 0; i < firstDay; i++) {
-        const empty = document.createElement("div");
-        empty.className = "cal-cell empty";
-        grid.appendChild(empty);
-      }
-      for (let d = 1; d <= daysInMonth; d++) {
-        const iso = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "cal-cell";
-        if (iso === todayISO) btn.classList.add("today");
-        if (selectedDates.has(iso)) btn.classList.add("selected");
-        btn.innerHTML = `<span>${d}</span>${shiftDatesSet.has(iso) ? '<span class="cal-dot"></span>' : ''}`;
-        btn.onclick = () => toggleDate(iso);
-        grid.appendChild(btn);
-      }
-
-      document.getElementById("selectedDatesInfo").textContent =
-        selectedDates.size > 0
-          ? `${selectedDates.size}日選択中（${[...selectedDates].sort().slice(0, 2).map((x) => x.slice(5)).join(", ")}${selectedDates.size > 2 ? " ほか" : ""}）`
-          : "日付をタップして選択（0日選択中）";
-    }
-
-    function toggleDate(iso) {
-      if (selectedDates.has(iso)) selectedDates.delete(iso);
-      else selectedDates.add(iso);
-      renderCalendar();
-    }
-    function clearSelectedDates() { selectedDates.clear(); renderCalendar(); }
-    function moveCalMonth(diff) {
-      calMonth += diff;
-      if (calMonth < 0) { calMonth = 11; calYear--; }
-      if (calMonth > 11) { calMonth = 0; calYear++; }
-      renderCalendar();
-      renderShifts();
-    }
-    function applyPreset(start, end, memo) {
-      isOffMode = !start && !end;
-      document.getElementById("shiftStart").value = start || "";
-      document.getElementById("shiftEnd").value = end || "";
-      document.getElementById("shiftMemo").value = memo;
-    }
-
-    function addBulkShifts() {
-      if (selectedDates.size === 0) return showBanner("未選択", "カレンダーから日付を1日以上選んでください");
-      const name = document.getElementById("shiftStaffSelect").value;
-      const start = document.getElementById("shiftStart").value;
-      const end = document.getElementById("shiftEnd").value;
-      const memo = document.getElementById("shiftMemo").value.trim();
-      const off = isOffMode || (!start && !end);
-      if (!name) return;
-
-      const count = selectedDates.size;
-      [...selectedDates].sort().forEach((date, idx) => {
-        shiftList.push({
-          id: Date.now() + idx, date, name,
-          start: off ? "" : start, end: off ? "" : end,
-          memo: memo || (off ? "休み希望" : ""), isOff: off
-        });
-      });
-
-      selectedDates.clear();
-      isOffMode = false;
-      saveAll();
-      renderCalendar();
-      renderShifts();
-      showBanner("まとめ登録完了", `${name} さんのシフトを ${count}日分 登録しました`);
-    }
-
-    function renderShifts() {
-      const today = getTodayISO();
-      const todayShifts = shiftList.filter((s) => s.date === today);
-      document.getElementById("shiftCountBadge").textContent = `${todayShifts.length}名`;
-      document.getElementById("todayShiftList").innerHTML = todayShifts.length
-        ? todayShifts.map((s) => `
-            <div class="shift-item">
-              <span class="shift-member">${s.name}</span>
-              <span class="shift-time ${s.isOff ? 'off' : ''}">${s.isOff ? '休み希望' : `${s.start} - ${s.end}`}</span>
-            </div>
-          `).join("")
-        : `<div style="font-size:12px; color:#64748b; text-align:center; padding:6px;">本日のシフト登録はありません</div>`;
-
-      const select = document.getElementById("shiftStaffSelect");
-      const prevStaff = select.value;
-      select.innerHTML = staffList.map((s) => `<option value="${s.name}">${s.name}</option>`).join("");
-      if (prevStaff) select.value = prevStaff;
-
-      const ymPrefix = `${calYear}-${String(calMonth + 1).padStart(2, "0")}`;
-      const monthShifts = shiftList.filter((s) => s.date.startsWith(ymPrefix)).sort((a, b) => a.date.localeCompare(b.date));
-      document.getElementById("allShiftList").innerHTML = monthShifts.length
-        ? monthShifts.map((s) => `
-            <div class="log-row">
-              <div>
-                <div class="staff-name">${s.date.slice(5)}　${s.name}</div>
-                <div class="staff-role">${s.isOff ? '休み希望' : `${s.start} - ${s.end}`}${s.memo && !s.isOff ? " / " + s.memo : ""}</div>
-              </div>
-              <button type="button" class="danger-btn" onclick="deleteShift(${s.id})">削除</button>
-            </div>
-          `).join("")
-        : `<p class="section-desc">この月のシフト登録はまだありません。</p>`;
-    }
-
-    function deleteShift(id) {
-      shiftList = shiftList.filter((s) => s.id !== id);
-      saveAll();
-      renderCalendar();
-      renderShifts();
-    }
-
-    function renderStaff() {
-      const listEl = document.getElementById("staffList");
-      listEl.innerHTML = "";
-      let working = 0, onBreak = 0;
-
-      const badgeMap = {
-        idle: { text: "未出勤", cls: "badge-idle" },
-        working: { text: "勤務中", cls: "badge-working" },
-        break: { text: "休憩中", cls: "badge-break" }
-      };
-
-      staffList.forEach((s) => {
-        if (s.status === "working") working++;
-        if (s.status === "break") onBreak++;
-        const b = badgeMap[s.status] || badgeMap.idle;
-        const badgeText = s.lastTime && s.status !== "idle" ? `${b.text} ${s.lastTime}` : b.text;
-
-        const row = document.createElement("div");
-        row.className = "staff-row";
-        row.onclick = () => openPinModal(s.status === "working" ? "clockout" : "clockin");
-        row.innerHTML = `
-          <div class="staff-meta">
-            <div class="avatar">${s.name.slice(0, 1)}</div>
-            <div>
-              <div class="staff-name">${s.name}</div>
-              <div class="staff-role">${s.role}</div>
-            </div>
-          </div>
-          <span class="status-badge ${b.cls}">${badgeText}</span>
-        `;
-        listEl.appendChild(row);
-      });
-
-      const today = getTodayISO();
-      const todayDone = new Set(sessions.filter((x) => x.date === today).map((x) => x.staffName)).size;
-      document.getElementById("workingCount").textContent = `${working}名`;
-      document.getElementById("breakCount").textContent = `${onBreak}名`;
-      document.getElementById("doneCount").textContent = `${todayDone}名`;
-    }
-
-    function renderHistory() {
-      const filterEl = document.getElementById("historyStaffFilter");
-      const currentVal = filterEl.value || "ALL";
-      filterEl.innerHTML = `<option value="ALL">全員の今月履歴</option>` +
-        staffList.map((s) => `<option value="${s.name}">${s.name}</option>`).join("");
-      filterEl.value = currentVal;
-
-      const target = currentVal === "ALL" ? sessions : sessions.filter((s) => s.staffName === currentVal);
-      const totalMin = target.reduce((sum, s) => sum + s.workMin, 0);
-      const totalPay = target.reduce((sum, s) => sum + s.pay, 0);
-
-      document.getElementById("historyTotalHours").textContent = `${(totalMin / 60).toFixed(1)}h`;
-      document.getElementById("historyTotalPay").textContent = `¥${totalPay.toLocaleString()}`;
-
-      document.getElementById("historySessionList").innerHTML = target.length
-        ? target.map((s) => `
-            <div class="log-row">
-              <div>
-                <div class="staff-name">${s.date}　${s.staffName}</div>
-                <div class="staff-role">${s.inTime} 〜 ${s.outTime}（実働 ${s.workMin}分 / 休憩 ${s.breakMin}分）</div>
-                ${s.memo ? `<span class="memo-tag">📝 ${s.memo}</span>` : ""}
-              </div>
-              <span class="status-badge badge-working">¥${s.pay.toLocaleString()}</span>
-            </div>
-          `).join("")
-        : `<p class="section-desc">まだ退勤済みの勤務実績がありません。</p>`;
-    }
-
-    function renderAdmin() {
-      const totalPay = sessions.reduce((sum, s) => sum + s.pay, 0);
-      document.getElementById("adminTotalPayroll").textContent = `¥${totalPay.toLocaleString()}`;
-      document.getElementById("adminStaffCount").textContent = `${staffList.length}名`;
-
-      document.getElementById("adminStaffList").innerHTML = staffList.map((s) => {
-        const mySessions = sessions.filter((x) => x.staffName === s.name);
-        const myPay = mySessions.reduce((sum, x) => sum + x.pay, 0);
-        const myHours = (mySessions.reduce((sum, x) => sum + x.workMin, 0) / 60).toFixed(1);
-        return `
-          <div class="log-row">
-            <div>
-              <div class="staff-name">${s.name}（PIN: ${s.pin}）</div>
-              <div class="staff-role">時給 ¥${s.wage.toLocaleString()} / 今月 ${myHours}h（¥${myPay.toLocaleString()}）</div>
-            </div>
-            <button type="button" class="danger-btn" onclick="deleteStaff(${s.id})">削除</button>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("adminLogList").innerHTML = sessions.length
-        ? sessions.map((s) => `
-            <div class="log-row">
-              <div>
-                <div class="staff-name">${s.date}　${s.staffName}</div>
-                <div class="staff-role">${s.inTime}〜${s.outTime}（実働${s.workMin}分 / ¥${s.pay.toLocaleString()}）</div>
-                ${s.memo ? `<span class="memo-tag">📝 ${s.memo}</span>` : ""}
-              </div>
-              <div class="btn-row">
-                <button type="button" class="secondary-btn" onclick="openEditSessionModal(${s.id})">修正</button>
-                <button type="button" class="danger-btn" onclick="deleteSession(${s.id})">削除</button>
-              </div>
-            </div>
-          `).join("")
-        : `<p class="section-desc">まだ打刻履歴がありません。</p>`;
-    }
-
-    // 打刻修正・手動追加モーダル
-    function openEditSessionModal(sessionId) {
-      editingSessionId = sessionId;
-      const staffSelect = document.getElementById("editSessionStaff");
-      staffSelect.innerHTML = staffList.map((s) => `<option value="${s.name}">${s.name}</option>`).join("");
-
-      if (sessionId) {
-        const s = sessions.find((x) => x.id === sessionId);
-        if (!s) return;
-        document.getElementById("editSessionTitle").textContent = "打刻の修正・メモ";
-        document.getElementById("editSessionDate").value = s.date;
-        staffSelect.value = s.staffName;
-        document.getElementById("editSessionIn").value = s.inTime;
-        document.getElementById("editSessionOut").value = s.outTime;
-        document.getElementById("editSessionBreak").value = s.breakMin || 0;
-        document.getElementById("editSessionMemo").value = s.memo || "";
-      } else {
-        document.getElementById("editSessionTitle").textContent = "打刻を手動追加（押し忘れ等）";
-        document.getElementById("editSessionDate").value = getTodayISO();
-        document.getElementById("editSessionIn").value = "09:00";
-        document.getElementById("editSessionOut").value = "18:00";
-        document.getElementById("editSessionBreak").value = "60";
-        document.getElementById("editSessionMemo").value = "打刻忘れ手動追加";
-      }
-      document.getElementById("editSessionModal").classList.add("open");
-    }
-
-    function closeEditSessionModal() {
-      document.getElementById("editSessionModal").classList.remove("open");
-      editingSessionId = null;
-    }
-
-    function timeToMinutes(t) {
-      const [h, m] = t.split(":").map(Number);
-      return h * 60 + m;
-    }
-
-    function saveEditedSession() {
-      const date = document.getElementById("editSessionDate").value || getTodayISO();
-      const staffName = document.getElementById("editSessionStaff").value;
-      const inTime = document.getElementById("editSessionIn").value;
-      const outTime = document.getElementById("editSessionOut").value;
-      const breakMin = Math.max(0, parseInt(document.getElementById("editSessionBreak").value, 10) || 0);
-      const memo = document.getElementById("editSessionMemo").value.trim();
-
-      if (!staffName || !inTime || !outTime) return;
-
-      let diffMin = timeToMinutes(outTime) - timeToMinutes(inTime);
-      if (diffMin < 0) diffMin += 24 * 60; // 日付またぎ対応
-      const workMin = Math.max(1, diffMin - breakMin);
-
-      const staff = staffList.find((s) => s.name === staffName);
-      const wage = staff ? (staff.wage || 1100) : 1100;
-      const pay = Math.round((workMin / 60) * wage);
-
-      if (editingSessionId) {
-        const idx = sessions.findIndex((x) => x.id === editingSessionId);
-        if (idx >= 0) {
-          sessions[idx] = { ...sessions[idx], date, staffName, inTime, outTime, workMin, breakMin, pay, memo };
-        }
-      } else {
-        sessions.unshift({ id: Date.now(), date, staffName, inTime, outTime, workMin, breakMin, pay, memo });
-      }
-
-      saveAll();
-      renderAll();
-      closeEditSessionModal();
-      showBanner("保存完了", `${staffName} さんの打刻データを更新しました（¥${pay.toLocaleString()}）`);
-    }
-
-    function deleteSession(id) {
-      sessions = sessions.filter((x) => x.id !== id);
-      saveAll();
-      renderAll();
-      showBanner("削除完了", "打刻データを削除しました");
-    }
-
-    function switchView(view) {
-      if (view === "admin" && !isAdminUnlocked) { requestAdminAccess(); return; }
-      ["staff", "history", "shift", "admin"].forEach((v) => {
-        document.getElementById(`view-${v}`).classList.toggle("is-hidden", v !== view);
-      });
-      document.querySelectorAll(".pill-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.view === view);
-      });
-      if (view === "history") renderHistory();
-      if (view === "shift") { renderCalendar(); renderShifts(); }
-      if (view === "admin") renderAdmin();
-    }
-
-    function requestAdminAccess() {
-      if (isAdminUnlocked) switchView("admin");
-      else openPinModal("admin");
-    }
-
-    function logoutAdmin() {
-      isAdminUnlocked = false;
-      switchView("staff");
-      showBanner("ロック完了", "マスター管理画面をロックしました");
-    }
-
-    function openPinModal(actionType) {
-      activeAction = ACTION_CONFIG[actionType] ? actionType : "clockin";
-      const cfg = ACTION_CONFIG[activeAction];
-      const badge = document.getElementById("pinModalBadge");
-      badge.textContent = cfg.label;
-      badge.style.background = cfg.badgeBg;
-      badge.style.color = cfg.badgeColor;
-      document.getElementById("pinModalTitle").textContent = activeAction === "admin" ? "管理者PINを入力してください" : "4桁PINを入力してください";
-      document.getElementById("pinHintText").textContent = cfg.hint;
-      enteredPin = "";
-      document.getElementById("pinError").textContent = "";
-      updatePinDots();
-      document.getElementById("pinModal").classList.add("open");
-    }
-
-    function closePinModal() { document.getElementById("pinModal").classList.remove("open"); enteredPin = ""; }
-    function updatePinDots() {
-      document.querySelectorAll("#pinDots .pin-dot").forEach((dot, i) => dot.classList.toggle("filled", i < enteredPin.length));
-    }
-    function pressKey(num) {
-      if (enteredPin.length >= 4) return;
-      enteredPin += num;
-      document.getElementById("pinError").textContent = "";
-      updatePinDots();
-      if (enteredPin.length === 4) setTimeout(verifyPin, 120);
-    }
-    function backspacePin() { enteredPin = enteredPin.slice(0, -1); updatePinDots(); }
-    function clearPin() { enteredPin = ""; document.getElementById("pinError").textContent = ""; updatePinDots(); }
-
-    function verifyPin() {
-      if (activeAction === "admin") {
-        if (enteredPin !== adminPin) {
-          document.getElementById("pinError").textContent = "管理者PINが正しくありません";
-          enteredPin = ""; updatePinDots(); return;
-        }
-        isAdminUnlocked = true; closePinModal(); switchView("admin");
-        showBanner("認証成功", "マスター管理画面を開きました"); return;
-      }
-
-      const staff = staffList.find((s) => s.pin === enteredPin);
-      if (!staff) {
-        document.getElementById("pinError").textContent = "PINコードが一致しません";
-        enteredPin = ""; updatePinDots(); return;
-      }
-
-      const now = new Date();
-      const nowMs = now.getTime();
-      const timeStr = now.toTimeString().slice(0, 5);
-      let actionLabel = "", bannerMsg = "";
-
-      if (activeAction === "clockin") {
-        staff.status = "working"; staff.clockInTs = nowMs; staff.breakStartTs = null; staff.breakMs = 0; staff.lastTime = timeStr;
-        actionLabel = "出勤登録"; bannerMsg = `${staff.name} さん（${timeStr}）の出勤登録が完了しました！`;
-      } else if (activeAction === "break") {
-        if (staff.status === "break") {
-          if (staff.breakStartTs) staff.breakMs += (nowMs - staff.breakStartTs);
-          staff.breakStartTs = null; staff.status = "working"; staff.lastTime = timeStr;
-          actionLabel = "休憩終了"; bannerMsg = `${staff.name} さん（${timeStr}）の休憩を終了しました`;
-        } else {
-          staff.status = "break"; staff.breakStartTs = nowMs; staff.lastTime = timeStr;
-          actionLabel = "休憩開始"; bannerMsg = `${staff.name} さん（${timeStr}）の休憩を開始しました`;
-        }
-      } else if (activeAction === "clockout") {
-        const startTs = staff.clockInTs || (nowMs - 60 * 60 * 1000);
-        let totalBreakMs = staff.breakMs || 0;
-        if (staff.status === "break" && staff.breakStartTs) totalBreakMs += (nowMs - staff.breakStartTs);
-        const workMs = Math.max(60000, (nowMs - startTs) - totalBreakMs);
-        const workMin = Math.max(1, Math.round(workMs / 60000));
-        const breakMin = Math.round(totalBreakMs / 60000);
-        const pay = Math.round((workMin / 60) * (staff.wage || 1100));
-        const inTime = new Date(startTs).toTimeString().slice(0, 5);
-
-        sessions.unshift({
-          id: Date.now(), date: getTodayISO(), staffName: staff.name,
-          inTime, outTime: timeStr, workMin, breakMin, pay, memo: ""
-        });
-
-        staff.status = "idle"; staff.clockInTs = null; staff.breakStartTs = null; staff.breakMs = 0; staff.lastTime = "";
-        actionLabel = "退勤登録"; bannerMsg = `${staff.name} さん退勤完了（実働${workMin}分 / 概算¥${pay.toLocaleString()}）`;
-      }
-
-      saveAll();
-      renderAll();
-      closePinModal();
-      showBanner(actionLabel, bannerMsg);
-    }
-
-    function openAddStaffModal() {
-      document.getElementById("newStaffName").value = "";
-      document.getElementById("newStaffRole").value = "";
-      document.getElementById("newStaffWage").value = "1100";
-      document.getElementById("newStaffPin").value = "";
-      document.getElementById("addStaffError").textContent = "";
-      document.getElementById("addStaffModal").classList.add("open");
-    }
-    function closeAddStaffModal() { document.getElementById("addStaffModal").classList.remove("open"); }
-
-    function saveNewStaff() {
-      const name = document.getElementById("newStaffName").value.trim();
-      const role = document.getElementById("newStaffRole").value.trim() || "スタッフ";
-      const wage = parseInt(document.getElementById("newStaffWage").value, 10) || 1100;
-      const pin = document.getElementById("newStaffPin").value.trim();
-
-      if (!name) return (document.getElementById("addStaffError").textContent = "お名前を入力してください");
-      if (!/^\d{4}$/.test(pin)) return (document.getElementById("addStaffError").textContent = "PINは4桁の半角数字で入力してください");
-      if (staffList.some((s) => s.pin === pin)) return (document.getElementById("addStaffError").textContent = "このPINはすでに使われています");
-
-      staffList.push({ id: Date.now(), name, role, pin, wage, status: "idle", clockInTs: null, breakStartTs: null, breakMs: 0, lastTime: "" });
-      saveAll();
-      renderAll();
-      closeAddStaffModal();
-      showBanner("スタッフ追加", `${name} さん（時給¥${wage}）を登録しました`);
-    }
-
-    function deleteStaff(id) {
-      staffList = staffList.filter((s) => s.id !== id);
-      saveAll();
-      renderAll();
-      showBanner("削除完了", "スタッフを削除しました");
-    }
-
-    function changeAdminPin() {
-      const val = document.getElementById("newAdminPinInput").value.trim();
-      if (!/^\d{4}$/.test(val)) return showBanner("エラー", "管理者PINは4桁の半角数字で入力してください");
-      adminPin = val;
-      document.getElementById("newAdminPinInput").value = "";
-      saveAll();
-      showBanner("変更完了", "管理者PINを変更しました");
-    }
-
-    function resetTodayStatus() {
-      staffList.forEach((s) => { s.status = "idle"; s.clockInTs = null; s.breakStartTs = null; s.breakMs = 0; s.lastTime = ""; });
-      saveAll();
-      renderAll();
-      showBanner("リセット", "全員の勤務状態を「未出勤」に戻しました");
-    }
-
-    function showBanner(badgeText, descText) {
-      document.getElementById("actionBadge").textContent = badgeText;
-      document.getElementById("actionDescription").textContent = descText;
-      document.getElementById("actionBanner").classList.add("visible");
-    }
-
-    function applyQueryAction() {
-      const action = new URLSearchParams(window.location.search).get("action");
-      if (action === "clockin" || action === "clockout" || action === "break") {
-        switchView("staff"); openPinModal(action);
-      } else if (action === "history") {
-        switchView("history");
-      } else if (action === "shift") {
-        switchView("shift");
-      } else if (action === "admin") {
-        requestAdminAccess();
-      }
-    }
-
-    updateClock();
-    setInterval(updateClock, 1000);
-    renderAll();
-    syncFromCloud();
-    applyQueryAction();
-  </script>
+    setSyncPill("☁️ 同期済","synced");
+  }catch(e){setSyncPill("⚠️ オフライン","");}
+}
+
+function updateClock(){
+  const n=new Date(),w=["日","月","火","水","木","金","土"][n.getDay()];
+  document.getElementById("currentDate").textContent=`${n.getFullYear()}年${n.getMonth()+1}月${n.getDate()}日（${w}）`;
+  document.getElementById("currentTime").textContent=n.toTimeString().slice(0,8);
+}
+
+function renderAll(){recalculateAllSessionPays();renderStaff();renderShifts();renderCalendar();renderPersonalHistory();renderAdmin();}
+
+function renderCalendar(){
+  const mStr=`${calYear}年${calMonth+1}月`;
+  document.getElementById("calMonthLabel").textContent=mStr;
+  document.getElementById("monthShiftListTitle").textContent=`${mStr}の登録シフト一覧`;
+  const first=new Date(calYear,calMonth,1).getDay(),days=new Date(calYear,calMonth+1,0).getDate(),today=getTodayISO(),sSet=new Set(shiftList.map(s=>s.date));
+  const grid=document.getElementById("calGrid");grid.innerHTML="";
+  for(let i=0;i<first;i++){const e=document.createElement("div");e.className="cal-cell empty";grid.appendChild(e);}
+  for(let d=1;d<=days;d++){
+    const iso=`${calYear}-${String(calMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const b=document.createElement("button");b.type="button";b.className="cal-cell";
+    if(iso===today)b.classList.add("today");if(selectedDates.has(iso))b.classList.add("selected");
+    b.innerHTML=`<span>${d}</span>${sSet.has(iso)?'<span class="cal-dot"></span>':''}`;
+    b.onclick=()=>{selectedDates.has(iso)?selectedDates.delete(iso):selectedDates.add(iso);renderCalendar();};
+    grid.appendChild(b);
+  }
+  document.getElementById("selectedDatesInfo").textContent=selectedDates.size>0?`${selectedDates.size}日選択中`:"日付をタップ（0日）";
+}
+
+function selectWeekdaysInMonth(){
+  const days=new Date(calYear,calMonth+1,0).getDate();
+  for(let d=1;d<=days;d++){const dw=new Date(calYear,calMonth,d).getDay();if(dw>=1&&dw<=5)selectedDates.add(`${calYear}-${String(calMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`);}
+  renderCalendar();
+}
+function clearSelectedDates(){selectedDates.clear();renderCalendar();}
+function moveCalMonth(d){calMonth+=d;if(calMonth<0){calMonth=11;calYear--;}if(calMonth>11){calMonth=0;calYear++;}renderCalendar();renderShifts();}
+function applyPreset(st,en,mm){isOffMode=!st&&!en;document.getElementById("shiftStart").value=st||"";document.getElementById("shiftEnd").value=en||"";document.getElementById("shiftMemo").value=mm;}
+
+function addBulkShifts(){
+  if(selectedDates.size===0)return showBanner("未選択","カレンダーから日付を1日以上タップして選んでください",true);
+  const name=document.getElementById("shiftStaffSelect").value,start=document.getElementById("shiftStart").value,end=document.getElementById("shiftEnd").value,memo=document.getElementById("shiftMemo").value.trim();
+  const off=isOffMode||(!start&&!end);if(!name)return;
+  const cnt=selectedDates.size;
+  [...selectedDates].sort().forEach((date,i)=>{
+    shiftList=shiftList.filter(s=>!(s.date===date&&s.name===name));
+    shiftList.push({id:Date.now()+i,date,name,start:off?"":start,end:off?"":end,memo:memo||(off?"休み希望":""),isOff:off});
+  });
+  selectedDates.clear();isOffMode=false;saveAll();renderAll();
+  showBanner("シフト登録完了",`${name} さんのシフトを ${cnt}日分 まとめて登録しました！`);
+}
+
+function renderShifts(){
+  const today=getTodayISO(),tShifts=shiftList.filter(s=>s.date===today);
+  document.getElementById("shiftCountBadge").textContent=`${tShifts.filter(s=>!s.isOff).length}名出勤予定`;
+  document.getElementById("todayShiftList").innerHTML=tShifts.length?tShifts.map(s=>`
+    <div class="shift-item"><div><span class="shift-member">${s.name}</span>${s.memo&&!s.isOff?`<span class="shift-memo-inline">(${s.memo})</span>`:""}</div>
+    <span class="shift-time ${s.isOff?'off':''}">${s.isOff?'休み希望':`${s.start} - ${s.end}`}</span></div>`).join("")
+    :`<div style="font-size:12px;color:#64748b;text-align:center;padding:6px">本日のシフト登録はありません</div>`;
+  const sel=document.getElementById("shiftStaffSelect"),pv=sel.value;
+  sel.innerHTML=staffList.map(s=>`<option value="${s.name}">${s.name}</option>`).join("");if(pv)sel.value=pv;
+  const ym=`${calYear}-${String(calMonth+1).padStart(2,"0")}`,mShifts=shiftList.filter(s=>s.date.startsWith(ym)).sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById("allShiftList").innerHTML=mShifts.length?mShifts.map(s=>`
+    <div class="log-row"><div><div class="staff-name">${s.date.slice(5).replace("-","/")}　${s.name}</div>
+    <div class="staff-role">${s.isOff?'休み希望':`${s.start} 〜 ${s.end}`}${s.memo&&!s.isOff?" / "+s.memo:""}</div></div>
+    <button type="button" class="danger-btn" onclick="deleteShift(${s.id})">削除</button></div>`).join("")
+    :`<p class="section-desc">この月のシフト登録はまだありません。</p>`;
+}
+function deleteShift(id){shiftList=shiftList.filter(s=>s.id!==id);saveAll();renderAll();}
+
+function renderStaff(){
+  const el=document.getElementById("staffList");el.innerHTML="";let w=0,br=0;
+  const bm={idle:{t:"未出勤",c:"badge-idle"},working:{t:"勤務中",c:"badge-working"},break:{t:"休憩中",c:"badge-break"}};
+  staffList.forEach(s=>{
+    if(s.status==="working")w++;if(s.status==="break")br++;
+    const b=bm[s.status]||bm.idle,bt=s.lastTime&&s.status!=="idle"?`${b.t} (${s.lastTime}〜)`:b.t;
+    const r=document.createElement("div");r.className="staff-row";r.onclick=()=>openPinModal(s.status==="idle"?"clockin":"clockout");
+    r.innerHTML=`<div class="staff-meta"><div class="avatar">${s.name.slice(0,1)}</div><div><div class="staff-name">${s.name}</div><div class="staff-role">${s.role}</div></div></div><span class="status-badge ${b.c}">${bt}</span>`;
+    el.appendChild(r);
+  });
+  const done=new Set(sessions.filter(x=>x.date===getTodayISO()).map(x=>x.staffName)).size;
+  document.getElementById("workingCount").textContent=`${w}名`;document.getElementById("breakCount").textContent=`${br}名`;document.getElementById("doneCount").textContent=`${done}名`;
+}
+
+function requestPersonalHistory(){switchView("history");if(!loggedInPersonalId)openPinModal("personal_history");}
+function logoutPersonalHistory(){loggedInPersonalId=null;renderPersonalHistory();switchView("staff");showBanner("ロック完了","マイページを閉じました");}
+
+function renderPersonalHistory(){
+  const lk=document.getElementById("historyLockedCard"),ct=document.getElementById("historyPersonalContent"),st=staffList.find(s=>s.id===loggedInPersonalId);
+  if(!st){lk.classList.remove("is-hidden");ct.classList.add("is-hidden");return;}
+  lk.classList.add("is-hidden");ct.classList.remove("is-hidden");
+  const ym=getReportYM(),ymLbl=`${reportYear}年${reportMonth+1}月`;
+  document.getElementById("personalMonthLabel").textContent=`${ymLbl}の実績・給料`;
+  document.getElementById("personalLogTitle").textContent=`📋 ${ymLbl}の勤務履歴明細`;
+  const myS=sessions.filter(s=>(s.staffId===st.id||s.staffName===st.name)&&(s.date||"").startsWith(ym));
+  const min=myS.reduce((a,s)=>a+(s.workMin||0),0),hrs=min/60,wage=Number(st.wage)||0,pay=Math.round(hrs*wage);
+  currentPersonalBasePay=pay;
+  document.getElementById("personalPageTitle").textContent=`💰 ${st.name} さんのマイページ`;
+  document.getElementById("personalWageDisplay").textContent=`¥${wage.toLocaleString()}`;
+  document.getElementById("personalTotalHours").textContent=`${hrs.toFixed(2)}h`;
+  document.getElementById("personalTotalPay").textContent=`¥${pay.toLocaleString()}`;
+  document.getElementById("simWageReadonly").value=wage;runPersonalCalc();
+
+  const up=shiftList.filter(s=>s.name===st.name&&s.date>=getTodayISO()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,10);
+  document.getElementById("personalUpcomingShifts").innerHTML=up.length?up.map(s=>`
+    <div class="log-row"><div><div class="staff-name">${s.date.slice(5).replace("-","/")}</div><div class="staff-role">${s.memo||"シフト予定"}</div></div>
+    <span class="status-badge ${s.isOff?'badge-break':'badge-done'}">${s.isOff?'休み希望':`${s.start} 〜 ${s.end}`}</span></div>`).join("")
+    :`<p class="section-desc">今日以降のシフト登録はまだありません。</p>`;
+
+  document.getElementById("personalSessionList").innerHTML=myS.length?myS.map(s=>`
+    <div class="log-row"><div><div class="staff-name">${s.date.slice(5).replace("-","/")}（${s.inTime}〜${s.outTime}）</div>
+    <div class="staff-role">実働 ${((s.workMin||0)/60).toFixed(2)}h（休憩${s.breakMin}分）× ¥${wage.toLocaleString()}</div>
+    ${s.memo?`<span class="memo-tag">📝 ${s.memo}</span>`:""}</div>
+    <span class="status-badge badge-working">¥${Math.round(((s.workMin||0)/60)*wage).toLocaleString()}</span></div>`).join("")
+    :`<p class="section-desc">${ymLbl}の退勤済みデータはまだありません。</p>`;
+}
+
+function runPersonalCalc(){
+  const w=Math.max(0,parseFloat(document.getElementById("simWageReadonly").value)||0),eh=Math.max(0,parseFloat(document.getElementById("simExtraHoursInput").value)||0);
+  const ep=Math.round(w*eh);
+  document.getElementById("simExtraPayText").textContent=`¥${ep.toLocaleString()}`;
+  document.getElementById("simTotalProjectedPay").textContent=`¥${(currentPersonalBasePay+ep).toLocaleString()}`;
+}
+
+function renderAdmin(){
+  const ym=getReportYM(),ymLbl=`${reportYear}年${reportMonth+1}月`;
+  document.getElementById("adminMonthLabel").textContent=`${ymLbl} 給与集計`;
+  const mS=sessions.filter(s=>(s.date||"").startsWith(ym));
+  document.getElementById("adminTotalHours").textContent=`${(mS.reduce((a,s)=>a+(s.workMin||0),0)/60).toFixed(1)}h`;
+  document.getElementById("adminTotalPayroll").textContent=`¥${mS.reduce((a,s)=>a+(s.pay||0),0).toLocaleString()}`;
+  document.getElementById("adminStaffCount").textContent=`${staffList.length}名`;
+
+  document.getElementById("adminStaffList").innerHTML=staffList.map(s=>{
+    const my=mS.filter(x=>x.staffId===s.id||x.staffName===s.name),min=my.reduce((a,x)=>a+(x.workMin||0),0),pay=Math.round((min/60)*(Number(s.wage)||0));
+    return `<div class="log-row"><div><div class="staff-name">${s.name}（PIN: ${s.pin}）</div>
+      <div class="staff-role">時給 ¥${Number(s.wage).toLocaleString()} × ${(min/60).toFixed(2)}h ＝ <strong style="color:#6ee7b7">¥${pay.toLocaleString()}</strong></div></div>
+      <div class="btn-row"><button type="button" class="secondary-btn" onclick="inspectStaffInAdmin('${s.name}')">明細</button>
+      <button type="button" class="secondary-btn" onclick="openStaffModal(${s.id})">時給・編集</button>
+      <button type="button" class="danger-btn" onclick="deleteStaff(${s.id})">削除</button></div></div>`;
+  }).join("");
+
+  const fEl=document.getElementById("adminStaffFilter"),pv=fEl.value||"ALL";
+  fEl.innerHTML=`<option value="ALL">${ymLbl}：全員の勤務明細を表示</option>`+staffList.map(s=>`<option value="${s.name}">${s.name}（時給 ¥${Number(s.wage).toLocaleString()}）の明細</option>`).join("");
+  if([...fEl.options].some(o=>o.value===pv))fEl.value=pv;
+  renderAdminLogs();
+}
+
+function inspectStaffInAdmin(n){const f=document.getElementById("adminStaffFilter");f.value=n;renderAdminLogs();f.scrollIntoView({behavior:"smooth",block:"center"});}
+
+function renderAdminLogs(){
+  const ym=getReportYM(),fv=document.getElementById("adminStaffFilter").value||"ALL",mS=sessions.filter(s=>(s.date||"").startsWith(ym));
+  const tg=fv==="ALL"?mS:mS.filter(s=>s.staffName===fv);
+  document.getElementById("adminFilteredHours").textContent=`${(tg.reduce((a,s)=>a+(s.workMin||0),0)/60).toFixed(2)}h`;
+  document.getElementById("adminFilteredPay").textContent=`¥${tg.reduce((a,s)=>a+(s.pay||0),0).toLocaleString()}`;
+  document.getElementById("adminLogList").innerHTML=tg.length?tg.map(s=>`
+    <div class="log-row"><div><div class="staff-name">${s.date}　${s.staffName}</div>
+    <div class="staff-role">${s.inTime}〜${s.outTime}（${((s.workMin||0)/60).toFixed(2)}h / 休憩${s.breakMin}分）＝ <strong style="color:#6ee7b7">¥${s.pay.toLocaleString()}</strong></div>
+    ${s.memo?`<span class="memo-tag">📝 ${s.memo}</span>`:""}</div>
+    <div class="btn-row"><button type="button" class="secondary-btn" onclick="openEditSessionModal(${s.id})">修正</button>
+    <button type="button" class="danger-btn" onclick="deleteSession(${s.id})">削除</button></div></div>`).join("")
+    :`<p class="section-desc">この月の勤務履歴はまだありません（「+ 手動打刻追加」から登録もできます）。</p>`;
+}
+
+function downloadMonthlyCSV(){
+  const ym=getReportYM(),mS=sessions.filter(s=>(s.date||"").startsWith(ym)).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!mS.length)return showBanner("データなし",`${reportYear}年${reportMonth+1}月の勤務データがありません`,true);
+  const hd=["日付","スタッフ名","出勤","退勤","休憩(分)","実働(分)","実働(時間)","時給(円)","支給額(円)","メモ"];
+  const rows=mS.map(s=>[s.date,`"${(s.staffName||"").replace(/"/g,'""')}"`,s.inTime,s.outTime,s.breakMin||0,s.workMin||0,((s.workMin||0)/60).toFixed(2),s.wageUsed||0,s.pay||0,`"${(s.memo||"").replace(/"/g,'""')}"`]);
+  const blob=new Blob(["\uFEFF"+[hd.join(","),...rows.map(r=>r.join(","))].join("\n")],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`MYUMYU給与集計_${ym}.csv`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  showBanner("CSV出力完了",`${ym}分の給与データをダウンロードしました`);
+}
+
+function openStaffModal(id){
+  editingStaffId=id;document.getElementById("staffModalError").textContent="";
+  if(id){const st=staffList.find(s=>s.id===id);if(!st)return;document.getElementById("staffModalTitle").textContent=`${st.name} さんの時給・情報設定`;document.getElementById("editStaffName").value=st.name;document.getElementById("editStaffRole").value=st.role;document.getElementById("editStaffWage").value=st.wage;document.getElementById("editStaffPin").value=st.pin;}
+  else{document.getElementById("staffModalTitle").textContent="新しいスタッフ登録";document.getElementById("editStaffName").value="";document.getElementById("editStaffRole").value="";document.getElementById("editStaffWage").value="1100";document.getElementById("editStaffPin").value="";}
+  document.getElementById("staffModal").classList.add("open");
+}
+function closeStaffModal(){document.getElementById("staffModal").classList.remove("open");editingStaffId=null;}
+function saveStaffModal(){
+  const name=document.getElementById("editStaffName").value.trim(),role=document.getElementById("editStaffRole").value.trim()||"スタッフ",wage=Math.max(0,parseInt(document.getElementById("editStaffWage").value,10)||0),pin=document.getElementById("editStaffPin").value.trim();
+  if(!name)return document.getElementById("staffModalError").textContent="お名前を入力してください";
+  if(!/^\d{4}$/.test(pin))return document.getElementById("staffModalError").textContent="PINは4桁の半角数字で入力してください";
+  if(staffList.some(s=>s.pin===pin&&s.id!==editingStaffId))return document.getElementById("staffModalError").textContent="このPINは他のスタッフに使用されています";
+  if(editingStaffId){
+    const st=staffList.find(s=>s.id===editingStaffId);
+    if(st){const old=st.name;st.name=name;st.role=role;st.wage=wage;st.pin=pin;sessions.forEach(x=>{if(x.staffId===st.id||x.staffName===old){x.staffId=st.id;x.staffName=name;}});shiftList.forEach(x=>{if(x.name===old)x.name=name;});}
+    showBanner("更新完了",`${name} さんの時給（¥${wage.toLocaleString()}）を保存し再計算しました`);
+  }else{
+    staffList.push({id:Date.now(),name,role,pin,wage,status:"idle",clockInTs:null,breakStartTs:null,breakMs:0,lastTime:""});
+    showBanner("スタッフ追加",`${name} さん（時給¥${wage.toLocaleString()}）を登録しました`);
+  }
+  saveAll();renderAll();closeStaffModal();
+}
+
+function openEditSessionModal(id){
+  editingSessionId=id;const sel=document.getElementById("editSessionStaff");
+  sel.innerHTML=staffList.map(s=>`<option value="${s.name}">${s.name}（時給¥${Number(s.wage).toLocaleString()}）</option>`).join("");
+  if(id){const s=sessions.find(x=>x.id===id);if(!s)return;document.getElementById("editSessionTitle").textContent="打刻・労働時間の修正";document.getElementById("editSessionDate").value=s.date;sel.value=s.staffName;document.getElementById("editSessionIn").value=s.inTime;document.getElementById("editSessionOut").value=s.outTime;document.getElementById("editSessionBreak").value=s.breakMin||0;document.getElementById("editSessionMemo").value=s.memo||"";}
+  else{document.getElementById("editSessionTitle").textContent="労働時間を手動追加（自動給料計算）";document.getElementById("editSessionDate").value=getTodayISO();const cf=document.getElementById("adminStaffFilter").value;if(cf&&cf!=="ALL")sel.value=cf;document.getElementById("editSessionIn").value="09:00";document.getElementById("editSessionOut").value="18:00";document.getElementById("editSessionBreak").value="60";document.getElementById("editSessionMemo").value="";}
+  document.getElementById("editSessionModal").classList.add("open");
+}
+function closeEditSessionModal(){document.getElementById("editSessionModal").classList.remove("open");editingSessionId=null;}
+function saveEditedSession(){
+  const date=document.getElementById("editSessionDate").value||getTodayISO(),staffName=document.getElementById("editSessionStaff").value,inTime=document.getElementById("editSessionIn").value,outTime=document.getElementById("editSessionOut").value,breakMin=Math.max(0,parseInt(document.getElementById("editSessionBreak").value,10)||0),memo=document.getElementById("editSessionMemo").value.trim();
+  if(!staffName||!inTime||!outTime)return;
+  const t2m=t=>{const[h,m]=t.split(":").map(Number);return h*60+m;};
+  let df=t2m(outTime)-t2m(inTime);if(df<0)df+=1440;const workMin=Math.max(1,df-breakMin);
+  const st=staffList.find(s=>s.name===staffName),wage=st?(Number(st.wage)||0):1100,pay=Math.round((workMin/60)*wage);
+  if(editingSessionId){const i=sessions.findIndex(x=>x.id===editingSessionId);if(i>=0)sessions[i]={...sessions[i],date,staffId:st?st.id:null,staffName,inTime,outTime,workMin,breakMin,pay,memo};}
+  else sessions.unshift({id:Date.now(),date,staffId:st?st.id:null,staffName,inTime,outTime,workMin,breakMin,pay,memo});
+  saveAll();renderAll();closeEditSessionModal();
+  showBanner("計算＆保存完了",`${staffName} さん：実働${(workMin/60).toFixed(2)}h × ¥${wage.toLocaleString()} ＝ ¥${pay.toLocaleString()}`);
+}
+function deleteSession(id){sessions=sessions.filter(x=>x.id!==id);saveAll();renderAll();showBanner("削除完了","打刻データを削除しました");}
+
+function switchView(v){
+  if(v==="admin"&&!isAdminUnlocked){requestAdminAccess();return;}
+  if(v!=="history")loggedInPersonalId=null;
+  ["staff","history","shift","admin"].forEach(x=>document.getElementById(`view-${x}`).classList.toggle("is-hidden",x!==v));
+  document.querySelectorAll(".pill-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+  if(v==="history")renderPersonalHistory();if(v==="shift"){renderCalendar();renderShifts();}if(v==="admin")renderAdmin();
+}
+function requestAdminAccess(){isAdminUnlocked?switchView("admin"):openPinModal("admin");}
+function logoutAdmin(){isAdminUnlocked=false;switchView("staff");showBanner("ロック完了","マスター管理画面をロックしました");}
+
+function openPinModal(t){
+  activeAction=ACTION_CONFIG[t]?t:"clockin";const c=ACTION_CONFIG[activeAction],b=document.getElementById("pinModalBadge");
+  b.textContent=c.label;b.style.background=c.badgeBg;b.style.color=c.badgeColor;
+  document.getElementById("pinModalTitle").textContent=c.title;document.getElementById("pinHintText").textContent=c.hint;
+  enteredPin="";document.getElementById("pinError").textContent="";updatePinDots();document.getElementById("pinModal").classList.add("open");
+}
+function closePinModal(){document.getElementById("pinModal").classList.remove("open");enteredPin="";}
+function updatePinDots(){document.querySelectorAll("#pinDots .pin-dot").forEach((d,i)=>d.classList.toggle("filled",i<enteredPin.length));}
+function pressKey(n){if(enteredPin.length>=4)return;enteredPin+=n;document.getElementById("pinError").textContent="";updatePinDots();if(enteredPin.length===4)setTimeout(verifyPin,120);}
+function backspacePin(){enteredPin=enteredPin.slice(0,-1);updatePinDots();}
+function clearPin(){enteredPin="";document.getElementById("pinError").textContent="";updatePinDots();}
+
+function verifyPin(){
+  if(activeAction==="admin"){
+    if(enteredPin!==adminPin){document.getElementById("pinError").textContent="管理者PINが正しくありません";enteredPin="";updatePinDots();return;}
+    isAdminUnlocked=true;closePinModal();switchView("admin");showBanner("認証成功","マスター管理画面を開きました");return;
+  }
+  const st=staffList.find(s=>s.pin===enteredPin);
+  if(!st){document.getElementById("pinError").textContent="PINコードが一致しません";enteredPin="";updatePinDots();return;}
+  if(activeAction==="personal_history"){loggedInPersonalId=st.id;closePinModal();switchView("history");renderPersonalHistory();showBanner("マイページ",`${st.name} さんの履歴・給料ページを開きました`);return;}
+
+  const now=new Date(),ms=now.getTime(),ts=now.toTimeString().slice(0,5);let lbl="",msg="";
+  if(activeAction==="clockin"){
+    if(st.status!=="idle"){closePinModal();return showBanner("確認",`${st.name} さんはすでに出勤中です`,true);}
+    st.status="working";st.clockInTs=ms;st.breakStartTs=null;st.breakMs=0;st.lastTime=ts;lbl="出勤完了";msg=`${st.name} さん、おはようございます！（${ts} 出勤）`;
+  }else if(activeAction==="break"){
+    if(st.status==="idle"){closePinModal();return showBanner("確認",`${st.name} さんはまだ出勤打刻がされていません`,true);}
+    if(st.status==="break"){if(st.breakStartTs)st.breakMs+=(ms-st.breakStartTs);st.breakStartTs=null;st.status="working";st.lastTime=ts;lbl="休憩終了";msg=`${st.name} さん（${ts}）勤務を再開しました`;}
+    else{st.status="break";st.breakStartTs=ms;st.lastTime=ts;lbl="休憩開始";msg=`${st.name} さん（${ts}）休憩に入りました`;}
+  }else if(activeAction==="clockout"){
+    if(st.status==="idle"){closePinModal();return showBanner("確認",`${st.name} さんはまだ出勤打刻がされていません`,true);}
+    const sTs=st.clockInTs||(ms-3600000);let bMs=st.breakMs||0;if(st.status==="break"&&st.breakStartTs)bMs+=(ms-st.breakStartTs);
+    const wMin=Math.max(1,Math.round(Math.max(60000,(ms-sTs)-bMs)/60000)),bMin=Math.round(bMs/60000),wg=Number(st.wage)||1100,pay=Math.round((wMin/60)*wg);
+    sessions.unshift({id:Date.now(),date:getTodayISO(),staffId:st.id,staffName:st.name,inTime:new Date(sTs).toTimeString().slice(0,5),outTime:ts,workMin:wMin,breakMin:bMin,wageUsed:wg,pay,memo:""});
+    st.status="idle";st.clockInTs=null;st.breakStartTs=null;st.breakMs=0;st.lastTime="";lbl="退勤完了";msg=`${st.name} さんお疲れさまでした！（実働${(wMin/60).toFixed(2)}h / 概算¥${pay.toLocaleString()}）`;
+  }
+  saveAll();renderAll();closePinModal();showBanner(lbl,msg);
+}
+
+function deleteStaff(id){staffList=staffList.filter(s=>s.id!==id);saveAll();renderAll();showBanner("削除完了","スタッフを削除しました");}
+function changeAdminPin(){const v=document.getElementById("newAdminPinInput").value.trim();if(!/^\d{4}$/.test(v))return showBanner("エラー","管理者PINは4桁の半角数字で入力してください",true);adminPin=v;document.getElementById("newAdminPinInput").value="";saveAll();showBanner("変更完了","管理者PINを変更しました");}
+function resetTodayStatus(){staffList.forEach(s=>{s.status="idle";s.clockInTs=null;s.breakStartTs=null;s.breakMs=0;s.lastTime="";});saveAll();renderAll();showBanner("リセット","全員の勤務状態を「未出勤」に戻しました");}
+function showBanner(b,d,w=false){const el=document.getElementById("actionBanner");document.getElementById("actionBadge").textContent=b;document.getElementById("actionDescription").textContent=d;el.classList.toggle("warn",w);el.classList.add("visible");}
+function applyQueryAction(){
+  const a=new URLSearchParams(window.location.search).get("action");
+  if(a==="clockin"||a==="clockout"||a==="break"){switchView("staff");openPinModal(a);}
+  else if(a==="history")requestPersonalHistory();else if(a==="shift")switchView("shift");else if(a==="admin")requestAdminAccess();
+}
+
+updateClock();setInterval(updateClock,1000);renderAll();syncFromCloud();applyQueryAction();
+</script>
 </body>
 </html>
