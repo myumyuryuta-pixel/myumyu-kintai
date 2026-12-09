@@ -249,7 +249,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
         <div class="section-header-row">
           <div class="section-header-text">
             <h2 class="section-title" id="personalPageTitle">👤 マイページ</h2>
-            <p class="section-desc">本人専用（無操作60秒・画面切替で自動ロック）</p>
+            <p class="section-desc">本人専用（無操作3分で自動ロック）</p>
           </div>
           <button type="button" class="secondary-btn" onclick="logoutMyPage()">🔒 閉じる</button>
         </div>
@@ -440,7 +440,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理</span>
+    <span>MYUMYU 勤怠管理 v6.2</span>
     <button type="button" class="admin-footer-btn" onclick="requestAdminAccess()">🔒 マスター管理</button>
   </footer>
 </div>
@@ -502,7 +502,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
       <input type="date" id="editWageEffectiveDate" class="form-input" />
     </div>
     <div class="pin-error" id="staffModalError"></div>
-    <button type="button" class="primary-btn" style="width:100%;margin-bottom:8px" onclick="saveStaffModal(false)">適用日以降に新時給を適用して保存</button>
+    <button type="button" id="saveStaffPrimaryBtn" class="primary-btn" style="width:100%;margin-bottom:8px" onclick="saveStaffModal(false)">この内容でスタッフを登録する</button>
     <button type="button" class="secondary-btn" style="width:100%;margin-bottom:10px" id="retroactiveWageBtn" onclick="saveStaffModal(true)">※全期間（過去分も）この時給で再計算</button>
     <button type="button" class="modal-close-btn" onclick="closeStaffModal()">キャンセル</button>
   </div>
@@ -580,9 +580,14 @@ const ACTION_CONFIG={
   admin:{label:"⚙️ 管理者認証",badgeBg:"rgba(168,85,247,0.25)",badgeColor:"#d8b4fe",title:"管理者PINを入力",hint:"初期管理者PIN：9999"}
 };
 
+function toHalfWidthDigits(v){
+  return String(v===null||v===undefined?"":v)
+    .replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .replace(/[\s-ー]/g,"")
+    .trim();
+}
 function normalizePin(p){
-  if(p===null||p===undefined)return "";
-  const s=String(p).trim();
+  const s=toHalfWidthDigits(p);
   if(!s)return "";
   return /^\d{1,4}$/.test(s)?s.padStart(4,"0"):s;
 }
@@ -723,7 +728,7 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 function resetAutoLockTimer(){
   if(autoLockTimer)clearTimeout(autoLockTimer);
   if(isAdminUnlocked||loggedInPersonalId){
-    autoLockTimer=setTimeout(()=>forceAutoLock("無操作60秒のため自動ロックしました"),60000);
+    autoLockTimer=setTimeout(()=>forceAutoLock("無操作3分のため自動ロックしました"),180000);
   }
 }
 function forceAutoLock(reason){
@@ -734,9 +739,7 @@ function forceAutoLock(reason){
   switchView("staff");
   if(reason)showBanner("自動ロック",reason);
 }
-["pointerdown","keydown","touchstart","scroll"].forEach(ev=>window.addEventListener(ev,resetAutoLockTimer,{passive:true}));
-document.addEventListener("visibilitychange",()=>{if(document.hidden)forceAutoLock("画面を離れたため自動ロックしました");});
-window.addEventListener("pagehide",()=>forceAutoLock(""));
+["pointerdown","keydown","touchstart","scroll","input"].forEach(ev=>window.addEventListener(ev,resetAutoLockTimer,{passive:true}));
 
 function checkMidnightDoneReset(){
   const today=getTodayISO();let changed=false;
@@ -771,29 +774,43 @@ function saveLocalCache(){
   }catch(e){}
 }
 
-let isSavingToCloud=false;
+let isSavingToCloud=false,mutationSeq=0,lastLocalSaveTs=0;
 async function saveAll(notifyEvent=null){
+  mutationSeq++;
+  lastLocalSaveTs=Date.now();
   syncSessionPays();
   saveLocalCache();
   if(!GAS_URL)return true;
   isSavingToCloud=true;
   setSyncPill("🔄 保存中...","syncing");
+  const payload=JSON.stringify({staffList,shiftList,sessions,adminPin,notifyEvent});
   try{
     const res=await fetch(GAS_URL,{
       method:"POST",
-      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      headers:{"Content-Type":"text/plain"},
       redirect:"follow",
-      cache:"no-store",
-      body:JSON.stringify({staffList,shiftList,sessions,adminPin,notifyEvent})
+      body:payload
     });
     if(!res.ok)throw new Error("HTTP "+res.status);
     setSyncPill("☁️ 同期済","synced");
     return true;
   }catch(e){
-    console.warn("GAS save error:",e);
-    setSyncPill("⚠️ 保存失敗","err");
-    showBanner("クラウド保存エラー","スプレッドシートへの保存に失敗しました。通信環境とGAS設定を確認してください。",true);
-    return false;
+    console.warn("GAS save primary error, retrying no-cors:",e);
+    try{
+      await fetch(GAS_URL,{
+        method:"POST",
+        mode:"no-cors",
+        headers:{"Content-Type":"text/plain"},
+        body:payload
+      });
+      setSyncPill("☁️ 同期済","synced");
+      return true;
+    }catch(e2){
+      console.warn("GAS save error:",e2);
+      setSyncPill("⚠️ 保存失敗","err");
+      showBanner("クラウド保存エラー","スプレッドシートへの保存に失敗しました。通信環境とGAS設定を確認してください。",true);
+      return false;
+    }
   }finally{
     isSavingToCloud=false;
   }
@@ -803,6 +820,7 @@ let cloudSyncPromise=null;
 function syncFromCloud(showResultBanner=false){
   if(!GAS_URL){setSyncPill("📱 ローカル","");return Promise.resolve();}
   if(isSavingToCloud)return Promise.resolve();
+  const seqAtStart=mutationSeq;
   setSyncPill("🔄 読込中...","syncing");
   const urlWithNoCache=GAS_URL+(GAS_URL.includes("?")?"&":"?")+"t="+Date.now();
   cloudSyncPromise=(async()=>{
@@ -810,6 +828,10 @@ function syncFromCloud(showResultBanner=false){
       const res=await fetch(urlWithNoCache,{method:"GET",cache:"no-store",redirect:"follow"});
       if(!res.ok)throw new Error("HTTP "+res.status);
       const data=await res.json();
+      if(seqAtStart!==mutationSeq||isSavingToCloud){
+        setSyncPill("☁️ 同期済","synced");
+        return;
+      }
       if(data&&!data.empty){
         if(Array.isArray(data.staffList))staffList=data.staffList;
         if(Array.isArray(data.shiftList))shiftList=data.shiftList;
@@ -818,10 +840,10 @@ function syncFromCloud(showResultBanner=false){
         normalizeAllPins();
         checkMidnightDoneReset();syncSessionPays();saveLocalCache();renderAll();
         setSyncPill("☁️ 同期済","synced");
-        if(showResultBanner)showBanner("再読込完了",`クラウドから最新データを読み込みました（スタッフ${staffList.length}名）`);
+        if(showResultBanner)showBanner("クラウド読込完了",`スタッフ ${staffList.length}名 ／ 履歴 ${sessions.length}件 ／ シフト ${shiftList.length}件`);
       }else{
         setSyncPill("☁️ 同期済","synced");
-        if(showResultBanner)showBanner("同期確認","クラウド上に登録データはありません（0名）");
+        if(showResultBanner)showBanner("同期確認",`クラウド上のデータが空です（端末内スタッフ：${staffList.length}名）`);
       }
     }catch(e){
       console.warn("GAS load error:",e);
@@ -1093,6 +1115,7 @@ function openStaffModal(id){
     document.getElementById("editStaffPin").value=st.pin;
     document.getElementById("wageEffectiveGroup").classList.remove("is-hidden");
     document.getElementById("editWageEffectiveDate").value=getTodayISO();
+    document.getElementById("saveStaffPrimaryBtn").textContent="適用日以降に新時給を適用して保存";
     document.getElementById("retroactiveWageBtn").classList.remove("is-hidden");
   }else{
     document.getElementById("staffModalTitle").textContent="新しいスタッフ登録";
@@ -1101,6 +1124,7 @@ function openStaffModal(id){
     document.getElementById("editStaffWage").value="1100";
     document.getElementById("editStaffPin").value="";
     document.getElementById("wageEffectiveGroup").classList.add("is-hidden");
+    document.getElementById("saveStaffPrimaryBtn").textContent="この内容でスタッフを登録する";
     document.getElementById("retroactiveWageBtn").classList.add("is-hidden");
   }
   document.getElementById("staffModal").classList.add("open");
@@ -1110,8 +1134,8 @@ function closeStaffModal(){document.getElementById("staffModal").classList.remov
 async function saveStaffModal(retroactiveAll=false){
   const name=document.getElementById("editStaffName").value.trim();
   const role=document.getElementById("editStaffRole").value.trim()||"スタッフ";
-  const wage=Math.max(0,parseInt(document.getElementById("editStaffWage").value,10)||0);
-  const pin=document.getElementById("editStaffPin").value.trim();
+  const wage=Math.max(0,parseInt(toHalfWidthDigits(document.getElementById("editStaffWage").value),10)||0);
+  const pin=toHalfWidthDigits(document.getElementById("editStaffPin").value);
   const effDate=document.getElementById("editWageEffectiveDate").value||getTodayISO();
 
   if(!name)return document.getElementById("staffModalError").textContent="お名前を入力してください";
@@ -1249,7 +1273,7 @@ async function verifyPin(){
     normalizeAllPins();
     st=staffList.find(s=>normalizePin(s.pin)===enteredPin);
   }
-  if(!st){playFeedbackSound("warn");document.getElementById("pinError").textContent="PINコードが一致しません";enteredPin="";updatePinDots();return;}
+  if(!st){playFeedbackSound("warn");document.getElementById("pinError").textContent=staffList.length===0?"スタッフが未登録です（右下のマスター管理から追加してください）":"PINコードが一致しません";enteredPin="";updatePinDots();return;}
   if(activeAction==="personal_mypage"){
     loggedInPersonalId=st.id;closePinModal();switchView("mypage");switchMyPageTab(pendingMyPageTab);resetAutoLockTimer();
     showBanner("マイページ",`${st.name} さんのマイページを開きました`);return;
@@ -1410,7 +1434,7 @@ function confirmWipeAllDataClean(){
 }
 
 function deleteStaff(id){staffList=staffList.filter(s=>s.id!==id);saveAll();renderAll();showBanner("削除完了","スタッフを削除しました");}
-function changeAdminPin(){const v=document.getElementById("newAdminPinInput").value.trim();if(!/^\d{4}$/.test(v))return showBanner("エラー","管理者PINは4桁の半角数字で入力してください",true);adminPin=v;document.getElementById("newAdminPinInput").value="";saveAll();showBanner("変更完了","管理者PINを変更しました");}
+function changeAdminPin(){const v=toHalfWidthDigits(document.getElementById("newAdminPinInput").value);if(!/^\d{4}$/.test(v))return showBanner("エラー","管理者PINは4桁の半角数字で入力してください",true);adminPin=v;document.getElementById("newAdminPinInput").value="";saveAll();showBanner("変更完了","管理者PINを変更しました");}
 function resetTodayStatus(){staffList.forEach(s=>{s.status="idle";s.doneDate="";s.clockInTs=null;s.breakStartTs=null;s.breakMs=0;s.lastTime="";});saveAll();renderAll();showBanner("リセット","全員の勤務状態を「未出勤」に戻しました");}
 
 function wipeAllDataClean(){
@@ -1430,7 +1454,7 @@ function applyQueryAction(){
   else if(a==="admin")requestAdminAccess();
 }
 
-window.addEventListener("pageshow",()=>{syncFromCloud(false);});
+window.addEventListener("pageshow",(e)=>{if(e.persisted&&Date.now()-lastLocalSaveTs>5000)syncFromCloud(false);});
 checkMidnightDoneReset();updateClock();setInterval(updateClock,1000);renderAll();initLiffSDK();syncFromCloud(false);
 </script>
 </body>
