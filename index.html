@@ -156,7 +156,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
       </div>
       <div class="badge-stack">
         <span class="sync-pill" id="lineNotifyPill">💬 LINE確認中</span>
-        <span class="sync-pill" id="syncStatusPill">📱 ローカル</span>
+        <span class="sync-pill" id="syncStatusPill">🔄 同期確認中</span>
       </div>
     </div>
     <nav class="nav-pills">
@@ -198,7 +198,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
     <section class="section-card">
       <div>
         <h2 class="section-title">スタッフ出勤状況</h2>
-        <p class="section-desc">LINEから開いて打刻すると、公式LINEトークに打刻通知が自動送信されます（同日2回目以降の再出勤もOK）。</p>
+        <p class="section-desc">全端末でGoogleスプレッドシートとリアルタイム同期されます（同日2回目以降の再出勤もOK）。</p>
       </div>
       <div class="staff-list" id="staffList"></div>
     </section>
@@ -499,16 +499,15 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 </div>
 
 <script>
-// 設定済みのLIFF ID
+// ① 設定済みのLIFF ID（LINE自動トーク通知用）
 const LIFF_ID = "2013071666-9ElroTGS";
 
-// Googleスプレッドシート連携（GAS）を使う場合はここにウェブアプリURLを貼ってください
-const GAS_URL = "";
+// ② 設定済みのGoogleスプレッドシート連携URL（全端末リアルタイム同期用）
+const GAS_URL = "https://script.google.com/macros/s/AKfycbxNW2pWxPI2L60RoTE-JipZUbmz65Cou1IxBBcz-6p0oSPle1UnUYEB5HGZjsR7wMJH/exec";
 
 const KEY_STAFF="myumyu_staff_v4",KEY_SHIFTS="myumyu_shifts_v4",KEY_SESSIONS="myumyu_sessions_v4",KEY_ADMIN_PIN="myumyu_admin_pin_v4",KEY_LAST_DATE="myumyu_last_reset_date_v4",KEY_NOTIFY_PREFS="myumyu_notify_prefs_v4";
 function getTodayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 
-// LINE OAuthリダイレクト後もリッチメニューの?action=を引き継ぐため事前退避
 const initialUrlAction=new URLSearchParams(window.location.search).get("action");
 if(initialUrlAction)sessionStorage.setItem("myumyu_pending_action",initialUrlAction);
 
@@ -537,7 +536,7 @@ const initD=new Date();
 let calYear=initD.getFullYear(),calMonth=initD.getMonth(),reportYear=initD.getFullYear(),reportMonth=initD.getMonth();
 let selectedDates=new Set([getTodayISO()]),isOffMode=false,currentPersonalBasePay=0;
 
-// LIFF初期化（完全無料・通数無制限のトーク通知用）
+// LIFF初期化
 async function initLiffSDK(){
   const pill=document.getElementById("lineNotifyPill");
   if(!LIFF_ID){pill.textContent="💬 LIFF未設定";applyQueryAction();return;}
@@ -608,7 +607,7 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
   });
 })();
 
-// ロックし忘れ防止（3重の自動セキュリティロック）
+// 3重の自動セキュリティロック
 function resetAutoLockTimer(){
   if(autoLockTimer)clearTimeout(autoLockTimer);
   if(isAdminUnlocked||loggedInPersonalId){
@@ -654,8 +653,7 @@ function recalculateAllSessionPays(){
   });
 }
 
-function saveAll(notifyEvent=null){
-  recalculateAllSessionPays();
+function saveLocalCache(){
   try{
     localStorage.setItem(KEY_STAFF,JSON.stringify(staffList));
     localStorage.setItem(KEY_SHIFTS,JSON.stringify(shiftList));
@@ -663,10 +661,15 @@ function saveAll(notifyEvent=null){
     localStorage.setItem(KEY_ADMIN_PIN,adminPin);
     localStorage.setItem(KEY_LAST_DATE,getTodayISO());
   }catch(e){}
+}
+
+function saveAll(notifyEvent=null){
+  recalculateAllSessionPays();
+  saveLocalCache();
   if(GAS_URL){
     setSyncPill("🔄 同期中...","syncing");
     fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({staffList,shiftList,sessions,adminPin,notifyEvent})})
-      .then(()=>setSyncPill("☁️ 同期済","synced")).catch(()=>setSyncPill("⚠️ 同期失敗",""));
+      .then(()=>setSyncPill("☁️ 同期済","synced")).catch(()=>setSyncPill("⚠️ 同期確認",""));
   }
 }
 
@@ -676,12 +679,22 @@ async function syncFromCloud(){
   try{
     const res=await fetch(GAS_URL),data=await res.json();
     if(data&&!data.empty){
-      if(data.staffList)staffList=data.staffList;if(data.shiftList)shiftList=data.shiftList;
-      if(data.sessions)sessions=data.sessions;if(data.adminPin)adminPin=data.adminPin;
-      checkMidnightDoneReset();recalculateAllSessionPays();saveAll();renderAll();
+      if(data.staffList)staffList=data.staffList;
+      if(data.shiftList)shiftList=data.shiftList;
+      if(data.sessions)sessions=data.sessions;
+      if(data.adminPin)adminPin=data.adminPin;
+      checkMidnightDoneReset();
+      recalculateAllSessionPays();
+      saveLocalCache();
+      renderAll();
+      setSyncPill("☁️ 同期済","synced");
+    }else{
+      // 初回スプレッドシートが空のときは現在のデータを自動初期書き込みしてシートを生成する
+      saveAll();
     }
-    setSyncPill("☁️ 同期済","synced");
-  }catch(e){setSyncPill("⚠️ オフライン","");}
+  }catch(e){
+    setSyncPill("⚠️ オフライン","");
+  }
 }
 
 function updateClock(){
