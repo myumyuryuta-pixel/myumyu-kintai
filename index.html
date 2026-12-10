@@ -204,6 +204,16 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .admin-day-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .admin-day-title{font-size:13.5px;font-weight:800;color:#f8fafc}
 .admin-unregistered{font-size:11px;color:var(--sub);background:rgba(148,163,184,0.08);border-radius:8px;padding:7px 9px;line-height:1.45}
+
+.live-fix-banner{background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(14,165,233,0.12));border:1px solid rgba(52,211,153,0.38);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.live-fix-btn{appearance:none;border:1px solid rgba(52,211,153,0.45);background:rgba(16,185,129,0.16);color:#6ee7b7;font-family:inherit;font-size:12px;font-weight:800;padding:9px 10px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;width:100%}
+.live-fix-btn.working-mode{border-color:rgba(56,189,248,0.5);background:rgba(14,165,233,0.18);color:#7dd3fc}
+.live-fix-btn:active{transform:scale(0.98)}
+.quick-time-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.quick-time-btn{appearance:none;border:1px solid var(--bdr);background:var(--elev);color:#e2e8f0;font-family:"Inter",inherit;font-size:12px;font-weight:700;padding:8px 4px;border-radius:8px;cursor:pointer;text-align:center}
+.quick-time-btn:active{background:#34d399;color:#061018}
+.shift-autofill-btn{appearance:none;width:100%;border:1px solid rgba(52,211,153,0.5);background:linear-gradient(135deg,rgba(16,185,129,0.22),rgba(14,165,233,0.18));color:#6ee7b7;font-family:inherit;font-size:12.5px;font-weight:800;padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.live-preview-box{background:rgba(10,16,29,0.85);border:1px solid var(--bdr);border-radius:10px;padding:9px 11px;font-size:12px;color:#cbd5e1;line-height:1.45;text-align:left}
 </style>
 </head>
 <body>
@@ -478,6 +488,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
         <button type="button" class="primary-btn" onclick="openStaffModal(null)">＋ スタッフ追加</button>
         <button type="button" class="secondary-btn" onclick="downloadMonthlyCSV()">📥 給与CSV出力</button>
       </div>
+      <button type="button" class="live-fix-btn" style="padding:11px 12px;font-size:13px" onclick="openLiveClockInModal(null)">☀️ 出勤押し忘れ・勤務中の出勤時刻を修正する</button>
 
       <div class="staff-list" id="adminStaffList"></div>
     </section>
@@ -505,10 +516,12 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
       <div class="section-header-row">
         <div class="section-header-text">
           <h2 class="section-title">📊 スタッフ別明細＆打刻修正</h2>
-          <p class="section-desc">押し忘れの手動追加・遅刻メモ・時間修正</p>
+          <p class="section-desc">当日の出勤押し忘れ・退勤後の時間修正・手動追加</p>
         </div>
-        <button type="button" class="secondary-btn" onclick="openEditSessionModal(null)">＋ 手動追加</button>
+        <button type="button" class="secondary-btn" onclick="openEditSessionModal(null)">＋ 過去分追加</button>
       </div>
+
+      <div class="live-fix-banner" id="adminLiveWorkingBox"></div>
 
       <select id="adminStaffFilter" class="form-select" onchange="renderAdminLogs()"></select>
 
@@ -580,7 +593,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理 v7.0</span>
+    <span>MYUMYU 勤怠管理 v7.1</span>
     <button type="button" class="admin-footer-btn" onclick="requestAdminAccess()">🔒 マスター管理</button>
   </footer>
 </div>
@@ -648,20 +661,104 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
   </div>
 </div>
 
-<!-- 打刻修正・手動追加モーダル -->
+<!-- 当日の出勤押し忘れ・勤務中の出勤時刻修正モーダル -->
+<div class="modal-overlay" id="liveClockInModal">
+  <div class="modal-card">
+    <div class="modal-badge" style="background:rgba(16,185,129,0.22);color:#6ee7b7">☀️ 出勤押し忘れ・時刻修正</div>
+    <div class="modal-title" id="liveClockModalTitle" style="margin-bottom:4px">出勤時刻の登録・修正</div>
+    <div class="modal-sub" style="margin-bottom:12px">退勤前でも出勤時刻を簡単にセット・修正できます</div>
+
+    <div class="form-group">
+      <label class="form-label">対象スタッフ</label>
+      <select id="liveClockStaffSelect" class="form-select" onchange="onLiveClockStaffChange()"></select>
+    </div>
+
+    <div class="live-preview-box" id="liveClockCurrentStatus" style="margin-bottom:10px"></div>
+
+    <div id="liveClockShiftHelper" class="is-hidden" style="margin-bottom:10px">
+      <button type="button" class="shift-autofill-btn" id="liveClockShiftBtn" onclick="applyLiveClockShiftTime()">📅 本日のシフト開始時刻をセット</button>
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label">出勤日</label>
+        <input type="date" id="liveClockDate" class="form-input" onchange="onLiveClockDateChange()" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">正しい出勤時刻</label>
+        <input type="time" id="liveClockTime" class="form-input" style="font-weight:800;color:#6ee7b7" oninput="updateLiveClockPreview()" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">ワンタップ時刻選択・微調整</label>
+      <div class="quick-time-grid">
+        <button type="button" class="quick-time-btn" onclick="setLiveClockQuickTime('09:00')">9:00</button>
+        <button type="button" class="quick-time-btn" onclick="setLiveClockQuickTime('09:30')">9:30</button>
+        <button type="button" class="quick-time-btn" onclick="setLiveClockQuickTime('10:00')">10:00</button>
+        <button type="button" class="quick-time-btn" onclick="setLiveClockQuickTime('11:00')">11:00</button>
+        <button type="button" class="quick-time-btn" onclick="setLiveClockQuickTime('12:00')">12:00</button>
+        <button type="button" class="quick-time-btn" onclick="setLiveClockQuickTime('13:00')">13:00</button>
+        <button type="button" class="quick-time-btn" onclick="setLiveClockQuickTime('17:00')">17:00</button>
+        <button type="button" class="quick-time-btn" onclick="setLiveClockQuickTime('18:00')">18:00</button>
+        <button type="button" class="quick-time-btn" onclick="shiftLiveClockMinutes(-30)">-30分</button>
+        <button type="button" class="quick-time-btn" onclick="shiftLiveClockMinutes(-15)">-15分</button>
+        <button type="button" class="quick-time-btn" onclick="shiftLiveClockMinutes(15)">+15分</button>
+        <button type="button" class="quick-time-btn" onclick="setLiveClockNow()">現在時刻</button>
+      </div>
+    </div>
+
+    <div class="live-preview-box" id="liveClockElapsedPreview" style="margin-bottom:10px"></div>
+
+    <div class="form-group">
+      <label class="form-label">メモ（退勤時の履歴に自動で残ります）</label>
+      <input type="text" id="liveClockMemo" class="form-input" placeholder="例：出勤ボタン押し忘れ修正" />
+      <div class="sim-quick-chips">
+        <button type="button" class="sim-chip" onclick="setLiveClockMemo('出勤押し忘れ修正')">出勤押し忘れ修正</button>
+        <button type="button" class="sim-chip" onclick="setLiveClockMemo('出勤時刻修正')">出勤時刻修正</button>
+        <button type="button" class="sim-chip" onclick="setLiveClockMemo('遅刻')">遅刻</button>
+        <button type="button" class="sim-chip" onclick="setLiveClockMemo('')">クリア</button>
+      </div>
+    </div>
+
+    <label class="toggle-row" style="margin-bottom:12px;padding:9px 11px;font-size:12px">
+      <span>LINEトークにも修正通知を送る</span>
+      <input type="checkbox" id="liveClockSendLine" />
+    </label>
+
+    <button type="button" class="primary-btn" id="liveClockSaveBtn" style="width:100%;margin-bottom:8px;padding:13px" onclick="saveLiveClockIn()">☀️ この時刻で出勤中（勤務中）にする</button>
+    <button type="button" class="danger-btn is-hidden" id="liveClockCancelWorkBtn" style="width:100%;margin-bottom:10px;padding:10px" onclick="cancelLiveWorkingStatus()">↩️ 誤出勤を取り消して「未出勤」に戻す</button>
+    <button type="button" class="modal-close-btn" onclick="closeLiveClockInModal()">キャンセル</button>
+  </div>
+</div>
+
+<!-- 打刻修正・手動追加モーダル（退勤後・過去日用） -->
 <div class="modal-overlay" id="editSessionModal">
   <div class="modal-card">
     <div class="modal-title" id="editSessionTitle" style="margin-bottom:14px">打刻の修正・メモ</div>
     <div class="form-row-2">
-      <div class="form-group"><label class="form-label">日付</label><input type="date" id="editSessionDate" class="form-input" /></div>
-      <div class="form-group"><label class="form-label">スタッフ</label><select id="editSessionStaff" class="form-select"></select></div>
+      <div class="form-group"><label class="form-label">日付</label><input type="date" id="editSessionDate" class="form-input" onchange="updateEditSessionShiftHelper()" /></div>
+      <div class="form-group"><label class="form-label">スタッフ</label><select id="editSessionStaff" class="form-select" onchange="updateEditSessionShiftHelper()"></select></div>
+    </div>
+    <div id="editSessionShiftHelper" class="is-hidden" style="margin-bottom:10px;display:flex;flex-direction:column;gap:6px">
+      <button type="button" class="shift-autofill-btn" id="editSessionShiftInBtn" onclick="applyEditSessionShift(false)">☀️ 出勤だけシフト開始時刻に合わせる</button>
+      <button type="button" class="secondary-btn" id="editSessionShiftBothBtn" style="width:100%;font-size:11.5px" onclick="applyEditSessionShift(true)">📅 出勤・退勤ともシフト時刻をセット</button>
     </div>
     <div class="form-row-2">
       <div class="form-group"><label class="form-label">出勤時刻</label><input type="time" id="editSessionIn" class="form-input" /></div>
       <div class="form-group"><label class="form-label">退勤時刻</label><input type="time" id="editSessionOut" class="form-input" /></div>
     </div>
     <div class="form-group"><label class="form-label">休憩時間（分）</label><input type="number" id="editSessionBreak" class="form-input" value="0" min="0" /></div>
-    <div class="form-group"><label class="form-label">メモ（遅刻・早退・押し忘れなど）</label><input type="text" id="editSessionMemo" class="form-input" placeholder="例：15分遅刻、退勤押し忘れ修正" /></div>
+    <div class="form-group">
+      <label class="form-label">メモ（遅刻・早退・押し忘れなど）</label>
+      <input type="text" id="editSessionMemo" class="form-input" placeholder="例：出勤押し忘れ修正、15分遅刻など" />
+      <div class="sim-quick-chips">
+        <button type="button" class="sim-chip" onclick="document.getElementById('editSessionMemo').value='出勤押し忘れ修正'">出勤押し忘れ修正</button>
+        <button type="button" class="sim-chip" onclick="document.getElementById('editSessionMemo').value='退勤押し忘れ修正'">退勤押し忘れ修正</button>
+        <button type="button" class="sim-chip" onclick="document.getElementById('editSessionMemo').value='遅刻'">遅刻</button>
+        <button type="button" class="sim-chip" onclick="document.getElementById('editSessionMemo').value='早退'">早退</button>
+      </div>
+    </div>
     <button type="button" class="primary-btn" style="width:100%;margin-bottom:10px" onclick="saveEditedSession()">保存して給料を計算</button>
     <button type="button" class="modal-close-btn" onclick="closeEditSessionModal()">キャンセル</button>
   </div>
@@ -929,7 +1026,7 @@ function resetAutoLockTimer(){
 function forceAutoLock(reason){
   if(!isAdminUnlocked&&!loggedInPersonalId)return;
   isAdminUnlocked=false;loggedInPersonalId=null;
-  closeStaffModal();closeEditSessionModal();
+  closeStaffModal();closeEditSessionModal();closeLiveClockInModal();
   closeAdminShiftModal();closeConfirmModal();
   switchView("staff");
   if(reason)showBanner("自動ロック",reason);
@@ -1081,7 +1178,9 @@ function renderStaff(){
       const b=bm[s.status]||bm.idle;
       const todayCount=sessions.filter(x=>x.date===today&&(x.staffId===s.id||x.staffName===s.name)).length;
       let bt=b.t;
-      if(s.status==="working"||s.status==="break")bt=todayCount>0?`${b.t} (${todayCount+1}回目 ${s.lastTime}〜)`:`${b.t} (${s.lastTime}〜)`;
+      const inDisp=s.clockInTs?new Date(s.clockInTs).toTimeString().slice(0,5):s.lastTime;
+      if(s.status==="working")bt=todayCount>0?`${b.t} (${todayCount+1}回目 ${inDisp}〜)`:`${b.t} (${inDisp}〜)`;
+      else if(s.status==="break")bt=todayCount>0?`${b.t} (${todayCount+1}回目 ${inDisp}出勤)`:`${b.t} (${inDisp}出勤)`;
       else if(s.status==="done"&&s.lastTime)bt=todayCount>1?`退勤済 (${todayCount}回完了 ${s.lastTime})`:`退勤済 (${s.lastTime})`;
 
       const r=document.createElement("div");r.className="staff-row";
@@ -1343,12 +1442,31 @@ function renderAdmin(){
       const histText=(Array.isArray(s.wageHistory)&&s.wageHistory.length>1)
         ?`<div class="wage-history-chip">時給推移：${s.wageHistory.map(h=>`${h.effectiveDate}〜 ¥${Number(h.wage).toLocaleString()}`).join(" ／ ")}</div>`
         :"";
+      const isWorking=(s.status==="working"||s.status==="break");
+      const inDisp=s.clockInTs?new Date(s.clockInTs).toTimeString().slice(0,5):(s.lastTime||"");
+      const stBadgeMap={
+        idle:{t:"未出勤",c:"badge-idle"},
+        working:{t:`勤務中 ${inDisp}〜`,c:"badge-working"},
+        break:{t:`休憩中 (${inDisp}出勤)`,c:"badge-break"},
+        done:{t:`退勤済 ${s.lastTime||""}`,c:"badge-done"}
+      };
+      const sb=stBadgeMap[s.status]||stBadgeMap.idle;
+      const liveBtnLabel=isWorking
+        ?`☀️ 出勤時刻を修正（現在 ${inDisp}〜）`
+        :`☀️ 出勤押し忘れ・時間を指定して出勤`;
       return `<div class="admin-item-card">
-        <div class="admin-item-top"><div class="staff-name">${s.name}</div><span class="pin-tag">PIN: ${s.pin}</span></div>
-        <div class="admin-item-top"><div class="staff-role" style="margin:0">${s.role} ／ 現在時給 ¥${Number(s.wage).toLocaleString()}（${ymLbl} ${(min/60).toFixed(2)}h）</div><span class="pay-highlight">¥${pay.toLocaleString()}</span></div>
+        <div class="admin-item-top">
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+            <div class="staff-name">${escHtml(s.name)}</div>
+            <span class="status-badge ${sb.c}" style="padding:3px 8px;font-size:10.5px">${sb.t}</span>
+          </div>
+          <span class="pin-tag">PIN: ${s.pin}</span>
+        </div>
+        <div class="admin-item-top"><div class="staff-role" style="margin:0">${escHtml(s.role)} ／ 現在時給 ¥${Number(s.wage).toLocaleString()}（${ymLbl} ${(min/60).toFixed(2)}h）</div><span class="pay-highlight">¥${pay.toLocaleString()}</span></div>
         ${histText}
+        <button type="button" class="live-fix-btn ${isWorking?'working-mode':''}" onclick="openLiveClockInModal(${s.id})">${liveBtnLabel}</button>
         <div class="grid-3-btns">
-          <button type="button" class="secondary-btn" onclick="inspectStaffInAdmin('${s.name}')">明細を見る</button>
+          <button type="button" class="secondary-btn" onclick="inspectStaffInAdmin('${escHtml(s.name)}')">明細を見る</button>
           <button type="button" class="secondary-btn" onclick="openStaffModal(${s.id})">時給変更・編集</button>
           <button type="button" class="danger-btn" onclick="confirmDeleteStaff(${s.id})">削除</button>
         </div>
@@ -1574,6 +1692,34 @@ function renderAdminShifts(){
 function inspectStaffInAdmin(n){const f=document.getElementById("adminStaffFilter");f.value=n;renderAdminLogs();f.scrollIntoView({behavior:"smooth",block:"center"});}
 
 function renderAdminLogs(){
+  const liveBox=document.getElementById("adminLiveWorkingBox");
+  if(liveBox){
+    const activeStaff=staffList.filter(s=>s.status==="working"||s.status==="break");
+    if(!staffList.length){
+      liveBox.classList.add("is-hidden");
+    }else{
+      liveBox.classList.remove("is-hidden");
+      const activeRows=activeStaff.length?activeStaff.map(s=>{
+        const inDisp=s.clockInTs?new Date(s.clockInTs).toTimeString().slice(0,5):(s.lastTime||"--:--");
+        const stLbl=s.status==="break"?`☕ 休憩中（${inDisp} 出勤）`:`🟢 勤務中（${inDisp} 〜）`;
+        return `<div class="log-row" style="padding:9px 11px;background:rgba(10,16,29,0.82)">
+          <div style="min-width:0;flex:1">
+            <div class="staff-name" style="font-size:13px">${escHtml(s.name)}</div>
+            <div class="staff-role" style="color:#6ee7b7;font-weight:700">${stLbl}${s.activeMemo?` ／ 📝 ${escHtml(s.activeMemo)}`:""}</div>
+          </div>
+          <button type="button" class="secondary-btn" style="color:#7dd3fc;border-color:rgba(56,189,248,0.45);padding:7px 10px" onclick="openLiveClockInModal(${s.id})">☀️ 出勤時刻を修正</button>
+        </div>`;
+      }).join("")
+      :`<div style="font-size:11.5px;color:var(--sub)">現在「勤務中」のスタッフはいません。出勤ボタンを押し忘れたスタッフがいる場合は下のボタンから出勤状態にできます。</div>`;
+
+      liveBox.innerHTML=`
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div style="font-size:12.5px;font-weight:800;color:#6ee7b7">☀️ 当日の出勤押し忘れ・勤務中の時刻修正</div>
+          <button type="button" class="secondary-btn" style="padding:6px 10px;font-size:11.5px;color:#6ee7b7;border-color:rgba(52,211,153,0.4)" onclick="openLiveClockInModal(null)">＋ 押し忘れ出勤を登録</button>
+        </div>
+        ${activeRows}`;
+    }
+  }
   const ym=getReportYM(),fv=document.getElementById("adminStaffFilter").value||"ALL",mS=sessions.filter(s=>(s.date||"").startsWith(ym));
   const tg=fv==="ALL"?mS:mS.filter(s=>s.staffName===fv);
   document.getElementById("adminFilteredHours").textContent=`${(tg.reduce((a,s)=>a+(s.workMin||0),0)/60).toFixed(2)}h`;
@@ -1768,12 +1914,227 @@ async function saveStaffModal(retroactiveAll=false){
   if(ok)showBanner("クラウド保存完了",`${name} さんの登録・変更を全端末へ反映しました（PIN: ${pin}）`);
 }
 
+let liveClockMatchedShift=null,editSessionMatchedShift=null;
+function getIsoFromTs(ts){
+  const d=new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function openLiveClockInModal(staffId=null){
+  if(!staffList.length)return showBanner("スタッフ未登録","先に「＋ スタッフ追加」からスタッフを登録してください",true);
+  const sel=document.getElementById("liveClockStaffSelect");
+  sel.innerHTML=staffList.map(s=>{
+    const stTxt=(s.status==="working"||s.status==="break")?`【勤務中】`:"【未出勤】";
+    return `<option value="${s.id}">${stTxt} ${escHtml(s.name)}</option>`;
+  }).join("");
+  if(staffId&&staffList.some(s=>s.id===staffId)){
+    sel.value=String(staffId);
+  }else{
+    const cf=document.getElementById("adminStaffFilter")?document.getElementById("adminStaffFilter").value:"ALL";
+    const byFilter=cf!=="ALL"?staffList.find(s=>s.name===cf):null;
+    const workingOne=staffList.find(s=>s.status==="working"||s.status==="break");
+    if(byFilter)sel.value=String(byFilter.id);
+    else if(workingOne)sel.value=String(workingOne.id);
+  }
+  document.getElementById("liveClockSendLine").checked=false;
+  onLiveClockStaffChange();
+  document.getElementById("liveClockInModal").classList.add("open");
+}
+function closeLiveClockInModal(){
+  document.getElementById("liveClockInModal").classList.remove("open");
+}
+function onLiveClockStaffChange(){
+  const sid=Number(document.getElementById("liveClockStaffSelect").value);
+  const st=staffList.find(s=>s.id===sid);
+  if(!st)return;
+  const today=getTodayISO();
+  const isWorking=(st.status==="working"||st.status==="break");
+  const dateVal=(isWorking&&st.clockInTs)?getIsoFromTs(st.clockInTs):today;
+  document.getElementById("liveClockDate").value=dateVal;
+
+  const statusEl=document.getElementById("liveClockCurrentStatus");
+  const saveBtn=document.getElementById("liveClockSaveBtn");
+  const cancelWorkBtn=document.getElementById("liveClockCancelWorkBtn");
+
+  if(isWorking){
+    const curIn=st.clockInTs?new Date(st.clockInTs).toTimeString().slice(0,5):(st.lastTime||"09:00");
+    document.getElementById("liveClockTime").value=curIn;
+    document.getElementById("liveClockMemo").value=st.activeMemo||"出勤時刻修正";
+    document.getElementById("liveClockModalTitle").textContent=`${st.name} さんの出勤時刻を修正`;
+    statusEl.innerHTML=`🟢 現在：<strong>${st.status==="break"?"休憩中":"勤務中"}</strong>（現在の出勤時刻：<strong style="color:#67e8f9">${curIn}</strong>）<br><span style="font-size:11px;color:var(--sub)">正しい出勤時刻に変更すると、退勤時にその時刻から自動計算されます。</span>`;
+    saveBtn.textContent="☀️ 出勤時刻をこの時間に修正する";
+    cancelWorkBtn.classList.remove("is-hidden");
+  }else{
+    const sh=shiftList.find(x=>x.date===dateVal&&x.name===st.name&&!x.isOff&&x.start);
+    document.getElementById("liveClockTime").value=sh?sh.start:"09:00";
+    document.getElementById("liveClockMemo").value="出勤押し忘れ修正";
+    document.getElementById("liveClockModalTitle").textContent=`${st.name} さんの押し忘れ出勤登録`;
+    statusEl.innerHTML=`⚪ 現在：<strong>${st.status==="done"?"退勤済":"未出勤"}</strong>（出勤ボタン未打刻）<br><span style="font-size:11px;color:var(--sub)">実際の出勤時刻を指定して「勤務中」にします。帰る時は本人が通常通り退勤打刻できます。</span>`;
+    saveBtn.textContent="☀️ この時刻で出勤中（勤務中）にする";
+    cancelWorkBtn.classList.add("is-hidden");
+  }
+  refreshLiveClockShiftHelper(st,dateVal);
+  updateLiveClockPreview();
+}
+function onLiveClockDateChange(){
+  const sid=Number(document.getElementById("liveClockStaffSelect").value);
+  const st=staffList.find(s=>s.id===sid);
+  const dateVal=document.getElementById("liveClockDate").value||getTodayISO();
+  if(st)refreshLiveClockShiftHelper(st,dateVal);
+  updateLiveClockPreview();
+}
+function refreshLiveClockShiftHelper(st,dateVal){
+  const sh=shiftList.find(x=>x.date===dateVal&&x.name===st.name&&!x.isOff&&x.start);
+  liveClockMatchedShift=sh||null;
+  const wrap=document.getElementById("liveClockShiftHelper");
+  if(sh){
+    wrap.classList.remove("is-hidden");
+    document.getElementById("liveClockShiftBtn").textContent=`📅 シフト開始時刻（${sh.start}）をワンタップ反映`;
+  }else{
+    wrap.classList.add("is-hidden");
+  }
+}
+function applyLiveClockShiftTime(){
+  if(liveClockMatchedShift&&liveClockMatchedShift.start){
+    document.getElementById("liveClockTime").value=liveClockMatchedShift.start;
+    updateLiveClockPreview();
+  }
+}
+function setLiveClockQuickTime(hm){
+  document.getElementById("liveClockTime").value=hm;
+  updateLiveClockPreview();
+}
+function setLiveClockNow(){
+  document.getElementById("liveClockTime").value=new Date().toTimeString().slice(0,5);
+  document.getElementById("liveClockDate").value=getTodayISO();
+  onLiveClockDateChange();
+}
+function shiftLiveClockMinutes(delta){
+  const cur=document.getElementById("liveClockTime").value||"09:00";
+  const [h,m]=cur.split(":").map(Number);
+  let total=(h*60+m+delta)%1440;
+  if(total<0)total+=1440;
+  const nh=String(Math.floor(total/60)).padStart(2,"0");
+  const nm=String(total%60).padStart(2,"0");
+  document.getElementById("liveClockTime").value=`${nh}:${nm}`;
+  updateLiveClockPreview();
+}
+function setLiveClockMemo(txt){
+  document.getElementById("liveClockMemo").value=txt;
+}
+function updateLiveClockPreview(){
+  const dateVal=document.getElementById("liveClockDate").value||getTodayISO();
+  const timeVal=document.getElementById("liveClockTime").value;
+  const box=document.getElementById("liveClockElapsedPreview");
+  if(!timeVal){
+    box.innerHTML="出勤時刻を入力してください。";
+    return;
+  }
+  const targetMs=new Date(`${dateVal}T${timeVal}:00`).getTime();
+  const diffMin=Math.round((Date.now()-targetMs)/60000);
+  if(Number.isNaN(targetMs)){
+    box.innerHTML="時刻を確認してください。";
+  }else if(diffMin<0){
+    box.innerHTML=`⚠️ 現在時刻より <strong>${Math.abs(diffMin)}分後</strong> の時刻が指定されています（午前/午後の間違いがないかご確認ください）。`;
+  }else{
+    const eh=Math.floor(diffMin/60),em=diffMin%60;
+    box.innerHTML=`⏱️ 設定時刻 <strong>${dateVal.slice(5).replace("-","/")} ${timeVal}</strong> から現在まで：<strong>約 ${eh}時間${em}分</strong> 経過`;
+  }
+}
+async function saveLiveClockIn(){
+  const sid=Number(document.getElementById("liveClockStaffSelect").value);
+  const st=staffList.find(s=>s.id===sid);
+  if(!st)return;
+  const dateVal=document.getElementById("liveClockDate").value||getTodayISO();
+  const timeVal=document.getElementById("liveClockTime").value;
+  const memoVal=document.getElementById("liveClockMemo").value.trim();
+  const sendLine=document.getElementById("liveClockSendLine").checked;
+  if(!timeVal)return showBanner("時刻未入力","出勤時刻を入力してください",true);
+
+  const targetMs=new Date(`${dateVal}T${timeVal}:00`).getTime();
+  if(Number.isNaN(targetMs))return showBanner("エラー","日付または時刻が正しくありません",true);
+
+  const wasWorking=(st.status==="working"||st.status==="break");
+  const oldIn=st.clockInTs?new Date(st.clockInTs).toTimeString().slice(0,5):(st.lastTime||"");
+
+  st.clockInTs=targetMs;
+  st.activeMemo=memoVal;
+  if(!wasWorking){
+    st.status="working";
+    st.doneDate="";
+    st.breakStartTs=null;
+    st.breakMs=0;
+    st.lastTime=timeVal;
+  }else{
+    if(st.status==="working")st.lastTime=timeVal;
+  }
+
+  const lineText=wasWorking
+    ?`☀️【出勤時刻修正（管理者）】
+${st.name} さんの出勤時刻を ${oldIn||"未設定"} → ${timeVal} に修正しました。`
+    :`☀️【出勤登録（管理者・押し忘れ対応）】
+${st.name} さんを ${timeVal} 出勤（勤務中）に設定しました。`;
+
+  closeLiveClockInModal();
+  renderAll();
+  await saveAll({type:"clockin_fix",staffName:st.name,time:timeVal,message:lineText});
+  if(sendLine){
+    await sendFreeLineNotification("clockin",lineText);
+  }
+  showBanner(
+    wasWorking?"出勤時刻を修正完了":"代理出勤完了",
+    wasWorking
+      ?`${st.name} さんの出勤時刻を ${timeVal}〜 に修正しました`
+      :`${st.name} さんを ${timeVal}〜 勤務中に設定しました（退勤時は通常通り打刻できます）`
+  );
+}
+function cancelLiveWorkingStatus(){
+  const sid=Number(document.getElementById("liveClockStaffSelect").value);
+  const st=staffList.find(s=>s.id===sid);
+  if(!st)return;
+  closeLiveClockInModal();
+  openConfirmModal({
+    icon:"↩️",
+    title:"「未出勤」に戻しますか？",
+    targetText:`${st.name} さん（現在の勤務中ステータスを取消）`,
+    desc:"誤って出勤打刻した場合などに、現在の勤務中データをリセットして未出勤に戻します。",
+    okLabel:"未出勤に戻す",
+    onConfirm:()=>{
+      st.status="idle";st.doneDate="";st.clockInTs=null;st.breakStartTs=null;st.breakMs=0;st.lastTime="";st.activeMemo="";
+      saveAll();renderAll();
+      showBanner("取消完了",`${st.name} さんを「未出勤」に戻しました`);
+    }
+  });
+}
+
+function updateEditSessionShiftHelper(){
+  const dateVal=document.getElementById("editSessionDate").value||getTodayISO();
+  const staffName=document.getElementById("editSessionStaff").value;
+  const sh=shiftList.find(x=>x.date===dateVal&&x.name===staffName&&!x.isOff&&x.start&&x.end);
+  editSessionMatchedShift=sh||null;
+  const wrap=document.getElementById("editSessionShiftHelper");
+  if(sh){
+    wrap.classList.remove("is-hidden");
+    document.getElementById("editSessionShiftInBtn").textContent=`☀️ 出勤だけシフト開始時刻（${sh.start}）に合わせる`;
+    document.getElementById("editSessionShiftBothBtn").textContent=`📅 出退勤ともシフト時刻（${sh.start}〜${sh.end}）をセット`;
+  }else{
+    wrap.classList.add("is-hidden");
+  }
+}
+function applyEditSessionShift(applyBoth=false){
+  if(!editSessionMatchedShift)return;
+  document.getElementById("editSessionIn").value=editSessionMatchedShift.start;
+  if(applyBoth&&editSessionMatchedShift.end){
+    document.getElementById("editSessionOut").value=editSessionMatchedShift.end;
+  }
+}
+
 function openEditSessionModal(id){
   if(!staffList.length)return showBanner("スタッフ未登録","先に「＋ スタッフ追加」からスタッフを登録してください",true);
   editingSessionId=id;const sel=document.getElementById("editSessionStaff");
   sel.innerHTML=staffList.map(s=>`<option value="${s.name}">${s.name}（現時給¥${Number(s.wage).toLocaleString()}）</option>`).join("");
   if(id){const s=sessions.find(x=>x.id===id);if(!s)return;document.getElementById("editSessionTitle").textContent="打刻・労働時間の修正";document.getElementById("editSessionDate").value=s.date;sel.value=s.staffName;document.getElementById("editSessionIn").value=s.inTime;document.getElementById("editSessionOut").value=s.outTime;document.getElementById("editSessionBreak").value=s.breakMin||0;document.getElementById("editSessionMemo").value=s.memo||"";}
   else{document.getElementById("editSessionTitle").textContent="労働時間を手動追加（自動給料計算）";document.getElementById("editSessionDate").value=getTodayISO();const cf=document.getElementById("adminStaffFilter").value;if(cf&&cf!=="ALL")sel.value=cf;document.getElementById("editSessionIn").value="09:00";document.getElementById("editSessionOut").value="18:00";document.getElementById("editSessionBreak").value="60";document.getElementById("editSessionMemo").value="";}
+  updateEditSessionShiftHelper();
   document.getElementById("editSessionModal").classList.add("open");
 }
 function closeEditSessionModal(){document.getElementById("editSessionModal").classList.remove("open");editingSessionId=null;}
@@ -1862,7 +2223,7 @@ async function verifyPin(){
       return showBanner("確認",`${st.name} さんはすでに勤務中です`,true);
     }
     const prevCount=sessions.filter(x=>x.date===today&&(x.staffId===st.id||x.staffName===st.name)).length;
-    st.status="working";st.doneDate="";st.clockInTs=ms;st.breakStartTs=null;st.breakMs=0;st.lastTime=ts;
+    st.status="working";st.doneDate="";st.clockInTs=ms;st.breakStartTs=null;st.breakMs=0;st.lastTime=ts;st.activeMemo="";
     popTheme="in";popIcon="☀️";
     if(prevCount>0){
       lbl=`再出勤（本日${prevCount+1}回目）`;
@@ -1904,16 +2265,22 @@ async function verifyPin(){
     const wg=getEffectiveWageForDate(st,today);
     const pay=Math.round((wMin/60)*wg);
     const inStr=new Date(sTs).toTimeString().slice(0,5);
-    const shiftNum=sessions.filter(x=>x.date===today&&(x.staffId===st.id||x.staffName===st.name)).length+1;
+    const sessionDate=getIsoFromTs(sTs);
+    const shiftNum=sessions.filter(x=>x.date===sessionDate&&(x.staffId===st.id||x.staffName===st.name)).length+1;
+    const memoParts=[];
+    if(shiftNum>1)memoParts.push(`本日${shiftNum}枠目`);
+    if(st.activeMemo)memoParts.push(st.activeMemo);
+    const wgForSession=getEffectiveWageForDate(st,sessionDate);
+    const payForSession=Math.round((wMin/60)*wgForSession);
     sessions.unshift({
-      id:Date.now(),date:today,staffId:st.id,staffName:st.name,
-      inTime:inStr,outTime:ts,workMin:wMin,breakMin:bMin,wageUsed:wg,pay,
-      memo:shiftNum>1?`本日${shiftNum}枠目`:""
+      id:Date.now(),date:sessionDate,staffId:st.id,staffName:st.name,
+      inTime:inStr,outTime:ts,workMin:wMin,breakMin:bMin,wageUsed:wgForSession,pay:payForSession,
+      memo:memoParts.join(" / ")
     });
-    st.status="done";st.doneDate=today;st.clockInTs=null;st.breakStartTs=null;st.breakMs=0;st.lastTime=ts;
+    st.status="done";st.doneDate=today;st.clockInTs=null;st.breakStartTs=null;st.breakMs=0;st.lastTime=ts;st.activeMemo="";
     popTheme="out";popIcon="🌙";lbl="退勤完了！";
-    msg=`${st.name} さんお疲れさまでした！（実働${(wMin/60).toFixed(2)}h / 概算¥${pay.toLocaleString()}）`;
-    popDetail=`お疲れさまでした！<strong>退勤登録</strong> が完了しました。<br>（${inStr}〜${ts} ／ 実働 <strong>${(wMin/60).toFixed(2)}h</strong> ／ 概算 <strong>¥${pay.toLocaleString()}</strong>）`;
+    msg=`${st.name} さんお疲れさまでした！（実働${(wMin/60).toFixed(2)}h / 概算¥${payForSession.toLocaleString()}）`;
+    popDetail=`お疲れさまでした！<strong>退勤登録</strong> が完了しました。<br>（${inStr}〜${ts} ／ 実働 <strong>${(wMin/60).toFixed(2)}h</strong> ／ 概算 <strong>¥${payForSession.toLocaleString()}</strong>）`;
     lineText=`🌙【退勤通知】\n${st.name} さんが ${ts} に退勤しました。\n（${inStr}〜${ts} ／ 実働 ${(wMin/60).toFixed(2)}h ／ 休憩 ${bMin}分）`;
   }
 
