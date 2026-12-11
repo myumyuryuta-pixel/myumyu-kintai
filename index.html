@@ -393,16 +393,16 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 
           <div class="summary-grid-3">
             <div class="summary-box"><div class="summary-label">現在の時給</div><div class="summary-val amber" id="personalWageDisplay">¥0</div></div>
-            <div class="summary-box"><div class="summary-label">月間労働時間</div><div class="summary-val cyan" id="personalTotalHours">0.00h</div></div>
+            <div class="summary-box"><div class="summary-label">月間勤務時間</div><div class="summary-val cyan" id="personalTotalHours">0.00h</div></div>
             <div class="summary-box"><div class="summary-label">確定済給料</div><div class="summary-val" id="personalTotalPay">¥0</div></div>
           </div>
 
           <!-- ミニWeb給与明細サマリー -->
           <div class="payslip-mini-grid">
             <div class="payslip-mini-item"><div class="payslip-mini-lbl">出勤回数</div><div class="payslip-mini-val" id="psDaysVal">0回</div></div>
-            <div class="payslip-mini-item"><div class="payslip-mini-lbl">休憩合計</div><div class="payslip-mini-val" id="psBreakVal">0分</div></div>
+            <div class="payslip-mini-item"><div class="payslip-mini-lbl">休憩(有給)</div><div class="payslip-mini-val" id="psBreakVal">0分</div></div>
             <div class="payslip-mini-item"><div class="payslip-mini-lbl">日報提出</div><div class="payslip-mini-val" id="psReportVal">0件</div></div>
-            <div class="payslip-mini-item"><div class="payslip-mini-lbl">平均実働/回</div><div class="payslip-mini-val" id="psAvgHrsVal">0.0h</div></div>
+            <div class="payslip-mini-item"><div class="payslip-mini-lbl">平均時間/回</div><div class="payslip-mini-val" id="psAvgHrsVal">0.0h</div></div>
           </div>
 
           <!-- 🎯 月間目標金額＆扶養目安ゲージ -->
@@ -454,13 +454,13 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
                   </select>
                 </div>
                 <div>
-                  <label class="form-label">想定休憩の差し引き</label>
+                  <label class="form-label">休憩の給料計算ルール</label>
                   <select id="simShiftBreakRule" class="form-select" style="font-size:12.5px;padding:8px 9px" onchange="saveSimBreakRule()">
-                    <option value="none">差し引きなし (0分)</option>
-                    <option value="over6_60">6h超の枠は60分引く</option>
-                    <option value="over6_45">6h超の枠は45分引く</option>
-                    <option value="each_60">毎枠 60分引く</option>
-                    <option value="each_45">毎枠 45分引く</option>
+                    <option value="none">有給休憩（差し引きなし・全額対象）</option>
+                    <option value="over6_60">無給試算：6h超は60分引く</option>
+                    <option value="over6_45">無給試算：6h超は45分引く</option>
+                    <option value="each_60">無給試算：毎枠60分引く</option>
+                    <option value="each_45">無給試算：毎枠45分引く</option>
                   </select>
                 </div>
               </div>
@@ -475,7 +475,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
                   <div><label class="form-label">終了時刻</label><input type="time" id="simRangeEnd" class="form-input" style="padding:8px 10px;font-size:14px" value="18:00" oninput="updateSimRangePreview()" /></div>
                 </div>
                 <div class="form-row-2">
-                  <div><label class="form-label">休憩（分）</label><input type="number" id="simRangeBreak" class="form-input" style="padding:8px 10px;font-size:14px" value="60" min="0" step="15" oninput="updateSimRangePreview()" /></div>
+                  <div><label class="form-label">控除する時間（分・有給休憩は0）</label><input type="number" id="simRangeBreak" class="form-input" style="padding:8px 10px;font-size:14px" value="0" min="0" step="15" oninput="updateSimRangePreview()" /></div>
                   <div><label class="form-label">日数（日）</label><input type="number" id="simRangeDays" class="form-input" style="padding:8px 10px;font-size:14px" value="1" min="1" step="1" oninput="updateSimRangePreview()" /></div>
                 </div>
                 <button type="button" class="secondary-btn" id="simApplyRangeBtn" style="width:100%;color:#67e8f9;border-color:rgba(103,232,249,0.35)" onclick="applySimTimeRange()">👇 この時間帯（8.00h）を下の計算時間に反映</button>
@@ -790,6 +790,29 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 
       <section class="section-card" style="margin-bottom:14px">
         <div>
+          <h2 class="section-title">☕ 休憩時間ルール＆時給対象設定（労基法対応）</h2>
+          <p class="section-desc">休憩ボタンの押し忘れで「休憩 0分」と残らないよう法定最低休憩を自動確保し、休憩時間も時給対象に含めて管理できます。</p>
+        </div>
+        <label class="toggle-row">
+          <span>休憩時間も時給対象に含める（有給休憩・全拘束時間で計算）</span>
+          <input type="checkbox" id="paidBreakToggle" checked onchange="saveBreakPolicySettings()" />
+        </label>
+        <label class="toggle-row">
+          <span>法定最低休憩を自動付与する（6h超で45分・8h超で60分を確保）</span>
+          <input type="checkbox" id="autoLegalBreakToggle" checked onchange="saveBreakPolicySettings()" />
+        </label>
+        <div>
+          <label class="form-label">LINE退勤通知・明細での休憩表示スタイル</label>
+          <select id="breakDisplayModeSelect" class="form-select" style="font-size:13px" onchange="saveBreakPolicySettings()">
+            <option value="legal_show">法定最低休憩を自動表示する（0分のときだけ非表示）</option>
+            <option value="hide_line">LINE退勤通知では休憩の項目を非表示にする（明細のみ表示）</option>
+            <option value="hide_all">LINE通知・アプリ明細ともに休憩の項目を非表示にする</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="section-card" style="margin-bottom:14px">
+        <div>
           <h2 class="section-title">💬 LINE通知＆業務日報設定</h2>
           <p class="section-desc">LINEアプリ内から開いて打刻した際のトーク自動通知・退勤後の日報画面を設定します。</p>
         </div>
@@ -827,7 +850,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理 v8.0</span>
+    <span>MYUMYU 勤怠管理 v8.1</span>
     <button type="button" class="admin-footer-btn" style="position:relative" onclick="requestAdminAccess()">🔒 マスター管理 <span id="footerPendingDot" class="is-hidden" style="display:inline-block;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:3px">承認待</span></button>
   </footer>
 </div>
@@ -1062,7 +1085,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
       <div class="form-group"><label class="form-label">出勤時刻</label><input type="time" id="editSessionIn" class="form-input" /></div>
       <div class="form-group"><label class="form-label">退勤時刻</label><input type="time" id="editSessionOut" class="form-input" /></div>
     </div>
-    <div class="form-group"><label class="form-label">休憩時間（分）</label><input type="number" id="editSessionBreak" class="form-input" value="0" min="0" /></div>
+    <div class="form-group"><label class="form-label">休憩時間（分）※0入力でも6h超45分・8h超60分を自動付与（有給休憩時は時給から引かれません）</label><input type="number" id="editSessionBreak" class="form-input" value="0" min="0" /></div>
     <div class="form-group">
       <label class="form-label">メモ（遅刻・早退・押し忘れなど）</label>
       <input type="text" id="editSessionMemo" class="form-input" placeholder="例：出勤押し忘れ修正、15分遅刻など" />
@@ -1344,8 +1367,18 @@ let selectedDates=new Set([getTodayISO()]),isOffMode=false,currentPersonalBasePa
 let simMode="shift",lastLoggedSimStaffId=null,lastAutoShiftHours=0;
 let adminCalYear=initD.getFullYear(),adminCalMonth=initD.getMonth(),adminSelectedDate=getTodayISO(),adminShiftViewMode="cal",editingAdminShiftId=null,admIsOffMode=false;
 const KEY_SIM_BREAK="myumyu_sim_break_rule_v7",KEY_APP_CONFIG="myumyu_app_config_v8";
-let appConfig=loadLocal(KEY_APP_CONFIG,{lockedShiftMonths:[],shopNotice:"",shopNoticeUpdatedAt:""});
+let appConfig=loadLocal(KEY_APP_CONFIG,{
+  lockedShiftMonths:[],
+  shopNotice:"",
+  shopNoticeUpdatedAt:"",
+  paidBreak:true,
+  autoLegalBreak:true,
+  breakDisplayMode:"legal_show"
+});
 if(!Array.isArray(appConfig.lockedShiftMonths))appConfig.lockedShiftMonths=[];
+if(appConfig.paidBreak===undefined)appConfig.paidBreak=true;
+if(appConfig.autoLegalBreak===undefined)appConfig.autoLegalBreak=true;
+if(!appConfig.breakDisplayMode)appConfig.breakDisplayMode="legal_show";
 let activeAdminTab="today",fixReqTargetSessionId=null,fixReqMatchedShift=null,proxyOutMatchedShift=null,lastShiftPngDataUrl="",lastShiftPngBlob=null,lastShiftPngFilename="shift.png";
 
 function syncAppConfigFromData(incomingConfig){
@@ -1358,11 +1391,53 @@ function syncAppConfigFromData(incomingConfig){
     appConfig={
       lockedShiftMonths:Array.isArray(cfg.lockedShiftMonths)?cfg.lockedShiftMonths:[],
       shopNotice:typeof cfg.shopNotice==="string"?cfg.shopNotice:"",
-      shopNoticeUpdatedAt:cfg.shopNoticeUpdatedAt||""
+      shopNoticeUpdatedAt:cfg.shopNoticeUpdatedAt||"",
+      paidBreak:cfg.paidBreak!==undefined?!!cfg.paidBreak:true,
+      autoLegalBreak:cfg.autoLegalBreak!==undefined?!!cfg.autoLegalBreak:true,
+      breakDisplayMode:cfg.breakDisplayMode||"legal_show"
     };
   }
 }
 syncAppConfigFromData(null);
+
+// 労働基準法 第34条に基づく法定最低休憩（拘束6h超＝360分超で45分、拘束8h超＝480分超で60分）
+function getLegalMinBreakMin(totalDutyMin){
+  const m=Math.max(0,Math.round(totalDutyMin||0));
+  if(m>480)return 60;
+  if(m>360)return 45;
+  return 0;
+}
+// セッションの総拘束分数（出勤〜退勤）を取得（過去データとも完全互換）
+function getSessionTotalMin(sess){
+  if(!sess)return 0;
+  if(typeof sess.totalMin==="number"&&sess.totalMin>0)return sess.totalMin;
+  if(sess.inTime&&sess.outTime){
+    const raw=calcShiftRawMin(sess.inTime,sess.outTime);
+    const legacySum=(sess.workMin||0)+(sess.breakMin||0);
+    // 秒四捨五入による+1分などを保持しつつ、休憩差し引きされていた過去データも総拘束時間を正確に復元
+    return Math.max(raw,legacySum,sess.workMin||0);
+  }
+  return (sess.workMin||0)+(sess.breakMin||0);
+}
+// 労基法ルールを適用した実効休憩分数（打刻休憩と法定最低休憩の大きい方）
+function getEffectiveBreakMin(totalDutyMin,recordedBreakMin){
+  const rec=Math.max(0,Math.round(recordedBreakMin||0));
+  if(appConfig.autoLegalBreak===false)return rec;
+  return Math.max(rec,getLegalMinBreakMin(totalDutyMin));
+}
+function getSessionEffectiveBreakMin(sess){
+  const tot=getSessionTotalMin(sess);
+  return getEffectiveBreakMin(tot,sess?sess.breakMin:0);
+}
+// 時給計算の対象となる分数（有給休憩ONなら休憩も時給対象＝総拘束分数、OFFなら休憩控除後の実働分数）
+function getSessionBillableMin(sess){
+  const tot=getSessionTotalMin(sess);
+  const br=getSessionEffectiveBreakMin(sess);
+  if(appConfig.paidBreak!==false){
+    return Math.max(1,tot);
+  }
+  return Math.max(0,tot-br);
+}
 
 function isShiftMonthLocked(ym){
   return Array.isArray(appConfig.lockedShiftMonths)&&appConfig.lockedShiftMonths.includes(ym);
@@ -1434,7 +1509,8 @@ function computeSessionPay(sess){
   const w=(typeof sess.wageUsed==="number"&&!Number.isNaN(sess.wageUsed))
     ?sess.wageUsed
     :getEffectiveWageForDate(st,sess.date||getTodayISO());
-  return Math.round(((sess.workMin||0)/60)*w);
+  const billMin=getSessionBillableMin(sess);
+  return Math.round((billMin/60)*w);
 }
 
 function playFeedbackSound(type){
@@ -1511,6 +1587,23 @@ function loadNotifyPrefsUI(){
   document.getElementById("notifyBreakToggle").checked=!!notifyPrefs.breakNotify;
   document.getElementById("showDailyReportToggle").checked=notifyPrefs.showDailyReport!==false;
   document.getElementById("autoCloseLiffToggle").checked=!!notifyPrefs.autoClose;
+  if(document.getElementById("paidBreakToggle")){
+    document.getElementById("paidBreakToggle").checked=appConfig.paidBreak!==false;
+    document.getElementById("autoLegalBreakToggle").checked=appConfig.autoLegalBreak!==false;
+    document.getElementById("breakDisplayModeSelect").value=appConfig.breakDisplayMode||"legal_show";
+  }
+}
+function saveBreakPolicySettings(){
+  appConfig.paidBreak=document.getElementById("paidBreakToggle").checked;
+  appConfig.autoLegalBreak=document.getElementById("autoLegalBreakToggle").checked;
+  appConfig.breakDisplayMode=document.getElementById("breakDisplayModeSelect").value||"legal_show";
+  saveAll(null);renderAll();
+  showBanner(
+    "休憩・時給ルール更新",
+    appConfig.paidBreak
+      ?"休憩時間を「時給対象（有給休憩）」として計算・反映しました"
+      :"休憩時間を「無給（控除）」として計算・反映しました"
+  );
 }
 function saveNotifyPrefs(){
   notifyPrefs={
@@ -1697,9 +1790,25 @@ function formatDailyReportBlock(dr){
   const q=(dr&&dr.question||"").trim()||"特になし";
   return `【担当業務・案件名】\n${t}\n\n【完了した作業・件数】\n${d}\n\n【未完了・確認待ち】\n${p}\n\n【引き継ぎ・共有事項】\n${h}\n\n【質問・困ったこと】\n${q}`;
 }
+function formatLineBreakSegment(breakMin){
+  const mode=appConfig.breakDisplayMode||"legal_show";
+  if(mode==="hide_line"||mode==="hide_all")return "";
+  if(!breakMin||breakMin<=0)return ""; // 6h以下の短時間勤務などで0分のときは「休憩 0分」と出さない
+  return appConfig.paidBreak!==false?` ／ 休憩 ${breakMin}分(有給)`:` ／ 休憩 ${breakMin}分`;
+}
+function formatAppBreakSegment(breakMin){
+  const mode=appConfig.breakDisplayMode||"legal_show";
+  if(mode==="hide_all")return "";
+  if(!breakMin||breakMin<=0)return ""; // 0分のときは誤解を防ぐため非表示
+  return appConfig.paidBreak!==false?` ／ 休憩 ${breakMin}分[時給対象]`:` ／ 休憩 ${breakMin}分`;
+}
 function buildSessionReportShareText(sess){
-  const hrs=((sess.workMin||0)/60).toFixed(2);
-  const baseClockOut=`🌙【退勤通知】\n${sess.staffName} さんが ${sess.outTime} に退勤しました。\n（${sess.inTime}〜${sess.outTime} ／ 実働 ${hrs}h ／ 休憩 ${sess.breakMin||0}分）`;
+  const billMin=getSessionBillableMin(sess);
+  const effBreak=getSessionEffectiveBreakMin(sess);
+  const hrs=(billMin/60).toFixed(2);
+  const durLabel=appConfig.paidBreak!==false?"勤務":"実働";
+  const brSeg=formatLineBreakSegment(effBreak);
+  const baseClockOut=`🌙【退勤通知】\n${sess.staffName} さんが ${sess.outTime} に退勤しました。\n（${sess.inTime}〜${sess.outTime} ／ ${durLabel} ${hrs}h${brSeg}）`;
   if(!hasDailyReportContent(sess.dailyReport)){
     return baseClockOut;
   }
@@ -1745,10 +1854,14 @@ function openDailyReportModal(sessionId,isLiveClockOut=false,liveMeta=null){
   document.getElementById("drHandoverInput").value=dr.handover||"";
   document.getElementById("drQuestionInput").value=dr.question||"";
 
-  const hrs=((sess.workMin||0)/60).toFixed(2);
-  const jpDur=formatMinJP(sess.workMin||0);
+  const billMin=getSessionBillableMin(sess);
+  const effBreak=getSessionEffectiveBreakMin(sess);
+  const hrs=(billMin/60).toFixed(2);
+  const jpDur=formatMinJP(billMin);
+  const durLabel=appConfig.paidBreak!==false?"勤務":"実働";
+  const brInfo=(effBreak>0&&(appConfig.breakDisplayMode||"legal_show")!=="hide_all")?`・休憩${effBreak}分${appConfig.paidBreak!==false?"含":""}`:"";
   document.getElementById("drExactTimePill").textContent=sess.outTimeExact?`退勤実打刻 ${sess.outTimeExact}`:`退勤時刻 ${sess.outTime}`;
-  document.getElementById("drSessionSummary").textContent=`👤 ${sess.staffName} さん ｜ ${sess.date.slice(5).replace("-","/")} ${sess.inTime} 〜 ${sess.outTime}（実働 ${jpDur} / ${hrs}h）`;
+  document.getElementById("drSessionSummary").textContent=`👤 ${sess.staffName} さん ｜ ${sess.date.slice(5).replace("-","/")} ${sess.inTime} 〜 ${sess.outTime}（${durLabel} ${jpDur} / ${hrs}h${brInfo}）`;
 
   const resendRow=document.getElementById("drResendLineRow");
   const resendCheck=document.getElementById("drResendLineCheck");
@@ -2130,8 +2243,8 @@ function renderMyPage(){
   document.getElementById("personalMonthLabel").textContent=`${ymLbl}の実績・給料`;
   document.getElementById("personalLogTitle").textContent=`📋 ${ymLbl}の勤務履歴明細`;
   const myS=sessions.filter(s=>(s.staffId===st.id||s.staffName===st.name)&&(s.date||"").startsWith(ym));
-  const min=myS.reduce((a,s)=>a+(s.workMin||0),0),hrs=min/60,wage=Number(st.wage)||0;
-  const totalBreak=myS.reduce((a,s)=>a+(s.breakMin||0),0);
+  const min=myS.reduce((a,s)=>a+getSessionBillableMin(s),0),hrs=min/60,wage=Number(st.wage)||0;
+  const totalBreak=myS.reduce((a,s)=>a+getSessionEffectiveBreakMin(s),0);
   const repCount=myS.filter(s=>hasDailyReportContent(s.dailyReport)).length;
   const pay=myS.reduce((a,s)=>a+computeSessionPay(s),0);
   currentPersonalBasePay=pay;
@@ -2155,6 +2268,10 @@ function renderMyPage(){
   document.getElementById("personalSessionList").innerHTML=myS.length?myS.map(s=>{
     const rowWage=(typeof s.wageUsed==="number"&&!Number.isNaN(s.wageUsed))?s.wageUsed:wage;
     const rowPay=computeSessionPay(s);
+    const billMin=getSessionBillableMin(s);
+    const effBreak=getSessionEffectiveBreakMin(s);
+    const durLabel=appConfig.paidBreak!==false?"勤務":"実働";
+    const brSeg=formatAppBreakSegment(effBreak);
     const hasRep=hasDailyReportContent(s.dailyReport);
     const exactChip=s.outTimeExact?`<span class="exact-time-chip">退勤打刻 ${escHtml(s.outTimeExact)}</span>`:"";
     const hasPendingReq=myReqs.some(r=>r.targetSessionId===s.id&&r.status==="pending");
@@ -2162,7 +2279,7 @@ function renderMyPage(){
       <div class="admin-item-top">
         <div>
           <div class="staff-name">${s.date.slice(5).replace("-","/")}（${s.inTime} 〜 ${s.outTime}）${exactChip}</div>
-          <div class="staff-role">実働 ${((s.workMin||0)/60).toFixed(2)}h [${formatMinJP(s.workMin||0)}]（休憩${s.breakMin}分）× 時給¥${rowWage.toLocaleString()}</div>
+          <div class="staff-role">${durLabel} ${(billMin/60).toFixed(2)}h [${formatMinJP(billMin)}]${brSeg} × 時給¥${rowWage.toLocaleString()}</div>
           ${s.memo?`<span class="memo-tag">📝 ${escHtml(s.memo)}</span>`:""}
           ${hasPendingReq?`<span class="memo-tag" style="color:#67e8f9;background:rgba(14,165,233,0.18)">⏳ 修正承認待ち</span>`:""}
         </div>
@@ -2274,7 +2391,7 @@ function runPersonalCalc(){
 
   if(simMode==="shift"&&st){
     const myS=sessions.filter(s=>(s.staffId===st.id||s.staffName===st.name)&&(s.date||"").startsWith(ym));
-    const workedMin=myS.reduce((a,s)=>a+(s.workMin||0),0);
+    const workedMin=myS.reduce((a,s)=>a+getSessionBillableMin(s),0);
     const workedDates=new Set(myS.map(s=>s.date));
     const allMonthShifts=shiftList.filter(s=>s.name===st.name&&!s.isOff&&s.start&&s.end&&(s.date||"").startsWith(ym));
     const remShifts=allMonthShifts.filter(s=>!workedDates.has(s.date));
@@ -2356,7 +2473,7 @@ function renderAdmin(){
   const ym=getReportYM(),ymLbl=`${reportYear}年${reportMonth+1}月`;
   document.getElementById("adminMonthLabel").textContent=`${ymLbl} 給与集計`;
   const mS=sessions.filter(s=>(s.date||"").startsWith(ym));
-  document.getElementById("adminTotalHours").textContent=`${(mS.reduce((a,s)=>a+(s.workMin||0),0)/60).toFixed(1)}h`;
+  document.getElementById("adminTotalHours").textContent=`${(mS.reduce((a,s)=>a+getSessionBillableMin(s),0)/60).toFixed(1)}h`;
   document.getElementById("adminTotalPayroll").textContent=`¥${mS.reduce((a,s)=>a+computeSessionPay(s),0).toLocaleString()}`;
   document.getElementById("adminStaffCount").textContent=`${staffList.length}名`;
 
@@ -2374,7 +2491,7 @@ function renderAdmin(){
   }else{
     document.getElementById("adminStaffList").innerHTML=staffList.map(s=>{
       const my=mS.filter(x=>x.staffId===s.id||x.staffName===s.name);
-      const min=my.reduce((a,x)=>a+(x.workMin||0),0);
+      const min=my.reduce((a,x)=>a+getSessionBillableMin(x),0);
       const pay=my.reduce((a,x)=>a+computeSessionPay(x),0);
       const histText=(Array.isArray(s.wageHistory)&&s.wageHistory.length>1)
         ?`<div class="wage-history-chip">時給推移：${s.wageHistory.map(h=>`${h.effectiveDate}〜 ¥${Number(h.wage).toLocaleString()}`).join(" ／ ")}</div>`
@@ -2697,17 +2814,21 @@ function renderAdminLogs(){
   }
   const ym=getReportYM(),fv=document.getElementById("adminStaffFilter").value||"ALL",mS=sessions.filter(s=>(s.date||"").startsWith(ym));
   const tg=fv==="ALL"?mS:mS.filter(s=>s.staffName===fv);
-  document.getElementById("adminFilteredHours").textContent=`${(tg.reduce((a,s)=>a+(s.workMin||0),0)/60).toFixed(2)}h`;
+  document.getElementById("adminFilteredHours").textContent=`${(tg.reduce((a,s)=>a+getSessionBillableMin(s),0)/60).toFixed(2)}h`;
   document.getElementById("adminFilteredPay").textContent=`¥${tg.reduce((a,s)=>a+computeSessionPay(s),0).toLocaleString()}`;
   document.getElementById("adminLogList").innerHTML=tg.length?tg.map(s=>{
     const st=staffList.find(x=>x.id===s.staffId||x.name===s.staffName);
     const w=(typeof s.wageUsed==="number"&&!Number.isNaN(s.wageUsed))?s.wageUsed:getEffectiveWageForDate(st,s.date||getTodayISO());
     const p=computeSessionPay(s);
+    const billMin=getSessionBillableMin(s);
+    const effBreak=getSessionEffectiveBreakMin(s);
+    const durLabel=appConfig.paidBreak!==false?"勤務":"実働";
+    const brSeg=formatAppBreakSegment(effBreak);
     const exactChip=s.outTimeExact?`<span class="exact-time-chip">実打刻 ${escHtml(s.outTimeExact)}</span>`:"";
     const hasRep=hasDailyReportContent(s.dailyReport);
     return `<div class="admin-item-card">
       <div class="admin-item-top"><div class="staff-name">${s.date}　${escHtml(s.staffName)}</div><span class="pay-highlight">¥${p.toLocaleString()}</span></div>
-      <div class="staff-role" style="margin:0">${s.inTime} 〜 <strong style="color:#e2e8f0">${s.outTime}</strong>${exactChip}（実働 ${((s.workMin||0)/60).toFixed(2)}h [${formatMinJP(s.workMin||0)}] ／ 休憩 ${s.breakMin}分 ／ 時給¥${w.toLocaleString()}）</div>
+      <div class="staff-role" style="margin:0">${s.inTime} 〜 <strong style="color:#e2e8f0">${s.outTime}</strong>${exactChip}（${durLabel} ${(billMin/60).toFixed(2)}h [${formatMinJP(billMin)}]${brSeg} ／ 時給¥${w.toLocaleString()}）</div>
       ${s.memo?`<div><span class="memo-tag">📝 ${escHtml(s.memo)}</span></div>`:""}
       ${renderReportPreviewHtml(s,true)}
       <div class="grid-3-btns">
@@ -2827,20 +2948,20 @@ function onProxyOutStaffChange(){
   document.getElementById("proxyOutModalTitle").textContent=`${st.name} さんの代理退勤`;
   document.getElementById("proxyOutDate").value=inDate;
   document.getElementById("proxyOutInTime").value=inHM;
-  document.getElementById("proxyOutBreak").value=recordedBreakMin;
   document.getElementById("proxyOutMemo").value=st.activeMemo?`${st.activeMemo} / 退勤押し忘れ処理`:"退勤押し忘れ（管理者処理）";
 
   const sh=shiftList.find(x=>x.date===inDate&&x.name===st.name&&!x.isOff&&x.end);
   proxyOutMatchedShift=sh||null;
   const shWrap=document.getElementById("proxyOutShiftHelper");
+  const defaultOut=sh?sh.end:"18:00";
   if(sh){
     shWrap.classList.remove("is-hidden");
     document.getElementById("proxyOutShiftBtn").textContent=`📅 シフト終了時刻（${sh.end}）をワンタップ反映`;
-    document.getElementById("proxyOutTime").value=sh.end;
   }else{
     shWrap.classList.add("is-hidden");
-    document.getElementById("proxyOutTime").value="18:00";
   }
+  document.getElementById("proxyOutTime").value=defaultOut;
+  document.getElementById("proxyOutBreak").value=getEffectiveBreakMin(calcShiftRawMin(inHM,defaultOut),recordedBreakMin);
 
   document.getElementById("proxyOutStatusBox").innerHTML=`🟢 現在の記録：<strong>${inDate.slice(5).replace("-","/")} ${inHM} 出勤</strong>${recordedBreakMin>0?`（記録済休憩 ${recordedBreakMin}分）`:""}`;
   updateProxyOutPreview();
@@ -2880,10 +3001,13 @@ function updateProxyOutPreview(){
     return;
   }
   const rawMin=calcShiftRawMin(inTime,outTime);
-  const workMin=Math.max(0,rawMin-breakMin);
+  const effBreak=getEffectiveBreakMin(rawMin,breakMin);
+  const billMin=appConfig.paidBreak!==false?rawMin:Math.max(0,rawMin-effBreak);
+  const durLabel=appConfig.paidBreak!==false?"時給対象":"実働";
   const wage=getEffectiveWageForDate(st,dateVal);
-  const pay=Math.round((workMin/60)*wage);
-  box.innerHTML=`💰 計算プレビュー：<strong>${inTime} 〜 ${outTime}</strong>（休憩 ${breakMin}分）<br>実働 <strong style="color:#67e8f9">${(workMin/60).toFixed(2)}h [${formatMinJP(workMin)}]</strong> × 時給¥${wage.toLocaleString()} ＝ <strong style="color:#6ee7b7">¥${pay.toLocaleString()}</strong>`;
+  const pay=Math.round((billMin/60)*wage);
+  const brNote=effBreak>0?`（休憩 ${effBreak}分${appConfig.paidBreak!==false?"・有給対象":"・控除"}）`:"";
+  box.innerHTML=`💰 計算プレビュー：<strong>${inTime} 〜 ${outTime}</strong>${brNote}<br>${durLabel} <strong style="color:#67e8f9">${(billMin/60).toFixed(2)}h [${formatMinJP(billMin)}]</strong> × 時給¥${wage.toLocaleString()} ＝ <strong style="color:#6ee7b7">¥${pay.toLocaleString()}</strong>`;
 }
 async function saveProxyClockOut(){
   const sid=Number(document.getElementById("proxyOutStaffSelect").value);
@@ -2892,21 +3016,24 @@ async function saveProxyClockOut(){
   const dateVal=document.getElementById("proxyOutDate").value||getTodayISO();
   const inTime=document.getElementById("proxyOutInTime").value;
   const outTime=document.getElementById("proxyOutTime").value;
-  const breakMin=Math.max(0,parseInt(document.getElementById("proxyOutBreak").value,10)||0);
+  const inputBreak=Math.max(0,parseInt(document.getElementById("proxyOutBreak").value,10)||0);
   const memo=document.getElementById("proxyOutMemo").value.trim()||"退勤押し忘れ（管理者処理）";
   const sendLine=document.getElementById("proxyOutSendLine").checked;
   if(!inTime||!outTime)return showBanner("未入力","出勤・退勤時刻を入力してください",true);
 
   const rawMin=calcShiftRawMin(inTime,outTime);
-  const workMin=Math.max(0,rawMin-breakMin);
+  const effBreak=getEffectiveBreakMin(rawMin,inputBreak);
+  const billMin=appConfig.paidBreak!==false?rawMin:Math.max(0,rawMin-effBreak);
+  const durLabel=appConfig.paidBreak!==false?"勤務":"実働";
   const wage=getEffectiveWageForDate(st,dateVal);
-  const pay=Math.round((workMin/60)*wage);
+  const pay=Math.round((billMin/60)*wage);
 
   sessions.unshift({
     id:Date.now(),date:dateVal,staffId:st.id,staffName:st.name,
     inTime,inTimeExact:st.clockInExact||`${inTime}:00`,
     outTime,outTimeExact:`${outTime}:00(代理退勤)`,
-    workMin,breakMin,wageUsed:wage,pay,memo,dailyReport:null
+    totalMin:rawMin,workMin:billMin,breakMin:effBreak,recordedBreakMin:inputBreak,
+    wageUsed:wage,pay,memo,dailyReport:null
   });
 
   const today=getTodayISO();
@@ -2917,15 +3044,16 @@ async function saveProxyClockOut(){
   }
   st.clockInTs=null;st.clockInExact="";st.breakStartTs=null;st.breakMs=0;st.activeMemo="";
 
+  const brSeg=formatLineBreakSegment(effBreak);
   const lineText=`🌙【退勤処理（管理者・押し忘れ対応）】
 ${st.name} さんの退勤を ${outTime} で確定しました。
-（${dateVal} ${inTime}〜${outTime} ／ 実働 ${(workMin/60).toFixed(2)}h ／ 休憩 ${breakMin}分）`;
+（${dateVal} ${inTime}〜${outTime} ／ ${durLabel} ${(billMin/60).toFixed(2)}h${brSeg}）`;
 
   closeProxyClockOutModal();
   renderAll();
   await saveAll(sendLine?{type:"clockout",staffName:st.name,time:outTime,message:lineText}:null);
   if(sendLine)await sendFreeLineNotification("clockout",lineText);
-  showBanner("代理退勤完了",`${st.name} さんを ${outTime} 退勤で確定しました（実働${(workMin/60).toFixed(2)}h ／ ¥${pay.toLocaleString()}）`);
+  showBanner("代理退勤完了",`${st.name} さんを ${outTime} 退勤で確定しました（${durLabel}${(billMin/60).toFixed(2)}h ／ ¥${pay.toLocaleString()}）`);
 }
 
 /* =========================================================
@@ -2944,11 +3072,12 @@ function openFixRequestModal(sessionId=null){
     document.getElementById("fixReqModalTitle").textContent="打刻時刻・休憩の修正申請";
     document.getElementById("fixReqModalSub").textContent="修正したい時刻を入力して管理者にリクエストを送ります";
     origBox.classList.remove("is-hidden");
-    origBox.innerHTML=`📌 現在の記録：<strong>${sess.date}　${sess.inTime} 〜 ${sess.outTime}</strong>（休憩 ${sess.breakMin||0}分）`;
+    const curEffBr=getSessionEffectiveBreakMin(sess);
+    origBox.innerHTML=`📌 現在の記録：<strong>${sess.date}　${sess.inTime} 〜 ${sess.outTime}</strong>${curEffBr>0?`（休憩 ${curEffBr}分）`:""}`;
     document.getElementById("fixReqDate").value=sess.date;
     document.getElementById("fixReqIn").value=sess.inTime;
     document.getElementById("fixReqOut").value=sess.outTime;
-    document.getElementById("fixReqBreak").value=sess.breakMin||0;
+    document.getElementById("fixReqBreak").value=curEffBr;
     document.getElementById("fixReqReason").value="";
   }else{
     document.getElementById("fixReqModalTitle").textContent="打刻押し忘れ（新規追加）申請";
@@ -3099,7 +3228,8 @@ function renderAdminFixRequests(){
   const pendingHtml=pending.map(r=>{
     const st=staffList.find(s=>s.id===r.staffId);
     const rawMin=calcShiftRawMin(r.newIn,r.newOut);
-    const wMin=Math.max(0,rawMin-(r.newBreak||0));
+    const effBreak=getEffectiveBreakMin(rawMin,r.newBreak||0);
+    const wMin=appConfig.paidBreak!==false?rawMin:Math.max(0,rawMin-effBreak);
     const wage=getEffectiveWageForDate(st,r.date);
     const newPay=Math.round((wMin/60)*wage);
     const typeBadge=r.reqType==="edit"
@@ -3115,7 +3245,7 @@ function renderAdminFixRequests(){
       </div>
       <div class="req-diff-box">
         <div style="color:var(--sub);font-size:11px">変更前：${r.reqType==="edit"?`${r.origIn} 〜 ${r.origOut}（休憩${r.origBreak}分）`:"打刻記録なし"}</div>
-        <div style="color:#6ee7b7;font-weight:800">申請後：${r.newIn} 〜 ${r.newOut}（休憩${r.newBreak}分）➔ 実働 ${(wMin/60).toFixed(2)}h ／ ¥${newPay.toLocaleString()}</div>
+        <div style="color:#6ee7b7;font-weight:800">申請後：${r.newIn} 〜 ${r.newOut}（休憩${effBreak}分${appConfig.paidBreak!==false?"・有給":""}）➔ ${(wMin/60).toFixed(2)}h ／ ¥${newPay.toLocaleString()}</div>
         <div style="color:#fcd34d;font-size:11.5px">📝 理由：${escHtml(r.reason)}</div>
       </div>
       <div class="grid-2-btns">
@@ -3149,7 +3279,8 @@ async function approveFixRequest(staffId,reqId){
   if(!req||req.status!=="pending")return;
 
   const rawMin=calcShiftRawMin(req.newIn,req.newOut);
-  const workMin=Math.max(0,rawMin-(req.newBreak||0));
+  const effBreak=getEffectiveBreakMin(rawMin,req.newBreak||0);
+  const workMin=appConfig.paidBreak!==false?rawMin:Math.max(0,rawMin-effBreak);
   const wage=getEffectiveWageForDate(st,req.date);
   const pay=Math.round((workMin/60)*wage);
   const memoNote=`${req.reason}（申請承認済）`;
@@ -3165,8 +3296,9 @@ async function approveFixRequest(staffId,reqId){
         inTime:req.newIn,
         outTime:req.newOut,
         outTimeExact:`${req.newOut}:00(承認修正)`,
+        totalMin:rawMin,
         workMin,
-        breakMin:req.newBreak||0,
+        breakMin:effBreak,
         wageUsed:wage,
         pay,
         memo:prev.memo?`${prev.memo} / ${memoNote}`:memoNote
@@ -3184,8 +3316,9 @@ async function approveFixRequest(staffId,reqId){
       inTimeExact:`${req.newIn}:00(承認追加)`,
       outTime:req.newOut,
       outTimeExact:`${req.newOut}:00(承認追加)`,
+      totalMin:rawMin,
       workMin,
-      breakMin:req.newBreak||0,
+      breakMin:effBreak,
       wageUsed:wage,
       pay,
       memo:memoNote,
@@ -3476,13 +3609,18 @@ function downloadShiftExportImage(){
 function downloadMonthlyCSV(){
   const ym=getReportYM(),mS=sessions.filter(s=>(s.date||"").startsWith(ym)).sort((a,b)=>a.date.localeCompare(b.date));
   if(!mS.length)return showBanner("データなし",`${reportYear}年${reportMonth+1}月の勤務データがありません`,true);
-  const hd=["日付","スタッフ名","出勤","退勤","退勤実打刻(秒)","休憩(分)","実働(分)","実働(時間)","適用時給(円)","支給額(円)","メモ","担当業務・案件名","完了した作業・件数","未完了・確認待ち","引き継ぎ・共有事項","質問・困ったこと"];
+  const hd=["日付","スタッフ名","出勤","退勤","退勤実打刻(秒)","拘束時間(分)","休憩(分・法定基準適用)","実労働(分・休憩除)","時給対象時間(時間)","休憩給与区分","適用時給(円)","支給額(円)","メモ","担当業務・案件名","完了した作業・件数","未完了・確認待ち","引き継ぎ・共有事項","質問・困ったこと"];
   const qCsv=v=>`"${String(v||"").replace(/"/g,'""')}"`;
   const rows=mS.map(s=>{
     const st=staffList.find(x=>x.id===s.staffId||x.name===s.staffName);
     const w=(typeof s.wageUsed==="number"&&!Number.isNaN(s.wageUsed))?s.wageUsed:getEffectiveWageForDate(st,s.date||getTodayISO());
+    const totMin=getSessionTotalMin(s);
+    const effBreak=getSessionEffectiveBreakMin(s);
+    const netLaborMin=Math.max(0,totMin-effBreak);
+    const billMin=getSessionBillableMin(s);
+    const brType=appConfig.paidBreak!==false?"有給休憩(時給対象)":"無給休憩(控除)";
     const dr=s.dailyReport||{};
-    return [s.date,qCsv(s.staffName),s.inTime,s.outTime,s.outTimeExact||s.outTime,s.breakMin||0,s.workMin||0,((s.workMin||0)/60).toFixed(2),w,computeSessionPay(s),qCsv(s.memo),qCsv(dr.task),qCsv(dr.done),qCsv(dr.pending),qCsv(dr.handover),qCsv(dr.question)];
+    return [s.date,qCsv(s.staffName),s.inTime,s.outTime,s.outTimeExact||s.outTime,totMin,effBreak,netLaborMin,(billMin/60).toFixed(2),qCsv(brType),w,computeSessionPay(s),qCsv(s.memo),qCsv(dr.task),qCsv(dr.done),qCsv(dr.pending),qCsv(dr.handover),qCsv(dr.question)];
   });
   const blob=new Blob(["\uFEFF"+[hd.join(","),...rows.map(r=>r.join(","))].join("\n")],{type:"text/csv;charset=utf-8;"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`MYUMYU給与集計_${ym}.csv`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
@@ -3799,18 +3937,21 @@ function openEditSessionModal(id){
   if(!staffList.length)return showBanner("スタッフ未登録","先に「＋ スタッフ追加」からスタッフを登録してください",true);
   editingSessionId=id;const sel=document.getElementById("editSessionStaff");
   sel.innerHTML=staffList.map(s=>`<option value="${s.name}">${s.name}（現時給¥${Number(s.wage).toLocaleString()}）</option>`).join("");
-  if(id){const s=sessions.find(x=>x.id===id);if(!s)return;document.getElementById("editSessionTitle").textContent="打刻・労働時間の修正";document.getElementById("editSessionDate").value=s.date;sel.value=s.staffName;document.getElementById("editSessionIn").value=s.inTime;document.getElementById("editSessionOut").value=s.outTime;document.getElementById("editSessionBreak").value=s.breakMin||0;document.getElementById("editSessionMemo").value=s.memo||"";}
-  else{document.getElementById("editSessionTitle").textContent="労働時間を手動追加（自動給料計算）";document.getElementById("editSessionDate").value=getTodayISO();const cf=document.getElementById("adminStaffFilter").value;if(cf&&cf!=="ALL")sel.value=cf;document.getElementById("editSessionIn").value="09:00";document.getElementById("editSessionOut").value="18:00";document.getElementById("editSessionBreak").value="60";document.getElementById("editSessionMemo").value="";}
+  if(id){const s=sessions.find(x=>x.id===id);if(!s)return;document.getElementById("editSessionTitle").textContent="打刻・勤務時間の修正";document.getElementById("editSessionDate").value=s.date;sel.value=s.staffName;document.getElementById("editSessionIn").value=s.inTime;document.getElementById("editSessionOut").value=s.outTime;document.getElementById("editSessionBreak").value=getSessionEffectiveBreakMin(s);document.getElementById("editSessionMemo").value=s.memo||"";}
+  else{document.getElementById("editSessionTitle").textContent="勤務時間を手動追加（自動給料計算）";document.getElementById("editSessionDate").value=getTodayISO();const cf=document.getElementById("adminStaffFilter").value;if(cf&&cf!=="ALL")sel.value=cf;document.getElementById("editSessionIn").value="09:00";document.getElementById("editSessionOut").value="18:00";document.getElementById("editSessionBreak").value="60";document.getElementById("editSessionMemo").value="";}
   updateEditSessionShiftHelper();
   document.getElementById("editSessionModal").classList.add("open");
 }
 function closeEditSessionModal(){document.getElementById("editSessionModal").classList.remove("open");editingSessionId=null;}
 
 function saveEditedSession(){
-  const date=document.getElementById("editSessionDate").value||getTodayISO(),staffName=document.getElementById("editSessionStaff").value,inTime=document.getElementById("editSessionIn").value,outTime=document.getElementById("editSessionOut").value,breakMin=Math.max(0,parseInt(document.getElementById("editSessionBreak").value,10)||0),memo=document.getElementById("editSessionMemo").value.trim();
+  const date=document.getElementById("editSessionDate").value||getTodayISO(),staffName=document.getElementById("editSessionStaff").value,inTime=document.getElementById("editSessionIn").value,outTime=document.getElementById("editSessionOut").value,inputBreak=Math.max(0,parseInt(document.getElementById("editSessionBreak").value,10)||0),memo=document.getElementById("editSessionMemo").value.trim();
   if(!staffName||!inTime||!outTime)return;
   const t2m=t=>{const[h,m]=t.split(":").map(Number);return h*60+m;};
-  let df=t2m(outTime)-t2m(inTime);if(df<0)df+=1440;const workMin=Math.max(0,df-breakMin);
+  let df=t2m(outTime)-t2m(inTime);if(df<0)df+=1440;
+  const effBreak=getEffectiveBreakMin(df,inputBreak);
+  const workMin=appConfig.paidBreak!==false?df:Math.max(0,df-effBreak);
+  const durLabel=appConfig.paidBreak!==false?"時給対象":"実働";
   const st=staffList.find(s=>s.name===staffName);
   const wage=getEffectiveWageForDate(st,date);
   const pay=Math.round((workMin/60)*wage);
@@ -3820,13 +3961,13 @@ function saveEditedSession(){
     if(i>=0){
       const prev=sessions[i];
       const nextOutExact=(prev.outTime===outTime)?prev.outTimeExact:`${outTime}:00(修正)`;
-      sessions[i]={...prev,date,staffId:st?st.id:null,staffName,inTime,outTime,outTimeExact:nextOutExact,workMin,breakMin,wageUsed:wage,pay,memo};
+      sessions[i]={...prev,date,staffId:st?st.id:null,staffName,inTime,outTime,outTimeExact:nextOutExact,totalMin:df,workMin,breakMin:effBreak,wageUsed:wage,pay,memo};
     }
   }else{
-    sessions.unshift({id:Date.now(),date,staffId:st?st.id:null,staffName,inTime,outTime,outTimeExact:`${outTime}:00(手動)`,workMin,breakMin,wageUsed:wage,pay,memo});
+    sessions.unshift({id:Date.now(),date,staffId:st?st.id:null,staffName,inTime,outTime,outTimeExact:`${outTime}:00(手動)`,totalMin:df,workMin,breakMin:effBreak,wageUsed:wage,pay,memo});
   }
   saveAll();renderAll();closeEditSessionModal();
-  showBanner("計算＆保存完了",`${staffName} さん（${date}）：実働${(workMin/60).toFixed(2)}h × ¥${wage.toLocaleString()} ＝ ¥${pay.toLocaleString()}`);
+  showBanner("計算＆保存完了",`${staffName} さん（${date}）：${durLabel}${(workMin/60).toFixed(2)}h${effBreak>0?`（休憩${effBreak}分）`:""} × ¥${wage.toLocaleString()} ＝ ¥${pay.toLocaleString()}`);
 }
 function deleteSession(id){sessions=sessions.filter(x=>x.id!==id);saveAll();renderAll();showBanner("削除完了","打刻データを削除しました");}
 
@@ -3940,8 +4081,16 @@ async function verifyPin(){
     const inStr=formatHMFromDate(inDateObj);
     const inExactStr=st.clockInExact||formatHMSFromDate(inDateObj);
 
-    // 元の秒単位四捨五入による正確な実働分数計算を維持
-    const wMin=Math.max(1,Math.round(Math.max(60000,(ms-sTs)-bMs)/60000)),bMin=Math.round(bMs/60000);
+    // 秒単位四捨五入による総拘束分数（出勤〜退勤）を算出
+    const totalDutyMin=Math.max(1,Math.round(Math.max(60000,ms-sTs)/60000));
+    const recBreakMin=Math.round(bMs/60000);
+    // 休憩ボタンを押していなくても労基法の法定最低休憩（6h超45分・8h超60分）を自動確保
+    const effBreakMin=getEffectiveBreakMin(totalDutyMin,recBreakMin);
+    // 有給休憩（時給対象）モードなら休憩時間も時給に含める（＝総拘束分数すべてが時給対象！）
+    const wMin=appConfig.paidBreak!==false
+      ?totalDutyMin
+      :Math.max(1,totalDutyMin-effBreakMin);
+    const durLabel=appConfig.paidBreak!==false?"勤務":"実働";
 
     const sessionDate=getIsoFromTs(sTs);
     const shiftNum=sessions.filter(x=>x.date===sessionDate&&(x.staffId===st.id||x.staffName===st.name)).length+1;
@@ -3951,18 +4100,23 @@ async function verifyPin(){
     const wgForSession=getEffectiveWageForDate(st,sessionDate);
     const payForSession=Math.round((wMin/60)*wgForSession);
     const newSessionId=Date.now();
-    sessions.unshift({
+    const newSessObj={
       id:newSessionId,date:sessionDate,staffId:st.id,staffName:st.name,
       inTime:inStr,inTimeExact:inExactStr,outTime:ts,outTimeExact:tsExact,
-      workMin:wMin,breakMin:bMin,wageUsed:wgForSession,pay:payForSession,
+      totalMin:totalDutyMin,workMin:wMin,breakMin:effBreakMin,recordedBreakMin:recBreakMin,
+      wageUsed:wgForSession,pay:payForSession,
       memo:memoParts.join(" / "),
       dailyReport:null
-    });
+    };
+    sessions.unshift(newSessObj);
     st.status="done";st.doneDate=today;st.clockInTs=null;st.clockInExact="";st.breakStartTs=null;st.breakMs=0;st.lastTime=ts;st.activeMemo="";
     popTheme="out";popIcon="🌙";lbl="退勤完了！";
-    msg=`${st.name} さんお疲れさまでした！（実働${(wMin/60).toFixed(2)}h / 概算¥${payForSession.toLocaleString()}）`;
-    popDetail=`お疲れさまでした！<strong>退勤登録</strong> が完了しました。<br>（${inStr}〜<strong>${ts}</strong> ／ 実働 <strong>${(wMin/60).toFixed(2)}h</strong> ／ 概算 <strong>¥${payForSession.toLocaleString()}</strong>）`;
-    lineText=`🌙【退勤通知】\n${st.name} さんが ${ts} に退勤しました。\n（${inStr}〜${ts} ／ 実働 ${(wMin/60).toFixed(2)}h ／ 休憩 ${bMin}分）`;
+    const popBreakNote=(effBreakMin>0&&(appConfig.breakDisplayMode||"legal_show")!=="hide_all")
+      ?` ／ 休憩 ${effBreakMin}分${appConfig.paidBreak!==false?"(有給)":""}`
+      :"";
+    msg=`${st.name} さんお疲れさまでした！（${durLabel}${(wMin/60).toFixed(2)}h / 概算¥${payForSession.toLocaleString()}）`;
+    popDetail=`お疲れさまでした！<strong>退勤登録</strong> が完了しました。<br>（${inStr}〜<strong>${ts}</strong> ／ ${durLabel} <strong>${(wMin/60).toFixed(2)}h</strong>${popBreakNote} ／ 概算 <strong>¥${payForSession.toLocaleString()}</strong>）`;
+    lineText=buildSessionReportShareText(newSessObj);
 
     if(notifyPrefs.showDailyReport!==false){
       // 退勤時刻データは即座にクラウド保存しつつ、LINE通知は日報入力完了時に「退勤通知＋日報」の1通にまとめて送信する
