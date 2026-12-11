@@ -291,6 +291,12 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .payslip-mini-item{background:rgba(10,16,29,0.75);border:1px solid var(--bdr);border-radius:9px;padding:7px 6px;text-align:center}
 .payslip-mini-lbl{font-size:9.5px;color:var(--sub);margin-bottom:2px}
 .payslip-mini-val{font-family:"Inter",sans-serif;font-size:12.5px;font-weight:800;color:#f8fafc}
+
+.official-line-card{background:linear-gradient(155deg,rgba(6,78,59,0.28),rgba(15,23,42,0.92));border:1px solid rgba(52,211,153,0.45)}
+.official-status-box{border-radius:12px;padding:11px 13px;font-size:12px;line-height:1.5;border:1px solid var(--bdr);background:rgba(10,16,29,0.88)}
+.official-status-box.ok{border-color:rgba(52,211,153,0.5);background:rgba(16,185,129,0.13);color:#d1fae5}
+.official-status-box.warn{border-color:rgba(251,191,36,0.5);background:rgba(245,158,11,0.13);color:#fef3c7}
+.official-step-guide{background:rgba(10,16,29,0.78);border:1px dashed rgba(148,163,184,0.28);border-radius:11px;padding:10px 12px;font-size:11.5px;color:#cbd5e1;line-height:1.55}
 </style>
 </head>
 <body>
@@ -692,6 +698,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
           <button type="button" class="live-fix-btn" onclick="openLiveClockInModal(null)">☀️ 出勤押し忘れ・時刻修正</button>
           <button type="button" class="live-fix-btn working-mode" onclick="openProxyClockOutModal(null)">🌙 退勤押し忘れ・代理退勤</button>
         </div>
+        <button type="button" class="shift-autofill-btn" onclick="sendTodaySummaryToOfficialLine()">📤 本日の出勤・勤務状況を今すぐ公式LINEへ送信（未反映分の即時共有）</button>
         <div class="live-fix-banner" id="adminLiveWorkingBox"></div>
       </section>
     </div>
@@ -834,17 +841,75 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
         </label>
       </section>
 
+      <section class="section-card official-line-card" style="margin-bottom:14px">
+        <div class="section-header-row">
+          <div class="section-header-text">
+            <h2 class="section-title">🤖 公式LINE 自動集約通知（グループLINE・別端末からも全て通知）</h2>
+            <p class="section-desc">スタッフがグループLINEや個人スマホ・ブラウザから登録した出退勤・日報・在宅報告・申請・シフト提出も、すべて公式LINE（🕒MYUMYU 勤怠管理🕒）へ自動通知します。</p>
+          </div>
+        </div>
+
+        <div class="official-status-box warn" id="officialLineStatusBox">🔄 公式LINE連携ステータスを確認中...</div>
+
+        <details id="officialLineSetupDetails" open>
+          <summary style="font-size:12.5px;font-weight:800;color:#6ee7b7;cursor:pointer;padding:4px 2px">⚙️ 公式LINE（Messaging API）の初期設定・送信先登録を開く</summary>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+            <div class="official-step-guide">
+              <strong>【設定手順（初回1回のみ・約2分）】</strong><br>
+              ① GAS（スプレッドシートの拡張機能）に最新の <code>Code.gs</code> を貼り付けてデプロイ更新<br>
+              ② LINE Developersで公式LINE（Messaging API）チャネルを開き、<strong>「Messaging API設定」一番下の『チャネルアクセストークン（長期）』</strong>を発行して下に貼付<br>
+              ③ 同じLINE Developersの<strong>「基本設定」一番下の『あなたのユーザーID（Uから始まる33文字）』</strong>を下に貼付（または下の自動取得ボタン）して保存＆テスト送信！
+            </div>
+
+            <div>
+              <label class="form-label">① チャネルアクセストークン（長期）<span id="savedTokenBadge" style="color:#6ee7b7;font-weight:800;margin-left:6px"></span></label>
+              <input type="password" id="officialLineTokenInput" class="form-input" style="font-size:13.5px" placeholder="保存済みの場合は空欄のままでOK（変更時のみ貼り付け）" autocomplete="off" />
+            </div>
+
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px">
+                <label class="form-label" style="margin:0">② 通知を受け取る管理者のユーザーID（U... ／ 複数人は改行・カンマ区切り）</label>
+                <button type="button" class="dr-mini-chip" style="color:#67e8f9;border-color:rgba(56,189,248,0.45)" onclick="fillCurrentLiffUserId()">📱 いま開いているLINEからID自動取得</button>
+              </div>
+              <textarea id="officialLineTargetsInput" class="form-input" rows="2" style="font-size:13px;font-family:'Inter',monospace;resize:vertical" placeholder="例：U1234567890abcdef1234567890abcdef（登録済みのままテストする場合は空欄でOK）"></textarea>
+            </div>
+
+            <button type="button" class="primary-btn" id="saveOfficialLineBtn" style="width:100%;padding:13px" onclick="saveAndTestOfficialLineBot()">💾 保存して公式LINEへテスト通知を送る</button>
+
+            <div id="officialLineDiagBox" class="live-preview-box is-hidden"></div>
+
+            <div class="grid-2-btns">
+              <button type="button" class="secondary-btn" onclick="sendTodaySummaryToOfficialLine()">📤 本日の勤務状況を今すぐ送信</button>
+              <button type="button" class="danger-btn" onclick="confirmClearOfficialLineTargets()">🗑️ 登録済みの通知先IDをリセット</button>
+            </div>
+          </div>
+        </details>
+
+        <label class="toggle-row">
+          <span>🤖 出退勤・日報・在宅・修正申請をすべて公式LINEへ通知する</span>
+          <input type="checkbox" id="officialPushAllToggle" checked onchange="saveOfficialPushPolicy()" />
+        </label>
+        <label class="toggle-row">
+          <span>☕ 休憩開始・休憩終了も公式LINEへ通知する</span>
+          <input type="checkbox" id="officialPushBreakToggle" checked onchange="saveOfficialPushPolicy()" />
+        </label>
+        <label class="toggle-row">
+          <span>📅 スタッフのシフト提出・取消も公式LINEへ通知する</span>
+          <input type="checkbox" id="officialPushShiftToggle" checked onchange="saveOfficialPushPolicy()" />
+        </label>
+      </section>
+
       <section class="section-card" style="margin-bottom:14px">
         <div>
-          <h2 class="section-title">💬 LINE通知＆業務日報設定</h2>
-          <p class="section-desc">LINEアプリ内から開いて打刻した際のトーク自動通知・退勤後の日報画面を設定します。</p>
+          <h2 class="section-title">💬 グループLINE投稿＆業務日報画面設定</h2>
+          <p class="section-desc">グループLINEのリンクから開いた際に、そのグループトーク画面にも打刻メッセージを同時投稿する設定です（※公式LINEへの通知は上の設定で常時送られます）。</p>
         </div>
         <label class="toggle-row">
-          <span>出勤・退勤時にLINEトーク通知を送る</span>
+          <span>開いたトーク画面（グループLINE等）にも出退勤を投稿する</span>
           <input type="checkbox" id="notifyClockInOutToggle" checked onchange="saveNotifyPrefs()" />
         </label>
         <label class="toggle-row">
-          <span>休憩開始・終了時もLINE通知を送る</span>
+          <span>開いたトーク画面（グループLINE等）にも休憩切替を投稿する</span>
           <input type="checkbox" id="notifyBreakToggle" checked onchange="saveNotifyPrefs()" />
         </label>
         <label class="toggle-row">
@@ -873,7 +938,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理 v8.2</span>
+    <span>MYUMYU 勤怠管理 v8.3</span>
     <button type="button" class="admin-footer-btn" style="position:relative" onclick="requestAdminAccess()">🔒 マスター管理 <span id="footerPendingDot" class="is-hidden" style="display:inline-block;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:3px">承認待</span></button>
   </footer>
 </div>
@@ -950,7 +1015,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
     </div>
 
     <label class="toggle-row is-hidden" id="drResendLineRow" style="padding:9px 12px;font-size:12px">
-      <span>LINEトークにもこの日報を送信する</span>
+      <span>開いているトークにも投稿（※公式LINEへは自動通知）</span>
       <input type="checkbox" id="drResendLineCheck" />
     </label>
 
@@ -1088,7 +1153,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
     </div>
 
     <label class="toggle-row" style="padding:10px 12px;font-size:12.5px">
-      <span>💬 LINEトークにもこの在宅業務報告を送信する</span>
+      <span>💬 開いているトーク（グループLINE等）にも投稿（※公式LINEへは自動通知）</span>
       <input type="checkbox" id="rwSendLineCheck" checked />
     </label>
 
@@ -1224,7 +1289,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
     </div>
 
     <label class="toggle-row" style="margin-bottom:12px;padding:9px 11px;font-size:12px">
-      <span>LINEトークにも修正通知を送る</span>
+      <span>開いているトークにも投稿（※公式LINEへは自動通知）</span>
       <input type="checkbox" id="liveClockSendLine" />
     </label>
 
@@ -1369,7 +1434,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
     </div>
 
     <label class="toggle-row" style="margin-bottom:12px;padding:9px 11px;font-size:12px">
-      <span>LINEトークにも退勤処理通知を送る</span>
+      <span>開いているトークにも投稿（※公式LINEへは自動通知）</span>
       <input type="checkbox" id="proxyOutSendLine" />
     </label>
 
@@ -1430,7 +1495,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
     </div>
 
     <label class="toggle-row" style="margin-bottom:12px;padding:9px 11px;font-size:12px">
-      <span>LINEトークにも申請通知を送る</span>
+      <span>開いているトークにも投稿（※公式LINEへは自動通知）</span>
       <input type="checkbox" id="fixReqSendLine" checked />
     </label>
 
@@ -1540,8 +1605,16 @@ let appConfig=loadLocal(KEY_APP_CONFIG,{
   paidBreak:true,
   autoLegalBreak:true,
   breakDisplayMode:"legal_show",
-  remoteRequireApproval:false
+  remoteRequireApproval:false,
+  officialPushAll:true,
+  officialPushBreak:true,
+  officialPushShift:true
 });
+if(appConfig.officialPushAll===undefined)appConfig.officialPushAll=true;
+if(appConfig.officialPushBreak===undefined)appConfig.officialPushBreak=true;
+if(appConfig.officialPushShift===undefined)appConfig.officialPushShift=true;
+let currentLiffUserId="",currentLiffContextType="browser",currentLiffGroupId="";
+let gasLineBotStatus=null,gasBackendVersion="";
 if(!Array.isArray(appConfig.lockedShiftMonths))appConfig.lockedShiftMonths=[];
 if(appConfig.paidBreak===undefined)appConfig.paidBreak=true;
 if(appConfig.autoLegalBreak===undefined)appConfig.autoLegalBreak=true;
@@ -1562,7 +1635,10 @@ function syncAppConfigFromData(incomingConfig){
       paidBreak:cfg.paidBreak!==undefined?!!cfg.paidBreak:true,
       autoLegalBreak:cfg.autoLegalBreak!==undefined?!!cfg.autoLegalBreak:true,
       breakDisplayMode:cfg.breakDisplayMode||"legal_show",
-      remoteRequireApproval:!!cfg.remoteRequireApproval
+      remoteRequireApproval:!!cfg.remoteRequireApproval,
+      officialPushAll:cfg.officialPushAll!==undefined?!!cfg.officialPushAll:true,
+      officialPushBreak:cfg.officialPushBreak!==undefined?!!cfg.officialPushBreak:true,
+      officialPushShift:cfg.officialPushShift!==undefined?!!cfg.officialPushShift:true
     };
   }
 }
@@ -1739,23 +1815,60 @@ function closePunchResult(){
   if(resultPopupTimer){clearTimeout(resultPopupTimer);resultPopupTimer=null;}
 }
 
+function updateLineHeaderPill(){
+  const pill=document.getElementById("lineNotifyPill");
+  if(!pill)return;
+  const botActive=Boolean(gasLineBotStatus&&gasLineBotStatus.enabled);
+  if(botActive&&isLiffReady){
+    pill.textContent="🤖 公式＋トーク通知ON";
+    pill.className="sync-pill synced";
+  }else if(botActive){
+    pill.textContent="🤖 公式LINE通知ON";
+    pill.className="sync-pill synced";
+  }else if(isLiffReady){
+    pill.textContent="💬 トーク通知ON";
+    pill.className="sync-pill synced";
+  }else{
+    pill.textContent="🌐 ブラウザ表示";
+    pill.className="sync-pill";
+  }
+}
+
 async function initLiffSDK(){
   const pill=document.getElementById("lineNotifyPill");
   if(!LIFF_ID){pill.textContent="💬 LIFF未設定";applyQueryAction();return;}
   try{
     await liff.init({liffId:LIFF_ID});
+    try{
+      const ctx=liff.getContext?liff.getContext():null;
+      if(ctx){
+        currentLiffContextType=ctx.type||(liff.isInClient()?"in_client":"browser");
+        currentLiffUserId=ctx.userId||"";
+        currentLiffGroupId=ctx.groupId||ctx.roomId||"";
+      }
+      if(!currentLiffUserId&&liff.getDecodedIDToken){
+        const idTok=liff.getDecodedIDToken();
+        if(idTok&&idTok.sub)currentLiffUserId=idTok.sub;
+      }
+    }catch(ctxErr){}
     if(liff.isInClient()){
-      isLiffReady=true;pill.textContent="💬 LINE通知ON";pill.className="sync-pill synced";
-    }else{
-      pill.textContent="🌐 ブラウザ表示";
+      isLiffReady=true;
     }
+    updateLineHeaderPill();
   }catch(e){pill.textContent="⚠️ LIFF確認";}
   applyQueryAction();
 }
 
-async function sendFreeLineNotification(type,textMessage){
+async function sendFreeLineNotification(type,textMessage,officialAlreadySent=false){
   if(type==="break"&&!notifyPrefs.breakNotify)return false;
   if((type==="clockin"||type==="clockout")&&!notifyPrefs.clockInOut)return false;
+  // 1対1の公式LINEトーク(utou)から開いていて、すでにGASから公式LINEプッシュ通知が届いている場合は同一画面での二重吹き出しを防ぐ
+  if(officialAlreadySent&&currentLiffContextType==="utou"){
+    if(isLiffReady&&notifyPrefs.autoClose&&window.liff&&liff.isInClient()){
+      setTimeout(()=>liff.closeWindow(),2200);
+    }
+    return true;
+  }
   let sent=false;
   if(isLiffReady&&window.liff&&liff.isInClient()){
     try{
@@ -1764,7 +1877,7 @@ async function sendFreeLineNotification(type,textMessage){
       if(notifyPrefs.autoClose)setTimeout(()=>liff.closeWindow(),2200);
     }catch(err){console.warn("LIFF sendMessages error:",err);}
   }
-  return sent;
+  return sent||officialAlreadySent;
 }
 
 function loadNotifyPrefsUI(){
@@ -1777,6 +1890,198 @@ function loadNotifyPrefsUI(){
     document.getElementById("autoLegalBreakToggle").checked=appConfig.autoLegalBreak!==false;
     document.getElementById("breakDisplayModeSelect").value=appConfig.breakDisplayMode||"legal_show";
     if(document.getElementById("remoteRequireApprovalToggle"))document.getElementById("remoteRequireApprovalToggle").checked=!!appConfig.remoteRequireApproval;
+  }
+  if(document.getElementById("officialPushAllToggle")){
+    document.getElementById("officialPushAllToggle").checked=appConfig.officialPushAll!==false;
+    document.getElementById("officialPushBreakToggle").checked=appConfig.officialPushBreak!==false;
+    document.getElementById("officialPushShiftToggle").checked=appConfig.officialPushShift!==false;
+  }
+  renderOfficialLineBotStatusUI();
+}
+function saveOfficialPushPolicy(){
+  appConfig.officialPushAll=document.getElementById("officialPushAllToggle").checked;
+  appConfig.officialPushBreak=document.getElementById("officialPushBreakToggle").checked;
+  appConfig.officialPushShift=document.getElementById("officialPushShiftToggle").checked;
+  saveAll(null);
+  showBanner("公式LINE通知設定を更新","公式LINEへ自動通知する報告対象を更新しました");
+}
+function renderOfficialLineBotStatusUI(){
+  const box=document.getElementById("officialLineStatusBox");
+  const badge=document.getElementById("savedTokenBadge");
+  const detailsEl=document.getElementById("officialLineSetupDetails");
+  if(!box)return;
+  if(!gasBackendVersion||!gasLineBotStatus){
+    box.className="official-status-box warn";
+    box.innerHTML="⚠️ <strong>GAS（スプレッドシート側スクリプト）が旧バージョンです。</strong><br>グループLINEや別端末からも公式LINEへ自動通知するには、添付の最新 <code>Code.gs</code> をGASに貼り付けてデプロイ更新してください。";
+    if(badge)badge.textContent="";
+    return;
+  }
+  if(badge){
+    badge.textContent=gasLineBotStatus.hasToken?`✅ ${gasLineBotStatus.maskedToken}`:"（未設定）";
+  }
+  if(gasLineBotStatus.enabled){
+    const tList=(gasLineBotStatus.maskedTargets||[]).join(" , ");
+    box.className="official-status-box ok";
+    box.innerHTML=`✅ <strong>公式LINE 自動プッシュ通知：稼働中！</strong>（通知先 ${gasLineBotStatus.targetCount}件：<code>${escHtml(tList)}</code>）<br>グループLINE・スタッフスマホ・ブラウザからの出退勤・日報・在宅・申請・シフト提出がすべて公式LINEへ届きます✨`;
+    if(detailsEl&&!detailsEl.dataset.userToggled){
+      detailsEl.open=false;
+      detailsEl.dataset.userToggled="1";
+    }
+  }else if(!gasLineBotStatus.hasToken){
+    box.className="official-status-box warn";
+    box.innerHTML="🔑 <strong>あと少しで開通します：</strong>下の①に公式LINEの「チャネルアクセストークン（長期）」、②に「あなたのユーザーID（U...）」を入力して保存＆テスト送信を押してください。";
+  }else{
+    box.className="official-status-box warn";
+    box.innerHTML="📱 <strong>トークン保存済み・通知先IDが未登録です：</strong>下の②で「📱 いま開いているLINEからID自動取得」またはLINE Developers基本設定の「あなたのユーザーID（U...）」を入力して保存＆テスト送信を押してください。";
+  }
+}
+function fillCurrentLiffUserId(){
+  const inp=document.getElementById("officialLineTargetsInput");
+  if(!inp)return;
+  if(currentLiffUserId){
+    const cur=inp.value.trim();
+    if(!cur.includes(currentLiffUserId)){
+      inp.value=cur?`${cur}
+${currentLiffUserId}`:currentLiffUserId;
+    }
+    showBanner("ID自動取得完了",`現在のLINEユーザーID（${currentLiffUserId.slice(0,8)}...）をセットしました！「保存して公式LINEへテスト通知を送る」を押してください`);
+  }else{
+    showBanner("ブラウザ表示中","LINEアプリ内から開くとワンタップ取得できます。ブラウザ設定中の場合は、LINE Developers「基本設定」一番下の『あなたのユーザーID（U...）』をコピーして貼り付けてください。",true);
+  }
+}
+async function saveAndTestOfficialLineBot(){
+  const btn=document.getElementById("saveOfficialLineBtn");
+  const diag=document.getElementById("officialLineDiagBox");
+  const tok=document.getElementById("officialLineTokenInput").value.trim();
+  const targetsTxt=document.getElementById("officialLineTargetsInput").value.trim();
+
+  btn.disabled=true;
+  btn.textContent="🔄 保存＆公式LINEへテスト送信中...";
+  diag.classList.remove("is-hidden");
+  diag.innerHTML="🔄 Googleサーバー（GAS）へ設定を保存し、公式LINEへテストメッセージを送信しています...";
+
+  // 現在のスタッフ・勤務データも確実にクラウド同期してからテスト実行
+  await saveAll(null);
+
+  try{
+    const payload={
+      adminAction:"configureLineBot",
+      adminPin:adminPin,
+      channelAccessToken:tok||"__KEEP__",
+      targetIdsText:targetsTxt,
+      replaceTargets:targetsTxt.length>0,
+      sendTest:true
+    };
+    const res=await fetch(GAS_URL,{
+      method:"POST",
+      headers:{"Content-Type":"text/plain"},
+      redirect:"follow",
+      body:JSON.stringify(payload)
+    });
+    const data=await res.json();
+    if(data&&data.lineBotStatus){
+      gasBackendVersion="v8.3-official-line";
+      gasLineBotStatus=data.lineBotStatus;
+      updateLineHeaderPill();
+      renderOfficialLineBotStatusUI();
+    }
+    if(data&&data.ok){
+      document.getElementById("officialLineTokenInput").value="";
+      diag.innerHTML=`✅ <strong style="color:#6ee7b7">テスト送信に成功しました！</strong><br>公式LINE（🕒MYUMYU 勤怠管理🕒）にテスト通知が届いているかご確認ください。これ以降すべての報告が自動で届きます！`;
+      showBanner("公式LINE連携完了","公式LINEへテスト通知を送信しました！トーク画面をご確認ください🎉");
+    }else{
+      const errMsg=(data&&data.error)?data.error:"GASが旧バージョンの可能性があります。Code.gsを更新して再デプロイしてください。";
+      diag.innerHTML=`⚠️ <strong style="color:#fca5a5">テスト送信エラー：</strong><br>${escHtml(errMsg)}`;
+      showBanner("設定確認",errMsg,true);
+    }
+  }catch(e){
+    diag.innerHTML=`⚠️ <strong style="color:#fca5a5">通信またはGAS未更新エラー：</strong><br>GASの <code>Code.gs</code> が最新版（v8.3）に更新・デプロイされているかご確認ください。（詳細: ${escHtml(String(e))}）`;
+    showBanner("GAS確認","GASのCode.gsを最新版に更新してデプロイしてください",true);
+  }finally{
+    btn.disabled=false;
+    btn.textContent="💾 保存して公式LINEへテスト通知を送る";
+  }
+}
+function confirmClearOfficialLineTargets(){
+  openConfirmModal({
+    icon:"🗑️",
+    title:"公式LINEの通知先IDをリセットしますか？",
+    targetText:"登録済みの通知先ユーザーIDすべて",
+    desc:"チャネルアクセストークンは保持したまま、通知先ユーザーIDのみクリアします（別のIDを登録し直すときに使います）。",
+    okLabel:"IDをリセット",
+    onConfirm:async()=>{
+      try{
+        const res=await fetch(GAS_URL,{
+          method:"POST",
+          headers:{"Content-Type":"text/plain"},
+          redirect:"follow",
+          body:JSON.stringify({adminAction:"configureLineBot",adminPin,clearTargets:true,sendTest:false})
+        });
+        const data=await res.json();
+        if(data&&data.lineBotStatus){
+          gasLineBotStatus=data.lineBotStatus;
+          updateLineHeaderPill();
+          renderOfficialLineBotStatusUI();
+        }
+        document.getElementById("officialLineTargetsInput").value="";
+        showBanner("リセット完了","公式LINEの通知先ユーザーIDをクリアしました");
+      }catch(e){
+        showBanner("エラー","リセット通信に失敗しました",true);
+      }
+    }
+  });
+}
+async function sendTodaySummaryToOfficialLine(){
+  const today=getTodayISO();
+  const working=staffList.filter(s=>s.status==="working"||s.status==="break");
+  const todaySess=sessions.filter(s=>s.date===today);
+  const todayShifts=shiftList.filter(s=>s.date===today&&!s.isOff);
+
+  const lines=[`📊【本日の出退勤・勤務状況まとめ（${today}）】`];
+  if(working.length){
+    lines.push(`
+🟢 現在勤務中・休憩中（${working.length}名）`);
+    working.forEach(s=>{
+      const inDisp=s.clockInTs?formatHMFromDate(new Date(s.clockInTs)):(s.lastTime||"--:--");
+      lines.push(`・${s.name}：${s.status==="break"?"☕休憩中":"☀️勤務中"}（${inDisp} 出勤〜）`);
+    });
+  }else{
+    lines.push(`
+⚪ 現在勤務中のスタッフはいません`);
+  }
+
+  if(todaySess.length){
+    lines.push(`
+🌙 本日の退勤・在宅報告済（${todaySess.length}件）`);
+    todaySess.forEach(s=>{
+      const hrs=(getSessionBillableMin(s)/60).toFixed(2);
+      const repMark=hasDailyReportContent(s.dailyReport)?" 📝日報あり":"";
+      lines.push(`・${s.staffName}：${formatSessionTimeRangeLabel(s)}（${hrs}h）${repMark}`);
+    });
+  }
+
+  if(todayShifts.length){
+    lines.push(`
+📅 本日のシフト予定（${todayShifts.length}枠）`);
+    todayShifts.forEach(s=>{
+      lines.push(`・${s.name}：${s.start}〜${s.end}${s.memo?` (${s.memo})`:""}`);
+    });
+  }
+
+  const summaryMsg=lines.join("
+");
+  const saveRes=await saveAll({
+    type:"today_summary",
+    staffName:"本日まとめ",
+    time:formatHMFromDate(new Date()),
+    message:summaryMsg
+  });
+  const officialOk=Boolean(saveRes&&saveRes.officialLineSent);
+  if(officialOk){
+    showBanner("公式LINEへ送信完了","本日の出勤・勤務状況まとめを公式LINEへ送信しました✨");
+  }else{
+    const reason=(saveRes&&saveRes.pushError)?saveRes.pushError:"公式LINEのトークン・通知先IDを「人員・設定」タブで設定してください";
+    showBanner("公式LINE未送信",reason,true);
   }
 }
 function saveBreakPolicySettings(){
@@ -1886,16 +2191,25 @@ function saveLocalCache(){
 }
 
 let isSavingToCloud=false,mutationSeq=0,lastLocalSaveTs=0;
+function enrichNotifyEvent(ev){
+  if(!ev||!ev.message)return null;
+  return {
+    ...ev,
+    eventId:ev.eventId||`${Date.now()}_${Math.random().toString(36).slice(2,8)}`,
+    sourceContext:ev.sourceContext||currentLiffContextType||"browser"
+  };
+}
 async function saveAll(notifyEvent=null){
   mutationSeq++;
   lastLocalSaveTs=Date.now();
   syncSessionPays();
   saveLocalCache();
-  if(!GAS_URL)return true;
+  const enrichedEv=enrichNotifyEvent(notifyEvent);
+  if(!GAS_URL)return {ok:true,officialLineSent:false};
   isSavingToCloud=true;
   setSyncPill("🔄 保存中...","syncing");
   embedAppConfigOnStaff();
-  const payload=JSON.stringify({staffList,shiftList,sessions,adminPin,appConfig,notifyEvent});
+  const payload=JSON.stringify({staffList,shiftList,sessions,adminPin,appConfig,notifyEvent:enrichedEv});
   try{
     const res=await fetch(GAS_URL,{
       method:"POST",
@@ -1904,8 +2218,20 @@ async function saveAll(notifyEvent=null){
       body:payload
     });
     if(!res.ok)throw new Error("HTTP "+res.status);
+    let rJson=null;
+    try{rJson=await res.json();}catch(parseErr){}
+    if(rJson&&rJson.lineBotStatus){
+      gasBackendVersion=rJson.gasVersion||"v8.3-official-line";
+      gasLineBotStatus=rJson.lineBotStatus;
+      updateLineHeaderPill();
+      if(isAdminUnlocked)renderOfficialLineBotStatusUI();
+    }
     setSyncPill("☁️ 同期済","synced");
-    return true;
+    return {
+      ok:true,
+      officialLineSent:Boolean(rJson&&rJson.officialLineSent),
+      pushError:(rJson&&rJson.pushError)||""
+    };
   }catch(e){
     console.warn("GAS save primary error, retrying no-cors:",e);
     try{
@@ -1916,7 +2242,7 @@ async function saveAll(notifyEvent=null){
         body:payload
       });
       setSyncPill("☁️ 同期済","synced");
-      return true;
+      return {ok:true,officialLineSent:Boolean(gasLineBotStatus&&gasLineBotStatus.enabled)};
     }catch(e2){
       console.warn("GAS save error:",e2);
       setSyncPill("⚠️ 保存失敗","err");
@@ -1940,6 +2266,12 @@ function syncFromCloud(showResultBanner=false){
       const res=await fetch(urlWithNoCache,{method:"GET",cache:"no-store",redirect:"follow"});
       if(!res.ok)throw new Error("HTTP "+res.status);
       const data=await res.json();
+      if(data&&data.lineBotStatus){
+        gasBackendVersion=data.gasVersion||"v8.3-official-line";
+        gasLineBotStatus=data.lineBotStatus;
+        updateLineHeaderPill();
+        if(isAdminUnlocked)renderOfficialLineBotStatusUI();
+      }
       if(seqAtStart!==mutationSeq||isSavingToCloud){
         setSyncPill("☁️ 同期済","synced");
         return;
@@ -2250,16 +2582,35 @@ async function submitDailyReport(){
   }
   showBanner(wasLive?"退勤＆日報保存":"日報保存完了",`${sess.staffName} さんの日報を保存中...`);
 
-  await withTimeout(saveAll((wasLive||shouldResend)?{type:"clockout",staffName:sess.staffName,time:sess.outTime,message:fullText}:null));
-  let sentToLine=false;
+  const editNotifyText=wasLive
+    ?fullText
+    :`📝【業務日報の登録・更新】
+${sess.staffName} さんの業務日報（${sess.date} ${formatSessionTimeRangeLabel(sess)}）が保存されました。
+
+━━━━━━━━━━━━━━
+📝 業務日報内容
+━━━━━━━━━━━━━━
+${formatDailyReportBlock(sess.dailyReport)}`;
+
+  const saveRes=await withTimeout(saveAll({
+    type:wasLive?"clockout":"daily_report_update",
+    staffName:sess.staffName,
+    time:sess.outTime,
+    eventId:wasLive?`clockout_final_${sess.id}`:`dr_edit_${sess.id}_${Date.now()}`,
+    message:editNotifyText
+  }));
+  const officialOk=Boolean(saveRes&&saveRes.officialLineSent);
+
+  let sentToLine=officialOk;
   if(wasLive||shouldResend){
-    sentToLine=Boolean(await withTimeout(sendFreeLineNotification("clockout",fullText)));
+    const chatOk=Boolean(await withTimeout(sendFreeLineNotification("clockout",wasLive?fullText:editNotifyText,officialOk)));
+    sentToLine=sentToLine||chatOk;
   }
 
   if(wasLive&&meta){
-    showBanner("退勤＆日報完了",sentToLine?`${meta.msg}（💬退勤＋日報をLINE送信済）`:`${meta.msg}（📝日報保存済）`);
+    showBanner("退勤＆日報完了",sentToLine?`${meta.msg}（💬LINE通知送信済）`:`${meta.msg}（📝日報保存済）`);
   }else{
-    showBanner("日報保存完了",sentToLine?`${sess.staffName} さんの日報を保存し、LINEに送信しました`:`${sess.staffName} さんの業務日報を保存しました`);
+    showBanner("日報保存完了",sentToLine?`${sess.staffName} さんの日報を保存し、公式LINEへ通知しました`:`${sess.staffName} さんの業務日報を保存しました`);
   }
 }
 async function skipDailyReport(){
@@ -2274,8 +2625,15 @@ async function skipDailyReport(){
   if(wasLive&&sess&&meta){
     showPunchResult("out","🌙","退勤完了！",sess.staffName,sess.outTime,meta.popDetail);
     const plainLineText=buildSessionReportShareText(sess);
-    await withTimeout(saveAll({type:"clockout",staffName:sess.staffName,time:sess.outTime,message:plainLineText}));
-    const sentToLine=Boolean(await withTimeout(sendFreeLineNotification("clockout",plainLineText)));
+    const saveRes=await withTimeout(saveAll({
+      type:"clockout",
+      staffName:sess.staffName,
+      time:sess.outTime,
+      eventId:`clockout_final_${sess.id}`,
+      message:plainLineText
+    }));
+    const officialOk=Boolean(saveRes&&saveRes.officialLineSent);
+    const sentToLine=Boolean(await withTimeout(sendFreeLineNotification("clockout",plainLineText,officialOk)));
     showBanner("退勤完了！",sentToLine?`${meta.msg}（💬LINE通知送信済）`:meta.msg);
   }
 }
@@ -2534,10 +2892,12 @@ async function submitRemoteWorkReport(){
 
   showPunchResult("in","🏠",needApp?"在宅業務 申請完了！":"在宅業務 報告完了！",st.name,newSess.isReportOnly?"報告のみ":`${(newSess.workMin/60).toFixed(2)}h`,popSummary);
 
-  await withTimeout(saveAll(sendLine?{type:"remote_report",staffName:st.name,time:formatHMFromDate(new Date()),message:shareText}:null));
-  let sentToLine=false;
+  const saveRes=await withTimeout(saveAll({type:"remote_report",staffName:st.name,time:formatHMFromDate(new Date()),message:shareText}));
+  const officialOk=Boolean(saveRes&&saveRes.officialLineSent);
+  let sentToLine=officialOk;
   if(sendLine){
-    sentToLine=Boolean(await withTimeout(sendFreeLineNotification("clockout",shareText)));
+    const chatOk=Boolean(await withTimeout(sendFreeLineNotification("clockout",shareText,officialOk)));
+    sentToLine=sentToLine||chatOk;
   }
   showBanner(
     needApp?"在宅業務を申請完了":"在宅業務を報告完了",
@@ -2873,15 +3233,41 @@ function addMyBulkShifts(overwrite=true){
   }
   const start=document.getElementById("shiftStart").value,end=document.getElementById("shiftEnd").value,memo=document.getElementById("shiftMemo").value.trim();
   const off=isOffMode||(!start&&!end),cnt=selectedDates.size;
-  [...selectedDates].sort().forEach((date,i)=>{
+  const sortedDates=[...selectedDates].sort();
+  sortedDates.forEach((date,i)=>{
     if(overwrite||off)shiftList=shiftList.filter(s=>!(s.date===date&&s.name===st.name));
     shiftList.push({id:Date.now()+i,date,name:st.name,start:off?"":start,end:off?"":end,memo:memo||(off?"休み希望":""),isOff:off});
   });
-  selectedDates.clear();isOffMode=false;saveAll();renderAll();
+  const previewLines=sortedDates.slice(0,12).map(d=>{
+    const p=d.split("-").map(Number);
+    const dw=["日","月","火","水","木","金","土"][new Date(p[0],p[1]-1,p[2]).getDay()];
+    return `・${p[1]}/${p[2]}(${dw}) ${off?"休み希望":`${start}〜${end}`}${memo&&!off?` (${memo})`:""}`;
+  });
+  if(sortedDates.length>12)previewLines.push(`…ほか${sortedDates.length-12}日`);
+  const shiftNotifyMsg=`📅【シフト提出】
+${st.name} さんがシフトを ${cnt}日分 ${overwrite?"登録":"追加"}しました。
+${previewLines.join("
+")}`;
+
+  selectedDates.clear();isOffMode=false;
+  renderAll();
+  saveAll({type:"shift_submit",staffName:st.name,time:formatHMFromDate(new Date()),message:shiftNotifyMsg});
   showBanner("シフト登録完了",`${st.name} さんのシフトを ${cnt}日分 ${overwrite?"登録":"追加（分割シフト）"}しました！`);
 }
 
-function deleteShift(id){shiftList=shiftList.filter(s=>s.id!==id);saveAll();renderAll();}
+function deleteShift(id){
+  const target=shiftList.find(s=>s.id===id);
+  shiftList=shiftList.filter(s=>s.id!==id);
+  const ev=(target&&!isAdminUnlocked)?{
+    type:"shift_delete",
+    staffName:target.name,
+    time:formatHMFromDate(new Date()),
+    message:`📅【シフト取消】
+${target.name} さんが ${target.date}（${target.isOff?"休み希望":`${target.start}〜${target.end}`}）のシフトを取り消しました。`
+  }:null;
+  saveAll(ev);
+  renderAll();
+}
 
 function runPersonalCalc(){
   const st=staffList.find(s=>s.id===loggedInPersonalId);
@@ -3551,8 +3937,8 @@ ${st.name} さんの退勤を ${outTime} で確定しました。
 
   closeProxyClockOutModal();
   renderAll();
-  await saveAll(sendLine?{type:"clockout",staffName:st.name,time:outTime,message:lineText}:null);
-  if(sendLine)await sendFreeLineNotification("clockout",lineText);
+  const saveRes=await saveAll({type:"proxy_clockout",staffName:st.name,time:outTime,message:lineText});
+  if(sendLine)await sendFreeLineNotification("clockout",lineText,Boolean(saveRes&&saveRes.officialLineSent));
   showBanner("代理退勤完了",`${st.name} さんを ${outTime} 退勤で確定しました（${durLabel}${(billMin/60).toFixed(2)}h ／ ¥${pay.toLocaleString()}）`);
 }
 
@@ -3657,8 +4043,8 @@ ${st.name} さんから${origSess?"時刻修正":"打刻追加"}の申請が届�
   closeFixRequestModal();
   switchMyPageTab("request");
   renderAll();
-  await saveAll(sendLine?{type:"fix_request",staffName:st.name,time:newIn,message:lineMsg}:null);
-  if(sendLine)await sendFreeLineNotification("clockin",lineMsg);
+  const saveRes=await saveAll({type:"fix_request",staffName:st.name,time:newIn,message:lineMsg});
+  if(sendLine)await sendFreeLineNotification("clockin",lineMsg,Boolean(saveRes&&saveRes.officialLineSent));
   showBanner("修正申請を送信完了","管理者のマスター画面へ申請を送りました！承認されると自動で明細に反映されます✨");
 }
 function cancelMyFixRequest(reqId){
@@ -3839,7 +4225,9 @@ async function approveFixRequest(staffId,reqId){
   req.status="approved";
   req.resolvedAt=getTodayISO();
   renderAll();
-  await saveAll(null);
+  const appMsg=`✅【申請承認（管理者）】
+${st.name} さんの${isRemoteReq?"在宅・時間外業務報告":"打刻修正リクエスト"}（${req.date} ${isRemoteReq?formatMinJP(workMin):`${req.newIn}〜${req.newOut}`} ／ ¥${pay.toLocaleString()}）を承認・反映しました。`;
+  await saveAll({type:"fix_approved",staffName:st.name,time:formatHMFromDate(new Date()),message:appMsg});
   showBanner("承認＆明細反映完了",`${st.name} さんの申請（${req.date} ${req.newIn}〜${req.newOut} ／ ¥${pay.toLocaleString()}）を承認して明細に反映しました！`);
 }
 
@@ -3858,7 +4246,8 @@ function rejectFixRequest(staffId,reqId){
       req.status="rejected";
       req.resolvedAt=getTodayISO();
       renderAll();
-      await saveAll(null);
+      await saveAll({type:"fix_rejected",staffName:st.name,time:formatHMFromDate(new Date()),message:`↩️【申請却下（管理者）】
+${st.name} さんの修正リクエスト（${req.date}）を却下しました。`});
       showBanner("却下完了",`${st.name} さんの修正リクエストを却下しました`);
     }
   });
@@ -4391,9 +4780,9 @@ ${st.name} さんを ${timeVal} 出勤（勤務中）に設定しました。`;
 
   closeLiveClockInModal();
   renderAll();
-  await saveAll({type:"clockin_fix",staffName:st.name,time:timeVal,message:lineText});
+  const saveRes=await saveAll({type:"clockin_fix",staffName:st.name,time:timeVal,message:lineText});
   if(sendLine){
-    await sendFreeLineNotification("clockin",lineText);
+    await sendFreeLineNotification("clockin",lineText,Boolean(saveRes&&saveRes.officialLineSent));
   }
   showBanner(
     wasWorking?"出勤時刻を修正完了":"代理出勤完了",
@@ -4415,7 +4804,9 @@ function cancelLiveWorkingStatus(){
     okLabel:"未出勤に戻す",
     onConfirm:()=>{
       st.status="idle";st.doneDate="";st.clockInTs=null;st.breakStartTs=null;st.breakMs=0;st.lastTime="";st.activeMemo="";
-      saveAll();renderAll();
+      saveAll({type:"clockin_cancel",staffName:st.name,time:formatHMFromDate(new Date()),message:`↩️【出勤取消（管理者）】
+${st.name} さんの勤務中ステータスを取り消して「未出勤」に戻しました。`});
+      renderAll();
       showBanner("取消完了",`${st.name} さんを「未出勤」に戻しました`);
     }
   });
@@ -4476,7 +4867,11 @@ function saveEditedSession(){
   }else{
     sessions.unshift({id:Date.now(),date,staffId:st?st.id:null,staffName,inTime,outTime,outTimeExact:`${outTime}:00(手動)`,totalMin:df,workMin,breakMin:effBreak,wageUsed:wage,pay,memo});
   }
-  saveAll();renderAll();closeEditSessionModal();
+  const editActType=editingSessionId?"修正":"手動追加";
+  saveAll({type:"manual_session",staffName,time:outTime,message:`📊【勤務明細の${editActType}（管理者）】
+${staffName} さん（${date} ${inTime}〜${outTime} ／ ${(workMin/60).toFixed(2)}h ／ ¥${pay.toLocaleString()}）${memo?`
+📝 ${memo}`:""}`});
+  renderAll();closeEditSessionModal();
   showBanner("計算＆保存完了",`${staffName} さん（${date}）：${durLabel}${(workMin/60).toFixed(2)}h${effBreak>0?`（休憩${effBreak}分）`:""} × ¥${wage.toLocaleString()} ＝ ¥${pay.toLocaleString()}`);
 }
 function deleteSession(id){sessions=sessions.filter(x=>x.id!==id);saveAll();renderAll();showBanner("削除完了","打刻データを削除しました");}
@@ -4645,12 +5040,13 @@ async function verifyPin(){
     }
   }
 
-  saveAll({type:notifyType,staffName:st.name,time:ts,message:lineText});
   renderAll();
   closePinModal();
   showPunchResult(popTheme,popIcon,lbl,st.name,ts,popDetail);
 
-  const sentToLine=await sendFreeLineNotification(notifyType,lineText);
+  const saveRes=await withTimeout(saveAll({type:notifyType,staffName:st.name,time:ts,message:lineText}));
+  const officialOk=Boolean(saveRes&&saveRes.officialLineSent);
+  const sentToLine=await sendFreeLineNotification(notifyType,lineText,officialOk);
   showBanner(lbl,sentToLine?`${msg}（💬LINE通知送信済）`:msg);
 }
 
@@ -4759,6 +5155,35 @@ function applyQueryAction(){
   else if(a==="admin")requestAdminAccess();
 }
 
+window.addEventListener("pagehide",()=>{
+  if(isLiveClockOutReport&&activeReportSessionId&&GAS_URL){
+    const sess=sessions.find(x=>x.id===activeReportSessionId);
+    if(sess){
+      const draft=getDraftDailyReportFromInputs();
+      if(hasDailyReportContent(draft))sess.dailyReport=draft;
+      const fallbackText=buildSessionReportShareText(sess);
+      embedAppConfigOnStaff();
+      const bodyStr=JSON.stringify({
+        staffList,shiftList,sessions,adminPin,appConfig,
+        notifyEvent:{
+          type:"clockout",
+          staffName:sess.staffName,
+          time:sess.outTime,
+          eventId:`clockout_final_${sess.id}`,
+          sourceContext:`${currentLiffContextType}_pagehide`,
+          message:fallbackText
+        }
+      });
+      try{
+        if(navigator.sendBeacon){
+          navigator.sendBeacon(GAS_URL,new Blob([bodyStr],{type:"text/plain"}));
+        }else{
+          fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:bodyStr,keepalive:true});
+        }
+      }catch(e){}
+    }
+  }
+});
 window.addEventListener("pageshow",(e)=>{if(e.persisted&&Date.now()-lastLocalSaveTs>5000)syncFromCloud(false);});
 checkMidnightDoneReset();updateClock();setInterval(updateClock,1000);renderAll();initLiffSDK();syncFromCloud(false);
 </script>
