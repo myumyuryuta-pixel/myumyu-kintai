@@ -14,7 +14,8 @@
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
 :root{--bg:#0c1220;--card:#131c31;--elev:#19243e;--inp:#0a101d;--bdr:rgba(148,163,184,0.16);--acc:rgba(52,211,153,0.45);--txt:#f1f5f9;--sub:#94a3b8;--mut:#64748b;--rlg:18px;--rmd:12px;--rpl:999px}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body.modal-scroll-locked{overflow:hidden!important}
 body{min-height:100vh;background:radial-gradient(circle at 12% 0%,rgba(16,185,129,0.12),transparent 42%),radial-gradient(circle at 90% 10%,rgba(34,211,238,0.10),transparent 45%),var(--bg);color:var(--txt);font-family:"Plus Jakarta Sans","Inter","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased;padding:16px 14px 44px;overflow-x:hidden}
 button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .app-container{max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
@@ -134,9 +135,9 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .lock-icon{width:52px;height:52px;border-radius:16px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);display:grid;place-items:center;font-size:24px}
 .app-footer{margin-top:10px;padding-top:14px;border-top:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--mut)}
 .admin-footer-btn{appearance:none;background:transparent;border:1px solid rgba(148,163,184,0.22);color:var(--sub);font-family:inherit;font-size:12px;font-weight:600;padding:6px 12px;border-radius:var(--rpl);cursor:pointer}
-.modal-overlay{position:fixed;inset:0;background:rgba(4,9,18,0.85);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:12px;z-index:100}
+.modal-overlay{position:fixed;inset:0;background:rgba(4,9,18,0.88);backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 12px 64px;z-index:100}
 .modal-overlay.open{display:flex}
-.modal-card{width:100%;max-width:360px;max-height:92vh;overflow-y:auto;background:#131c31;border:1px solid rgba(148,163,184,0.25);border-radius:20px;padding:18px 16px 16px;box-shadow:0 24px 48px rgba(0,0,0,0.55);text-align:center}
+.modal-card{width:100%;max-width:360px;margin:auto 0;height:auto;max-height:none;overflow:visible;flex-shrink:0;background:#131c31;border:1px solid rgba(148,163,184,0.25);border-radius:20px;padding:18px 16px 16px;box-shadow:0 24px 48px rgba(0,0,0,0.55);text-align:center}
 .modal-badge{display:inline-block;padding:4px 12px;border-radius:var(--rpl);font-size:12px;font-weight:700;margin-bottom:8px}
 .modal-title{font-size:16.5px;font-weight:800;color:#f8fafc;margin-bottom:3px}
 .modal-sub{font-size:11.5px;color:var(--sub);margin-bottom:12px}
@@ -151,7 +152,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .modal-close-btn{appearance:none;width:100%;border:1px solid var(--bdr);background:transparent;color:var(--sub);font-family:inherit;font-size:13px;font-weight:600;padding:10px;border-radius:10px;cursor:pointer}
 .pin-hint{margin-top:8px;font-size:11px;color:var(--mut)}
 
-@keyframes popIn{0%{opacity:0;transform:scale(0.84)}70%{transform:scale(1.03)}100%{opacity:1;transform:scale(1)}}
+@keyframes popIn{0%{opacity:0;transform:scale(0.92)}100%{opacity:1;transform:none}}
 @keyframes ringPulse{0%{transform:scale(0.9);opacity:0.8}100%{transform:scale(1.35);opacity:0}}
 .result-overlay{position:fixed;inset:0;background:rgba(4,9,18,0.88);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px;z-index:200}
 .result-overlay.open{display:flex}
@@ -215,30 +216,41 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .shift-autofill-btn{appearance:none;width:100%;border:1px solid rgba(52,211,153,0.5);background:linear-gradient(135deg,rgba(16,185,129,0.22),rgba(14,165,233,0.18));color:#6ee7b7;font-family:inherit;font-size:12.5px;font-weight:800;padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
 .live-preview-box{background:rgba(10,16,29,0.85);border:1px solid var(--bdr);border-radius:10px;padding:9px 11px;font-size:12px;color:#cbd5e1;line-height:1.45;text-align:left}
 
-/* === Daily Report (日報) Stylish UI === */
-.dr-overlay{position:fixed;inset:0;background:rgba(4,9,18,0.9);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:12px;z-index:220}
-.dr-overlay.open{display:flex}
-.dr-modal{width:100%;max-width:440px;max-height:92dvh;overflow-y:auto;background:linear-gradient(165deg,#132038 0%,#0d1526 55%,#0a101d 100%);border:1px solid rgba(56,189,248,0.35);border-radius:24px;padding:18px 16px 16px;box-shadow:0 28px 64px rgba(0,0,0,0.72),0 0 0 1px rgba(52,211,153,0.12) inset;animation:popIn .26s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;gap:12px;text-align:left}
-.dr-hero{background:linear-gradient(135deg,rgba(14,165,233,0.16),rgba(16,185,129,0.14));border:1px solid rgba(56,189,248,0.32);border-radius:16px;padding:13px 14px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
-.dr-hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.dr-confirmed-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.22);color:#6ee7b7;border:1px solid rgba(52,211,153,0.4)}
-.dr-exact-time{font-family:"Inter",monospace;font-size:11.5px;font-weight:800;color:#7dd3fc;background:rgba(14,165,233,0.18);padding:3px 9px;border-radius:999px}
-.dr-hero-title{font-size:17px;font-weight:800;color:#f8fafc;letter-spacing:-0.01em;display:flex;align-items:center;gap:6px}
-.dr-hero-summary{font-size:12px;font-weight:700;color:#cbd5e1;line-height:1.45}
-.dr-hero-note{font-size:10.5px;color:#94a3b8;line-height:1.4}
-.dr-fields{display:flex;flex-direction:column;gap:10px}
-.dr-field-card{background:rgba(10,16,29,0.82);border:1px solid rgba(148,163,184,0.18);border-radius:14px;padding:10px 12px;transition:border-color .18s,box-shadow .18s}
-.dr-field-card:focus-within{border-color:rgba(52,211,153,0.65);box-shadow:0 0 0 3px rgba(16,185,129,0.14)}
-.dr-field-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
-.dr-field-label{font-size:12px;font-weight:800;color:#e2e8f0;display:flex;align-items:center;gap:5px}
+/* === Daily Report (日報) & Remote Work Report Stylish UI (v8.2 Scroll/Clip Fixed) === */
+.dr-overlay{position:fixed;inset:0;background:rgba(4,9,18,0.92);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 12px 76px;z-index:220}
+.dr-overlay.open{display:block}
+.dr-modal{width:100%;max-width:440px;margin:0 auto;height:auto;max-height:none;overflow:visible;display:block;background:linear-gradient(165deg,#132038 0%,#0d1526 55%,#0a101d 100%);border:1px solid rgba(56,189,248,0.38);border-radius:22px;padding:16px 15px 18px;box-shadow:0 24px 56px rgba(0,0,0,0.75);text-align:left}
+.dr-modal>*+*{margin-top:12px}
+.dr-top-close-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dr-close-x{appearance:none;border:1px solid rgba(148,163,184,0.28);background:rgba(15,23,42,0.9);color:#cbd5e1;font-family:inherit;font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer;flex-shrink:0}
+.dr-hero{background:linear-gradient(135deg,rgba(14,165,233,0.16),rgba(16,185,129,0.14));border:1px solid rgba(56,189,248,0.32);border-radius:16px;padding:13px 14px;display:block;position:relative;overflow:visible}
+.dr-hero.remote-theme{background:linear-gradient(135deg,rgba(168,85,247,0.18),rgba(14,165,233,0.15));border-color:rgba(192,132,252,0.42)}
+.dr-hero-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.dr-confirmed-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.22);color:#6ee7b7;border:1px solid rgba(52,211,153,0.4);line-height:1.3}
+.dr-confirmed-pill.remote-pill{background:rgba(168,85,247,0.24);color:#e9d5ff;border-color:rgba(192,132,252,0.45)}
+.dr-exact-time{font-family:"Inter",monospace;font-size:11px;font-weight:800;color:#7dd3fc;background:rgba(14,165,233,0.18);padding:4px 9px;border-radius:999px;line-height:1.3}
+.dr-hero-title{font-size:16.5px;font-weight:800;color:#f8fafc;line-height:1.35;margin-bottom:4px;word-break:break-word}
+.dr-hero-summary{font-size:12px;font-weight:700;color:#cbd5e1;line-height:1.5;margin-bottom:4px;word-break:break-word}
+.dr-hero-note{font-size:11px;color:#94a3b8;line-height:1.45}
+.dr-fields{display:block}
+.dr-fields>*+*{margin-top:10px}
+.dr-field-card{background:rgba(10,16,29,0.86);border:1px solid rgba(148,163,184,0.2);border-radius:14px;padding:11px 12px;transition:border-color .18s}
+.dr-field-card:focus-within{border-color:rgba(52,211,153,0.68);box-shadow:0 0 0 2px rgba(16,185,129,0.15)}
+.dr-field-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.dr-field-label{font-size:12.5px;font-weight:800;color:#e2e8f0;display:flex;align-items:center;gap:5px;line-height:1.35}
 .dr-field-tag{color:#67e8f9;font-weight:800}
-.dr-mini-chip{appearance:none;border:1px solid rgba(148,163,184,0.25);background:rgba(30,41,59,0.85);color:#cbd5e1;font-family:inherit;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer}
+.dr-mini-chip{appearance:none;border:1px solid rgba(148,163,184,0.28);background:rgba(30,41,59,0.9);color:#cbd5e1;font-family:inherit;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer;flex-shrink:0}
 .dr-mini-chip:active{background:#34d399;color:#061018}
-.dr-textarea{width:100%;border:none;outline:none;background:transparent;color:#f8fafc;font-family:inherit;font-size:14.5px;line-height:1.5;resize:vertical;min-height:44px}
-.dr-textarea::placeholder{color:#64748b;font-size:12.5px}
-.dr-submit-btn{appearance:none;width:100%;border:none;border-radius:14px;padding:14px 16px;background:linear-gradient(135deg,#10b981 0%,#06b6d4 55%,#3b82f6 100%);color:#04131d;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:0 10px 24px rgba(6,182,212,0.28);display:flex;align-items:center;justify-content:center;gap:6px}
+.dr-textarea{width:100%;border:none;outline:none;background:transparent;color:#f8fafc;font-family:inherit;font-size:16px;line-height:1.5;resize:vertical;min-height:52px;display:block}
+.dr-textarea::placeholder{color:#64748b;font-size:13px}
+.dr-submit-btn{appearance:none;width:100%;border:none;border-radius:14px;padding:14px 14px;background:linear-gradient(135deg,#10b981 0%,#06b6d4 55%,#3b82f6 100%);color:#04131d;font-family:inherit;font-size:14px;font-weight:800;line-height:1.35;cursor:pointer;box-shadow:0 10px 24px rgba(6,182,212,0.28);display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.dr-submit-btn.remote-submit{background:linear-gradient(135deg,#a855f7 0%,#38bdf8 55%,#10b981 100%);color:#061018}
+.dr-submit-btn:disabled{opacity:0.65;cursor:wait}
 .dr-submit-btn:active{transform:scale(0.98)}
 .dr-sub-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.remote-home-btn{appearance:none;width:100%;border:1px solid rgba(192,132,252,0.45);background:linear-gradient(135deg,rgba(168,85,247,0.18),rgba(14,165,233,0.15));color:#e9d5ff;font-family:inherit;font-size:13px;font-weight:800;padding:13px 14px;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,0.25)}
+.remote-home-btn:active{transform:scale(0.98)}
+.remote-badge-tag{display:inline-block;font-size:10.5px;font-weight:800;color:#e9d5ff;background:rgba(168,85,247,0.22);border:1px solid rgba(192,132,252,0.4);padding:2px 7px;border-radius:6px;margin-left:5px}
 
 .report-preview-card{background:linear-gradient(160deg,rgba(15,23,42,0.95),rgba(10,16,29,0.95));border:1px solid rgba(56,189,248,0.28);border-radius:12px;padding:11px 12px;margin-top:6px;display:flex;flex-direction:column;gap:7px;width:100%}
 .report-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:1px solid rgba(148,163,184,0.14)}
@@ -273,7 +285,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .req-card.resolved{border-color:var(--bdr);opacity:0.86}
 .req-diff-box{background:rgba(15,23,42,0.85);border:1px solid var(--bdr);border-radius:9px;padding:8px 10px;font-size:12px;line-height:1.5;display:flex;flex-direction:column;gap:3px}
 .dr-tpl-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(10,16,29,0.75);border:1px solid rgba(56,189,248,0.24);border-radius:12px;padding:8px}
-.dr-tpl-btn{appearance:none;border:1px solid rgba(148,163,184,0.24);background:rgba(30,41,59,0.88);color:#e2e8f0;font-family:inherit;font-size:11px;font-weight:700;padding:7px 8px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.dr-tpl-btn{appearance:none;border:1px solid rgba(148,163,184,0.26);background:rgba(30,41,59,0.9);color:#e2e8f0;font-family:inherit;font-size:11.5px;font-weight:700;min-height:36px;padding:7px 8px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;white-space:normal;text-align:center;line-height:1.25}
 .dr-tpl-btn:active{background:#34d399;color:#061018}
 .payslip-mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .payslip-mini-item{background:rgba(10,16,29,0.75);border:1px solid var(--bdr);border-radius:9px;padding:7px 6px;text-align:center}
@@ -327,10 +339,13 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
       </div>
     </section>
 
-    <div class="punch-grid" style="margin-bottom:14px">
+    <div class="punch-grid" style="margin-bottom:10px">
       <button type="button" class="punch-btn clock-in" onclick="openPinModal('clockin')"><span class="icon">☀️</span><span>出勤打刻</span></button>
       <button type="button" class="punch-btn break-btn" onclick="openPinModal('break')"><span class="icon">☕</span><span>休憩切替</span></button>
       <button type="button" class="punch-btn clock-out" onclick="openPinModal('clockout')"><span class="icon">🌙</span><span>退勤打刻</span></button>
+    </div>
+    <div style="margin-bottom:14px">
+      <button type="button" class="remote-home-btn" onclick="openPinModal('remote_report')"><span>🏠</span><span>在宅・時間外業務の報告（日報フォーム）</span></button>
     </div>
 
     <section class="section-card">
@@ -520,7 +535,10 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
         <section class="section-card">
           <div class="section-header-row">
             <h2 class="section-title" id="personalLogTitle">📋 勤務履歴明細</h2>
-            <button type="button" class="secondary-btn" style="padding:7px 10px;font-size:11.5px;color:#fcd34d;border-color:rgba(251,191,36,0.38)" onclick="openFixRequestModal(null)">🛠️ 押し忘れ申請</button>
+          </div>
+          <div class="grid-2-btns">
+            <button type="button" class="secondary-btn" style="color:#e9d5ff;border-color:rgba(192,132,252,0.45)" onclick="openRemoteReportModal(loggedInPersonalId)">🏠 在宅・時間外業務を報告</button>
+            <button type="button" class="secondary-btn" style="color:#fcd34d;border-color:rgba(251,191,36,0.38)" onclick="openFixRequestModal(null)">🛠️ 打刻押し忘れ申請</button>
           </div>
           <div class="log-list" id="personalSessionList"></div>
         </section>
@@ -751,6 +769,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
           <button type="button" class="primary-btn" onclick="downloadMonthlyCSV()">📥 給与＆日報CSV出力</button>
           <button type="button" class="secondary-btn" onclick="openEditSessionModal(null)">＋ 過去分の手動追加</button>
         </div>
+        <button type="button" class="secondary-btn" style="width:100%;color:#e9d5ff;border-color:rgba(192,132,252,0.42)" onclick="openRemoteReportModal(null)">🏠 在宅・時間外業務の日報を追加する（管理者用）</button>
 
         <select id="adminStaffFilter" class="form-select" onchange="renderAdminLogs()"></select>
 
@@ -809,6 +828,10 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
             <option value="hide_all">LINE通知・アプリ明細ともに休憩の項目を非表示にする</option>
           </select>
         </div>
+        <label class="toggle-row">
+          <span>🏠 在宅・時間外業務の時間計上を「管理者承認制」にする</span>
+          <input type="checkbox" id="remoteRequireApprovalToggle" onchange="saveBreakPolicySettings()" />
+        </label>
       </section>
 
       <section class="section-card" style="margin-bottom:14px">
@@ -850,15 +873,19 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理 v8.1</span>
+    <span>MYUMYU 勤怠管理 v8.2</span>
     <button type="button" class="admin-footer-btn" style="position:relative" onclick="requestAdminAccess()">🔒 マスター管理 <span id="footerPendingDot" class="is-hidden" style="display:inline-block;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:3px">承認待</span></button>
   </footer>
 </div>
 
-<!-- お洒落な退勤後・業務日報入力モーダル -->
+<!-- お洒落な退勤後・業務日報入力モーダル（スクロール・文字切れ完全修正版） -->
 <div class="dr-overlay" id="dailyReportModal">
   <div class="dr-modal" onclick="event.stopPropagation()">
-    <div class="dr-hero">
+    <div class="dr-top-close-row">
+      <span style="font-size:11.5px;font-weight:800;color:#94a3b8">📝 業務日報フォーム</span>
+      <button type="button" class="dr-close-x" onclick="skipDailyReport()">✕ 閉じる</button>
+    </div>
+    <div class="dr-hero" id="drHeroBox">
       <div class="dr-hero-top">
         <span class="dr-confirmed-pill" id="drConfirmedBadge">🌙 退勤打刻 確定済</span>
         <span class="dr-exact-time" id="drExactTimePill">実打刻 --:--:--</span>
@@ -931,6 +958,144 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
     <div class="dr-sub-actions">
       <button type="button" class="secondary-btn" style="width:100%;padding:10px" onclick="copyCurrentDailyReportDraft()">📋 日報文をコピー</button>
       <button type="button" class="secondary-btn" id="drSkipBtn" style="width:100%;padding:10px;color:var(--sub)" onclick="skipDailyReport()">スキップして完了</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🏠 在宅・勤務時間外業務の報告モーダル（日報と同じ5項目＋作業時間計上/報告のみ対応） -->
+<div class="dr-overlay" id="remoteReportModal">
+  <div class="dr-modal" style="border-color:rgba(192,132,252,0.45)" onclick="event.stopPropagation()">
+    <div class="dr-top-close-row">
+      <span style="font-size:11.5px;font-weight:800;color:#e9d5ff">🏠 在宅・時間外業務フォーム</span>
+      <button type="button" class="dr-close-x" onclick="closeRemoteReportModal()">✕ 閉じる</button>
+    </div>
+
+    <div class="dr-hero remote-theme">
+      <div class="dr-hero-top">
+        <span class="dr-confirmed-pill remote-pill">🏠 在宅・時間外業務報告</span>
+        <span class="dr-exact-time" id="rwStaffBadge">スタッフ</span>
+      </div>
+      <div class="dr-hero-title">🏠 在宅・勤務時間外の業務報告</div>
+      <div class="dr-hero-note" id="rwPolicyNote">行った業務内容を日報形式で報告し、LINEトークへ共有＆履歴に記録できます✨</div>
+    </div>
+
+    <div id="rwAdminStaffRow" class="form-group is-hidden" style="margin-bottom:0">
+      <label class="form-label">報告スタッフ（管理者選択）</label>
+      <select id="rwStaffSelect" class="form-select" onchange="onRwStaffChange()"></select>
+    </div>
+
+    <div class="dr-field-card">
+      <div class="form-row-2" style="margin-bottom:10px">
+        <div>
+          <label class="form-label">業務を行った日</label>
+          <input type="date" id="rwDateInput" class="form-input" style="padding:8px 10px;font-size:15px" onchange="updateRwCalcPreview()" />
+        </div>
+        <div>
+          <label class="form-label">時間・給料の計上</label>
+          <select id="rwCountType" class="form-select" style="padding:8px 10px;font-size:13.5px" onchange="onRwCountTypeChange()">
+            <option value="paid">⏱️ 作業時間を計上する</option>
+            <option value="report_only">📝 報告のみ（0分・給料なし）</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="rwTimeConfigArea">
+        <label class="form-label">作業時間（分）※ワンタップ選択 または 直接入力</label>
+        <div class="quick-time-grid" style="margin-bottom:8px">
+          <button type="button" class="quick-time-btn" onclick="setRwQuickMinutes(15)">15分</button>
+          <button type="button" class="quick-time-btn" onclick="setRwQuickMinutes(30)">30分</button>
+          <button type="button" class="quick-time-btn" onclick="setRwQuickMinutes(45)">45分</button>
+          <button type="button" class="quick-time-btn" onclick="setRwQuickMinutes(60)">1時間</button>
+          <button type="button" class="quick-time-btn" onclick="setRwQuickMinutes(90)">1.5時間</button>
+          <button type="button" class="quick-time-btn" onclick="setRwQuickMinutes(120)">2時間</button>
+          <button type="button" class="quick-time-btn" onclick="setRwQuickMinutes(180)">3時間</button>
+          <button type="button" class="quick-time-btn" onclick="setRwQuickMinutes(240)">4時間</button>
+        </div>
+        <div class="form-row-2" style="margin-bottom:8px">
+          <div>
+            <label class="form-label">合計作業分数（分）</label>
+            <input type="number" id="rwMinutesInput" class="form-input" value="60" min="1" step="5" oninput="onRwMinutesDirectInput()" />
+          </div>
+          <div>
+            <label class="form-label">時間帯メモ（任意）</label>
+            <input type="text" id="rwTimeRangeNote" class="form-input" placeholder="例：21:30〜22:30" oninput="updateRwCalcPreview()" />
+          </div>
+        </div>
+        <details style="margin-top:4px">
+          <summary style="font-size:11.5px;color:#7dd3fc;cursor:pointer;font-weight:700">⏱️ 開始〜終了時刻から分数を自動計算する（任意）</summary>
+          <div class="form-row-2" style="margin-top:8px">
+            <div><label class="form-label">開始時刻</label><input type="time" id="rwStartInput" class="form-input" value="21:00" oninput="applyRwStartEndToMinutes()" /></div>
+            <div><label class="form-label">終了時刻</label><input type="time" id="rwEndInput" class="form-input" value="22:00" oninput="applyRwStartEndToMinutes()" /></div>
+          </div>
+        </details>
+      </div>
+
+      <div class="live-preview-box" id="rwCalcPreviewBox" style="margin-top:10px;border-color:rgba(192,132,252,0.35)"></div>
+    </div>
+
+    <!-- 時短入力（前回コピー・定型テンプレ） -->
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px;margin-bottom:5px">
+        <span style="font-size:11px;font-weight:800;color:#e9d5ff">⚡ 時短入力（前回コピー・定型テンプレ）</span>
+        <span style="font-size:10px;color:var(--sub)" id="rwTemplateHint"></span>
+      </div>
+      <div class="dr-tpl-bar" style="border-color:rgba(192,132,252,0.28)">
+        <button type="button" class="dr-tpl-btn" onclick="applyRwPrevReport(true)">⏪ 前回の業務名のみ</button>
+        <button type="button" class="dr-tpl-btn" onclick="applyRwPrevReport(false)">📋 前回の日報全体</button>
+        <button type="button" class="dr-tpl-btn" style="color:#fde68a;border-color:rgba(251,191,36,0.35)" onclick="loadRwStaffTemplate()">⭐ 定型テンプレ読込</button>
+        <button type="button" class="dr-tpl-btn" style="color:#6ee7b7;border-color:rgba(52,211,153,0.35)" onclick="saveRwStaffTemplate()">💾 今の内容を定型保存</button>
+      </div>
+    </div>
+
+    <div class="dr-fields">
+      <div class="dr-field-card">
+        <div class="dr-field-head">
+          <label class="dr-field-label" for="rwTaskInput"><span>💼</span><span class="dr-field-tag">【担当業務・案件名】</span></label>
+        </div>
+        <textarea id="rwTaskInput" class="dr-textarea" rows="2" placeholder="例：在宅デザイン修正、ECバナー作成、顧客メール対応など"></textarea>
+      </div>
+
+      <div class="dr-field-card">
+        <div class="dr-field-head">
+          <label class="dr-field-label" for="rwDoneInput"><span>✅</span><span class="dr-field-tag">【完了した作業・件数】</span></label>
+        </div>
+        <textarea id="rwDoneInput" class="dr-textarea" rows="2" placeholder="例：LPバナー3枚入稿完了、緊急問い合わせ2件返信"></textarea>
+      </div>
+
+      <div class="dr-field-card">
+        <div class="dr-field-head">
+          <label class="dr-field-label" for="rwPendingInput"><span>⏳</span><span class="dr-field-tag">【未完了・確認待ち】</span></label>
+          <button type="button" class="dr-mini-chip" onclick="fillDrQuick('rwPendingInput','特になし')">特になし</button>
+        </div>
+        <textarea id="rwPendingInput" class="dr-textarea" rows="2" placeholder="例：クライアント確認待ち（1件） ／ 特になし"></textarea>
+      </div>
+
+      <div class="dr-field-card">
+        <div class="dr-field-head">
+          <label class="dr-field-label" for="rwHandoverInput"><span>🤝</span><span class="dr-field-tag">【引き継ぎ・共有事項】</span></label>
+          <button type="button" class="dr-mini-chip" onclick="fillDrQuick('rwHandoverInput','特になし')">特になし</button>
+        </div>
+        <textarea id="rwHandoverInput" class="dr-textarea" rows="2" placeholder="例：ドライブに最新データをアップ済みです ／ 特になし"></textarea>
+      </div>
+
+      <div class="dr-field-card">
+        <div class="dr-field-head">
+          <label class="dr-field-label" for="rwQuestionInput"><span>💬</span><span class="dr-field-tag">【質問・困ったこと】</span></label>
+          <button type="button" class="dr-mini-chip" onclick="fillDrQuick('rwQuestionInput','特になし')">特になし</button>
+        </div>
+        <textarea id="rwQuestionInput" class="dr-textarea" rows="2" placeholder="例：特になし"></textarea>
+      </div>
+    </div>
+
+    <label class="toggle-row" style="padding:10px 12px;font-size:12.5px">
+      <span>💬 LINEトークにもこの在宅業務報告を送信する</span>
+      <input type="checkbox" id="rwSendLineCheck" checked />
+    </label>
+
+    <button type="button" class="dr-submit-btn remote-submit" id="rwSubmitBtn" onclick="submitRemoteWorkReport()">🏠 在宅業務報告を保存＆LINE送信</button>
+    <div class="dr-sub-actions">
+      <button type="button" class="secondary-btn" style="width:100%;padding:11px" onclick="copyCurrentRemoteReportDraft()">📋 報告文をコピー</button>
+      <button type="button" class="secondary-btn" style="width:100%;padding:11px;color:var(--sub)" onclick="closeRemoteReportModal()">キャンセル</button>
     </div>
   </div>
 </div>
@@ -1320,6 +1485,7 @@ const ACTION_CONFIG={
   clockin:{label:"☀️ 出勤打刻",badgeBg:"rgba(16,185,129,0.22)",badgeColor:"#6ee7b7",title:"4桁PINを入力して出勤",hint:"※同日2回目以降の再出勤もこのまま入力できます"},
   clockout:{label:"🌙 退勤打刻",badgeBg:"rgba(56,189,248,0.22)",badgeColor:"#7dd3fc",title:"4桁PINを入力して退勤",hint:"登録済みの個人4桁PINを入力してください"},
   break:{label:"☕ 休憩切替",badgeBg:"rgba(245,158,11,0.22)",badgeColor:"#fcd34d",title:"4桁PINで休憩開始/終了",hint:"登録済みの個人4桁PINを入力してください"},
+  remote_report:{label:"🏠 在宅・時間外業務",badgeBg:"rgba(168,85,247,0.25)",badgeColor:"#e9d5ff",title:"自分の4桁PINを入力",hint:"※在宅・勤務時間外に行った業務の日報フォームが開きます"},
   personal_mypage:{label:"🔐 マイページ認証",badgeBg:"rgba(56,189,248,0.22)",badgeColor:"#7dd3fc",title:"自分の4桁PINを入力",hint:"※本人の履歴・給料・シフト登録が開きます"},
   admin:{label:"⚙️ 管理者認証",badgeBg:"rgba(168,85,247,0.25)",badgeColor:"#d8b4fe",title:"管理者PINを入力",hint:"初期管理者PIN：9999"}
 };
@@ -1373,7 +1539,8 @@ let appConfig=loadLocal(KEY_APP_CONFIG,{
   shopNoticeUpdatedAt:"",
   paidBreak:true,
   autoLegalBreak:true,
-  breakDisplayMode:"legal_show"
+  breakDisplayMode:"legal_show",
+  remoteRequireApproval:false
 });
 if(!Array.isArray(appConfig.lockedShiftMonths))appConfig.lockedShiftMonths=[];
 if(appConfig.paidBreak===undefined)appConfig.paidBreak=true;
@@ -1394,7 +1561,8 @@ function syncAppConfigFromData(incomingConfig){
       shopNoticeUpdatedAt:cfg.shopNoticeUpdatedAt||"",
       paidBreak:cfg.paidBreak!==undefined?!!cfg.paidBreak:true,
       autoLegalBreak:cfg.autoLegalBreak!==undefined?!!cfg.autoLegalBreak:true,
-      breakDisplayMode:cfg.breakDisplayMode||"legal_show"
+      breakDisplayMode:cfg.breakDisplayMode||"legal_show",
+      remoteRequireApproval:!!cfg.remoteRequireApproval
     };
   }
 }
@@ -1410,33 +1578,50 @@ function getLegalMinBreakMin(totalDutyMin){
 // セッションの総拘束分数（出勤〜退勤）を取得（過去データとも完全互換）
 function getSessionTotalMin(sess){
   if(!sess)return 0;
-  if(typeof sess.totalMin==="number"&&sess.totalMin>0)return sess.totalMin;
-  if(sess.inTime&&sess.outTime){
+  if(sess.isReportOnly)return 0;
+  if(typeof sess.totalMin==="number"&&sess.totalMin>=0){
+    if(sess.totalMin===0&&sess.isRemote)return 0;
+    if(sess.totalMin>0)return sess.totalMin;
+  }
+  if(sess.inTime&&sess.outTime&&/^\d{1,2}:\d{2}$/.test(sess.inTime)&&/^\d{1,2}:\d{2}$/.test(sess.outTime)){
     const raw=calcShiftRawMin(sess.inTime,sess.outTime);
     const legacySum=(sess.workMin||0)+(sess.breakMin||0);
-    // 秒四捨五入による+1分などを保持しつつ、休憩差し引きされていた過去データも総拘束時間を正確に復元
     return Math.max(raw,legacySum,sess.workMin||0);
   }
-  return (sess.workMin||0)+(sess.breakMin||0);
+  return Math.max(0,(sess.workMin||0)+(sess.breakMin||0));
 }
 // 労基法ルールを適用した実効休憩分数（打刻休憩と法定最低休憩の大きい方）
 function getEffectiveBreakMin(totalDutyMin,recordedBreakMin){
   const rec=Math.max(0,Math.round(recordedBreakMin||0));
+  if(totalDutyMin<=0)return 0;
   if(appConfig.autoLegalBreak===false)return rec;
   return Math.max(rec,getLegalMinBreakMin(totalDutyMin));
 }
 function getSessionEffectiveBreakMin(sess){
+  if(sess&&sess.isReportOnly)return 0;
   const tot=getSessionTotalMin(sess);
   return getEffectiveBreakMin(tot,sess?sess.breakMin:0);
 }
 // 時給計算の対象となる分数（有給休憩ONなら休憩も時給対象＝総拘束分数、OFFなら休憩控除後の実働分数）
 function getSessionBillableMin(sess){
+  if(!sess||sess.isReportOnly)return 0;
   const tot=getSessionTotalMin(sess);
+  if(tot<=0)return 0;
   const br=getSessionEffectiveBreakMin(sess);
   if(appConfig.paidBreak!==false){
-    return Math.max(1,tot);
+    return tot;
   }
   return Math.max(0,tot-br);
+}
+function formatSessionTimeRangeLabel(sess){
+  if(!sess)return "";
+  if(sess.isRemote){
+    if(sess.isReportOnly)return "🏠 在宅・時間外（報告のみ）";
+    if(sess.remoteRangeNote)return `🏠 在宅（${sess.remoteRangeNote}）`;
+    if(/^\d{1,2}:\d{2}$/.test(sess.inTime||"")&&/^\d{1,2}:\d{2}$/.test(sess.outTime||""))return `🏠 在宅 ${sess.inTime} 〜 ${sess.outTime}`;
+    return "🏠 在宅・時間外作業";
+  }
+  return `${sess.inTime} 〜 ${sess.outTime}`;
 }
 
 function isShiftMonthLocked(ym){
@@ -1550,7 +1735,7 @@ function showPunchResult(theme,icon,tagText,staffName,timeStr,detailHtml){
 }
 
 function closePunchResult(){
-  document.getElementById("punchResultOverlay").classList.remove("open");
+  document.getElementById("punchResultOverlay").classList.remove("open");syncBodyScrollLock();
   if(resultPopupTimer){clearTimeout(resultPopupTimer);resultPopupTimer=null;}
 }
 
@@ -1591,12 +1776,14 @@ function loadNotifyPrefsUI(){
     document.getElementById("paidBreakToggle").checked=appConfig.paidBreak!==false;
     document.getElementById("autoLegalBreakToggle").checked=appConfig.autoLegalBreak!==false;
     document.getElementById("breakDisplayModeSelect").value=appConfig.breakDisplayMode||"legal_show";
+    if(document.getElementById("remoteRequireApprovalToggle"))document.getElementById("remoteRequireApprovalToggle").checked=!!appConfig.remoteRequireApproval;
   }
 }
 function saveBreakPolicySettings(){
   appConfig.paidBreak=document.getElementById("paidBreakToggle").checked;
   appConfig.autoLegalBreak=document.getElementById("autoLegalBreakToggle").checked;
   appConfig.breakDisplayMode=document.getElementById("breakDisplayModeSelect").value||"legal_show";
+  if(document.getElementById("remoteRequireApprovalToggle"))appConfig.remoteRequireApproval=document.getElementById("remoteRequireApprovalToggle").checked;
   saveAll(null);renderAll();
   showBanner(
     "休憩・時給ルール更新",
@@ -1628,10 +1815,18 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
   });
 })();
 
+function syncBodyScrollLock(){
+  const anyOpen=Boolean(document.querySelector(".dr-overlay.open, .modal-overlay.open, .result-overlay.open"));
+  document.body.classList.toggle("modal-scroll-locked",anyOpen);
+}
 function resetAutoLockTimer(){
   if(autoLockTimer)clearTimeout(autoLockTimer);
   if(isAdminUnlocked||loggedInPersonalId){
-    autoLockTimer=setTimeout(()=>forceAutoLock("無操作3分のため自動ロックしました"),180000);
+    autoLockTimer=setTimeout(()=>{
+      const reportOpen=document.getElementById("dailyReportModal").classList.contains("open")||document.getElementById("remoteReportModal").classList.contains("open");
+      if(reportOpen){resetAutoLockTimer();return;}
+      forceAutoLock("無操作3分のため自動ロックしました");
+    },180000);
   }
 }
 function forceAutoLock(reason){
@@ -1639,6 +1834,9 @@ function forceAutoLock(reason){
   isAdminUnlocked=false;loggedInPersonalId=null;
   closeStaffModal();closeEditSessionModal();closeLiveClockInModal();closeProxyClockOutModal();
   closeFixRequestModal();closeShiftImageModal();closeAdminShiftModal();closeConfirmModal();
+  document.getElementById("dailyReportModal").classList.remove("open");
+  closeRemoteReportModal();
+  syncBodyScrollLock();
   switchView("staff");
   if(reason)showBanner("自動ロック",reason);
 }
@@ -1802,10 +2000,24 @@ function formatAppBreakSegment(breakMin){
   if(!breakMin||breakMin<=0)return ""; // 0分のときは誤解を防ぐため非表示
   return appConfig.paidBreak!==false?` ／ 休憩 ${breakMin}分[時給対象]`:` ／ 休憩 ${breakMin}分`;
 }
+function withTimeout(promise,ms=5500){
+  return Promise.race([
+    promise,
+    new Promise(resolve=>setTimeout(()=>resolve(false),ms))
+  ]);
+}
 function buildSessionReportShareText(sess){
   const billMin=getSessionBillableMin(sess);
   const effBreak=getSessionEffectiveBreakMin(sess);
   const hrs=(billMin/60).toFixed(2);
+  if(sess.isRemote){
+    const rangeInfo=sess.isReportOnly
+      ?`${sess.date} ／ 時間計上なし・業務報告のみ`
+      :`${sess.date}${sess.remoteRangeNote?" "+sess.remoteRangeNote:""} ／ 在宅勤務 ${hrs}h [${formatMinJP(billMin)}]${sess.pendingApproval?" ※承認待ち":""}`;
+    const rHeader=`🏠【在宅・時間外業務報告】\n${sess.staffName} さんから在宅・時間外業務の報告がありました。\n（${rangeInfo}）`;
+    if(!hasDailyReportContent(sess.dailyReport))return rHeader;
+    return `${rHeader}\n\n━━━━━━━━━━━━━━\n📝 在宅業務内容\n━━━━━━━━━━━━━━\n${formatDailyReportBlock(sess.dailyReport)}`;
+  }
   const durLabel=appConfig.paidBreak!==false?"勤務":"実働";
   const brSeg=formatLineBreakSegment(effBreak);
   const baseClockOut=`🌙【退勤通知】\n${sess.staffName} さんが ${sess.outTime} に退勤しました。\n（${sess.inTime}〜${sess.outTime} ／ ${durLabel} ${hrs}h${brSeg}）`;
@@ -1826,7 +2038,7 @@ function renderReportPreviewHtml(sess,allowEdit=true){
   ].filter(x=>(x.v||"").trim()!=="");
   return `<div class="report-preview-card">
     <div class="report-preview-head">
-      <span class="report-preview-title">📝 提出済み業務日報</span>
+      <span class="report-preview-title">${sess.isRemote?"🏠 在宅・時間外業務報告":"📝 提出済み業務日報"}</span>
       <div style="display:flex;gap:5px">
         <button type="button" class="dr-mini-chip" onclick="copySavedSessionReport(${sess.id})">📋 コピー</button>
         ${allowEdit?`<button type="button" class="dr-mini-chip" style="color:#6ee7b7;border-color:rgba(52,211,153,0.4)" onclick="openDailyReportModal(${sess.id},false)">✏️ 編集</button>`:""}
@@ -1870,6 +2082,16 @@ function openDailyReportModal(sessionId,isLiveClockOut=false,liveMeta=null){
   const confirmedBadge=document.getElementById("drConfirmedBadge");
   const heroNote=document.getElementById("drHeroNote");
 
+  const heroBox=document.getElementById("drHeroBox");
+  if(heroBox)heroBox.classList.toggle("remote-theme",!!sess.isRemote);
+  confirmedBadge.classList.toggle("remote-pill",!!sess.isRemote);
+  submitBtn.disabled=false;
+
+  if(sess.isRemote){
+    document.getElementById("drExactTimePill").textContent=sess.isReportOnly?"報告のみ":`在宅 ${hrs}h`;
+    document.getElementById("drSessionSummary").textContent=`👤 ${sess.staffName} さん ｜ ${sess.date.slice(5).replace("-","/")} ${formatSessionTimeRangeLabel(sess)}`;
+  }
+
   if(isLiveClockOutReport){
     confirmedBadge.textContent=`🌙 退勤打刻 確定済（${sess.outTime}）`;
     document.getElementById("drModalTitle").textContent="本日の業務日報";
@@ -1879,9 +2101,9 @@ function openDailyReportModal(sessionId,isLiveClockOut=false,liveMeta=null){
     submitBtn.innerHTML="✨ 退勤通知と一緒にLINE送信して完了";
     skipBtn.textContent="スキップ（退勤のみ通知）";
   }else{
-    confirmedBadge.textContent="📝 日報の入力・編集";
-    document.getElementById("drModalTitle").textContent=`${sess.staffName} さんの業務日報`;
-    heroNote.textContent="※日報の内容を保存してクラウド（スプレッドシート）へ同期します。";
+    confirmedBadge.textContent=sess.isRemote?"🏠 在宅報告の編集":"📝 日報の入力・編集";
+    document.getElementById("drModalTitle").textContent=`${sess.staffName} さんの${sess.isRemote?"在宅業務報告":"業務日報"}`;
+    heroNote.textContent="※内容を保存してクラウド（スプレッドシート）へ同期します。";
     resendRow.classList.remove("is-hidden");
     resendCheck.checked=false;
     submitBtn.innerHTML="💾 日報を保存する";
@@ -1889,7 +2111,10 @@ function openDailyReportModal(sessionId,isLiveClockOut=false,liveMeta=null){
   }
 
   updateDrTemplateHint(sess);
-  document.getElementById("dailyReportModal").classList.add("open");
+  const ov=document.getElementById("dailyReportModal");
+  ov.classList.add("open");
+  ov.scrollTop=0;
+  syncBodyScrollLock();
 }
 function findLatestPrevReportSession(sess){
   if(!sess)return null;
@@ -1992,10 +2217,13 @@ async function submitDailyReport(){
   const sess=sessions.find(x=>x.id===activeReportSessionId);
   if(!sess){
     document.getElementById("dailyReportModal").classList.remove("open");
+    syncBodyScrollLock();
     return;
   }
+  const submitBtn=document.getElementById("drSubmitBtn");
+  submitBtn.disabled=true;
+
   const draft=getDraftDailyReportFromInputs();
-  // Even if user leaves fields blank and taps submit, normalize blank fields cleanly if at least submitting as report
   sess.dailyReport={
     task:draft.task||"ー",
     done:draft.done||"ー",
@@ -2010,19 +2238,25 @@ async function submitDailyReport(){
   const meta=pendingClockOutMeta;
   const shouldResend=!wasLive&&document.getElementById("drResendLineCheck").checked;
 
+  // 先にモーダルを即座に閉じて画面を再描画（通信待ちで画面が固まるのを完全に防止）
   document.getElementById("dailyReportModal").classList.remove("open");
+  submitBtn.disabled=false;
   activeReportSessionId=null;isLiveClockOutReport=false;pendingClockOutMeta=null;
-
+  syncBodyScrollLock();
   renderAll();
-  await saveAll((wasLive||shouldResend)?{type:"clockout",staffName:sess.staffName,time:sess.outTime,message:fullText}:null);
-
-  let sentToLine=false;
-  if(wasLive||shouldResend){
-    sentToLine=await sendFreeLineNotification("clockout",fullText);
-  }
 
   if(wasLive&&meta){
     showPunchResult("out","🌙","退勤＆日報完了！",sess.staffName,sess.outTime,meta.popDetail+"<br><span style='color:#6ee7b7;font-size:12px'>📝 業務日報を保存しました</span>");
+  }
+  showBanner(wasLive?"退勤＆日報保存":"日報保存完了",`${sess.staffName} さんの日報を保存中...`);
+
+  await withTimeout(saveAll((wasLive||shouldResend)?{type:"clockout",staffName:sess.staffName,time:sess.outTime,message:fullText}:null));
+  let sentToLine=false;
+  if(wasLive||shouldResend){
+    sentToLine=Boolean(await withTimeout(sendFreeLineNotification("clockout",fullText)));
+  }
+
+  if(wasLive&&meta){
     showBanner("退勤＆日報完了",sentToLine?`${meta.msg}（💬退勤＋日報をLINE送信済）`:`${meta.msg}（📝日報保存済）`);
   }else{
     showBanner("日報保存完了",sentToLine?`${sess.staffName} さんの日報を保存し、LINEに送信しました`:`${sess.staffName} さんの業務日報を保存しました`);
@@ -2035,14 +2269,280 @@ async function skipDailyReport(){
 
   document.getElementById("dailyReportModal").classList.remove("open");
   activeReportSessionId=null;isLiveClockOutReport=false;pendingClockOutMeta=null;
+  syncBodyScrollLock();
 
   if(wasLive&&sess&&meta){
-    const plainLineText=buildSessionReportShareText(sess);
-    await saveAll({type:"clockout",staffName:sess.staffName,time:sess.outTime,message:plainLineText});
-    const sentToLine=await sendFreeLineNotification("clockout",plainLineText);
     showPunchResult("out","🌙","退勤完了！",sess.staffName,sess.outTime,meta.popDetail);
+    const plainLineText=buildSessionReportShareText(sess);
+    await withTimeout(saveAll({type:"clockout",staffName:sess.staffName,time:sess.outTime,message:plainLineText}));
+    const sentToLine=Boolean(await withTimeout(sendFreeLineNotification("clockout",plainLineText)));
     showBanner("退勤完了！",sentToLine?`${meta.msg}（💬LINE通知送信済）`:meta.msg);
   }
+}
+
+
+/* =========================================================
+   v8.2 新機能：🏠 在宅・勤務時間外業務の報告（日報フォーム）
+   ========================================================= */
+let activeRemoteStaffId=null;
+function openRemoteReportModal(staffId=null){
+  if(!staffList.length)return showBanner("スタッフ未登録","先にマスター管理からスタッフを登録してください",true);
+  const adminRow=document.getElementById("rwAdminStaffRow");
+  const sel=document.getElementById("rwStaffSelect");
+  sel.innerHTML=staffList.map(s=>`<option value="${s.id}">${escHtml(s.name)}（時給¥${Number(s.wage).toLocaleString()}）</option>`).join("");
+
+  if(staffId&&staffList.some(s=>s.id===staffId)){
+    activeRemoteStaffId=staffId;
+    sel.value=String(staffId);
+    adminRow.classList.add("is-hidden");
+  }else{
+    const cf=document.getElementById("adminStaffFilter")?document.getElementById("adminStaffFilter").value:"ALL";
+    const byFilter=cf!=="ALL"?staffList.find(s=>s.name===cf):null;
+    const target=byFilter||staffList[0];
+    activeRemoteStaffId=target.id;
+    sel.value=String(target.id);
+    adminRow.classList.remove("is-hidden");
+  }
+
+  document.getElementById("rwDateInput").value=getTodayISO();
+  document.getElementById("rwCountType").value="paid";
+  document.getElementById("rwTimeConfigArea").classList.remove("is-hidden");
+  document.getElementById("rwMinutesInput").value="60";
+  document.getElementById("rwTimeRangeNote").value="";
+  document.getElementById("rwTaskInput").value="";
+  document.getElementById("rwDoneInput").value="";
+  document.getElementById("rwPendingInput").value="";
+  document.getElementById("rwHandoverInput").value="";
+  document.getElementById("rwQuestionInput").value="";
+  document.getElementById("rwSendLineCheck").checked=true;
+  document.getElementById("rwSubmitBtn").disabled=false;
+
+  refreshRemoteModalStaffInfo();
+  const ov=document.getElementById("remoteReportModal");
+  ov.classList.add("open");
+  ov.scrollTop=0;
+  syncBodyScrollLock();
+}
+function closeRemoteReportModal(){
+  document.getElementById("remoteReportModal").classList.remove("open");
+  syncBodyScrollLock();
+}
+function onRwStaffChange(){
+  activeRemoteStaffId=Number(document.getElementById("rwStaffSelect").value);
+  refreshRemoteModalStaffInfo();
+}
+function refreshRemoteModalStaffInfo(){
+  const st=staffList.find(s=>s.id===activeRemoteStaffId);
+  if(!st)return;
+  document.getElementById("rwStaffBadge").textContent=`👤 ${st.name} さん`;
+  const needApp=!!appConfig.remoteRequireApproval&&!isAdminUnlocked;
+  document.getElementById("rwPolicyNote").textContent=needApp
+    ?"※作業時間を計上した場合は管理者の承認待ちリストへ送られ、承認後に給料へ反映されます（LINE報告は即時送信）。"
+    :"※行った在宅・時間外業務を日報形式でLINE共有し、勤務履歴・日報データに記録します✨";
+
+  // Update template hint
+  const prev=sessions.find(x=>(x.staffId===st.id||x.staffName===st.name)&&hasDailyReportContent(x.dailyReport));
+  const hasTpl=hasDailyReportContent(st.reportTemplate);
+  const parts=[];
+  if(prev)parts.push(`前回:${prev.date.slice(5).replace("-","/")}`);
+  if(hasTpl)parts.push("⭐定型保存済");
+  document.getElementById("rwTemplateHint").textContent=parts.join(" ／ ");
+  updateRwCalcPreview();
+}
+function onRwCountTypeChange(){
+  const mode=document.getElementById("rwCountType").value;
+  document.getElementById("rwTimeConfigArea").classList.toggle("is-hidden",mode==="report_only");
+  updateRwCalcPreview();
+}
+function setRwQuickMinutes(m){
+  document.getElementById("rwMinutesInput").value=m;
+  updateRwCalcPreview();
+}
+function onRwMinutesDirectInput(){
+  updateRwCalcPreview();
+}
+function applyRwStartEndToMinutes(){
+  const s=document.getElementById("rwStartInput").value;
+  const e=document.getElementById("rwEndInput").value;
+  if(!s||!e)return;
+  const mins=calcShiftRawMin(s,e);
+  if(mins>0){
+    document.getElementById("rwMinutesInput").value=mins;
+    document.getElementById("rwTimeRangeNote").value=`${s}〜${e}`;
+    updateRwCalcPreview();
+  }
+}
+function updateRwCalcPreview(){
+  const st=staffList.find(s=>s.id===activeRemoteStaffId);
+  const box=document.getElementById("rwCalcPreviewBox");
+  if(!st||!box)return;
+  const dateVal=document.getElementById("rwDateInput").value||getTodayISO();
+  const mode=document.getElementById("rwCountType").value;
+  if(mode==="report_only"){
+    box.innerHTML=`📝 <strong>業務報告のみモード</strong>：労働時間・給料への加算なし（0h / ¥0）で日報履歴とLINEに報告します。`;
+    return;
+  }
+  const mins=Math.max(1,parseInt(document.getElementById("rwMinutesInput").value,10)||0);
+  const wage=getEffectiveWageForDate(st,dateVal);
+  const pay=Math.round((mins/60)*wage);
+  const rangeTxt=document.getElementById("rwTimeRangeNote").value.trim();
+  const needApp=!!appConfig.remoteRequireApproval&&!isAdminUnlocked;
+  box.innerHTML=`🏠 計上プレビュー：<strong style="color:#e9d5ff">${formatMinJP(mins)}（${(mins/60).toFixed(2)}h）</strong>${rangeTxt?` [${escHtml(rangeTxt)}]`:""} × 時給¥${wage.toLocaleString()} ＝ <strong style="color:#6ee7b7">¥${pay.toLocaleString()}</strong>${needApp?` <span style="color:#fcd34d;font-size:11px">（管理者承認後に反映）</span>`:""}`;
+}
+function getRwDraftReport(){
+  return {
+    task:document.getElementById("rwTaskInput").value.trim(),
+    done:document.getElementById("rwDoneInput").value.trim(),
+    pending:document.getElementById("rwPendingInput").value.trim(),
+    handover:document.getElementById("rwHandoverInput").value.trim(),
+    question:document.getElementById("rwQuestionInput").value.trim(),
+    updatedAt:formatHMSFromDate(new Date())
+  };
+}
+function applyRwPrevReport(taskOnly=true){
+  const st=staffList.find(s=>s.id===activeRemoteStaffId);
+  if(!st)return;
+  const prev=sessions.find(x=>(x.staffId===st.id||x.staffName===st.name)&&hasDailyReportContent(x.dailyReport));
+  if(!prev||!prev.dailyReport)return showBanner("履歴なし","コピーできる過去の日報がまだありません",true);
+  const pdr=prev.dailyReport;
+  document.getElementById("rwTaskInput").value=pdr.task||"";
+  if(!taskOnly){
+    document.getElementById("rwDoneInput").value=pdr.done||"";
+    document.getElementById("rwPendingInput").value=pdr.pending||"";
+    document.getElementById("rwHandoverInput").value=pdr.handover||"";
+    document.getElementById("rwQuestionInput").value=pdr.question||"";
+  }
+  showBanner("前回コピー反映",taskOnly?"前回の担当業務・案件名を反映しました":"前回の日報全体をコピーしました");
+}
+async function saveRwStaffTemplate(){
+  const st=staffList.find(s=>s.id===activeRemoteStaffId);
+  if(!st)return;
+  const draft=getRwDraftReport();
+  if(!hasDailyReportContent(draft))return showBanner("未入力","定型保存したい業務名などを入力してから押してください",true);
+  st.reportTemplate=draft;
+  refreshRemoteModalStaffInfo();
+  await withTimeout(saveAll(null));
+  showBanner("定型テンプレ保存",`${st.name} さんの定型業務テンプレートを保存しました！`);
+}
+function loadRwStaffTemplate(){
+  const st=staffList.find(s=>s.id===activeRemoteStaffId);
+  if(!st||!hasDailyReportContent(st.reportTemplate))return showBanner("テンプレ未登録","先に業務名などを入力して「💾 今の内容を定型保存」を押してください",true);
+  const tpl=st.reportTemplate;
+  if(tpl.task)document.getElementById("rwTaskInput").value=tpl.task;
+  if(tpl.done)document.getElementById("rwDoneInput").value=tpl.done;
+  if(tpl.pending)document.getElementById("rwPendingInput").value=tpl.pending;
+  if(tpl.handover)document.getElementById("rwHandoverInput").value=tpl.handover;
+  if(tpl.question)document.getElementById("rwQuestionInput").value=tpl.question;
+  showBanner("テンプレ読込","保存済みの定型業務テンプレートを反映しました✨");
+}
+function buildRemoteTempSession(st){
+  const dateVal=document.getElementById("rwDateInput").value||getTodayISO();
+  const isRepOnly=document.getElementById("rwCountType").value==="report_only";
+  const mins=isRepOnly?0:Math.max(1,parseInt(document.getElementById("rwMinutesInput").value,10)||0);
+  const rangeNote=isRepOnly?"":document.getElementById("rwTimeRangeNote").value.trim();
+  const draft=getRwDraftReport();
+  const normalizedDr={
+    task:draft.task||"ー",
+    done:draft.done||"ー",
+    pending:draft.pending||"特になし",
+    handover:draft.handover||"特になし",
+    question:draft.question||"特になし",
+    updatedAt:draft.updatedAt
+  };
+  const endNow=new Date();
+  const startEst=new Date(endNow.getTime()-mins*60000);
+  const hmIn=isRepOnly?"00:00":formatHMFromDate(startEst);
+  const hmOut=isRepOnly?"00:00":formatHMFromDate(endNow);
+  const wage=getEffectiveWageForDate(st,dateVal);
+  const pay=isRepOnly?0:Math.round((mins/60)*wage);
+  const needApp=!isRepOnly&&!!appConfig.remoteRequireApproval&&!isAdminUnlocked;
+  return {
+    id:Date.now(),
+    date:dateVal,
+    staffId:st.id,
+    staffName:st.name,
+    inTime:hmIn,
+    inTimeExact:"在宅報告",
+    outTime:hmOut,
+    outTimeExact:"在宅報告",
+    isRemote:true,
+    isReportOnly:isRepOnly,
+    remoteRangeNote:rangeNote,
+    pendingApproval:needApp,
+    totalMin:mins,
+    workMin:mins,
+    breakMin:0,
+    wageUsed:wage,
+    pay,
+    memo:isRepOnly?"🏠 在宅・時間外（報告のみ）":`🏠 在宅・時間外業務${rangeNote?` (${rangeNote})`:""}`,
+    dailyReport:normalizedDr
+  };
+}
+function copyCurrentRemoteReportDraft(){
+  const st=staffList.find(s=>s.id===activeRemoteStaffId);
+  if(!st)return;
+  const tempSess=buildRemoteTempSession(st);
+  copyTextToClipboard(buildSessionReportShareText(tempSess),"在宅業務報告テキストをコピーしました");
+}
+async function submitRemoteWorkReport(){
+  const st=staffList.find(s=>s.id===activeRemoteStaffId);
+  if(!st)return;
+  const draft=getRwDraftReport();
+  if(!hasDailyReportContent(draft)){
+    return showBanner("未入力","【担当業務・案件名】または【完了した作業・件数】を入力してください",true);
+  }
+  const submitBtn=document.getElementById("rwSubmitBtn");
+  submitBtn.disabled=true;
+
+  const newSess=buildRemoteTempSession(st);
+  const sendLine=document.getElementById("rwSendLineCheck").checked;
+  const shareText=buildSessionReportShareText(newSess);
+  const needApp=newSess.pendingApproval;
+
+  if(needApp){
+    if(!Array.isArray(st.fixRequests))st.fixRequests=[];
+    st.fixRequests.unshift({
+      id:newSess.id,
+      targetSessionId:null,
+      reqType:"remote",
+      date:newSess.date,
+      origIn:"",origOut:"",origBreak:0,
+      newIn:newSess.inTime,
+      newOut:newSess.outTime,
+      newBreak:0,
+      remoteMinutes:newSess.workMin,
+      remoteRangeNote:newSess.remoteRangeNote,
+      dailyReport:newSess.dailyReport,
+      reason:`在宅・時間外業務報告（${formatMinJP(newSess.workMin)}）`,
+      status:"pending",
+      createdAt:`${getTodayISO()} ${formatHMFromDate(new Date())}`
+    });
+  }else{
+    delete newSess.pendingApproval;
+    sessions.unshift(newSess);
+  }
+
+  closeRemoteReportModal();
+  submitBtn.disabled=false;
+  renderAll();
+
+  const popSummary=newSess.isReportOnly
+    ?`<strong>在宅・時間外業務報告</strong> を記録しました。<br>（時間・給料計上なし）`
+    :(needApp
+      ?`<strong>在宅業務（${formatMinJP(newSess.workMin)}）</strong> を申請しました！<br>（管理者承認後に給料明細へ反映されます）`
+      :`<strong>在宅業務（${(newSess.workMin/60).toFixed(2)}h ／ ¥${newSess.pay.toLocaleString()}）</strong> を記録しました！`);
+
+  showPunchResult("in","🏠",needApp?"在宅業務 申請完了！":"在宅業務 報告完了！",st.name,newSess.isReportOnly?"報告のみ":`${(newSess.workMin/60).toFixed(2)}h`,popSummary);
+
+  await withTimeout(saveAll(sendLine?{type:"remote_report",staffName:st.name,time:formatHMFromDate(new Date()),message:shareText}:null));
+  let sentToLine=false;
+  if(sendLine){
+    sentToLine=Boolean(await withTimeout(sendFreeLineNotification("clockout",shareText)));
+  }
+  showBanner(
+    needApp?"在宅業務を申請完了":"在宅業務を報告完了",
+    sentToLine?`${st.name} さんの在宅業務報告を保存し、LINEトークへ送信しました✨`:`${st.name} さんの在宅業務報告を保存しました✨`
+  );
 }
 
 function renderAll(){syncSessionPays();renderStaff();renderTodayShifts();renderMyPage();renderAdmin();}
@@ -2278,8 +2778,8 @@ function renderMyPage(){
     return `<div class="admin-item-card" style="padding:12px 13px">
       <div class="admin-item-top">
         <div>
-          <div class="staff-name">${s.date.slice(5).replace("-","/")}（${s.inTime} 〜 ${s.outTime}）${exactChip}</div>
-          <div class="staff-role">${durLabel} ${(billMin/60).toFixed(2)}h [${formatMinJP(billMin)}]${brSeg} × 時給¥${rowWage.toLocaleString()}</div>
+          <div class="staff-name">${s.date.slice(5).replace("-","/")}（${escHtml(formatSessionTimeRangeLabel(s))}）${s.isRemote?'<span class="remote-badge-tag">在宅・時間外</span>':exactChip}</div>
+          <div class="staff-role">${s.isReportOnly?"業務報告のみ（時間・給料計上なし）":`${durLabel} ${(billMin/60).toFixed(2)}h [${formatMinJP(billMin)}]${brSeg} × 時給¥${rowWage.toLocaleString()}`}</div>
           ${s.memo?`<span class="memo-tag">📝 ${escHtml(s.memo)}</span>`:""}
           ${hasPendingReq?`<span class="memo-tag" style="color:#67e8f9;background:rgba(14,165,233,0.18)">⏳ 修正承認待ち</span>`:""}
         </div>
@@ -2827,8 +3327,8 @@ function renderAdminLogs(){
     const exactChip=s.outTimeExact?`<span class="exact-time-chip">実打刻 ${escHtml(s.outTimeExact)}</span>`:"";
     const hasRep=hasDailyReportContent(s.dailyReport);
     return `<div class="admin-item-card">
-      <div class="admin-item-top"><div class="staff-name">${s.date}　${escHtml(s.staffName)}</div><span class="pay-highlight">¥${p.toLocaleString()}</span></div>
-      <div class="staff-role" style="margin:0">${s.inTime} 〜 <strong style="color:#e2e8f0">${s.outTime}</strong>${exactChip}（${durLabel} ${(billMin/60).toFixed(2)}h [${formatMinJP(billMin)}]${brSeg} ／ 時給¥${w.toLocaleString()}）</div>
+      <div class="admin-item-top"><div class="staff-name">${s.date}　${escHtml(s.staffName)}${s.isRemote?'<span class="remote-badge-tag">🏠 在宅・時間外</span>':""}</div><span class="pay-highlight">¥${p.toLocaleString()}</span></div>
+      <div class="staff-role" style="margin:0">${s.isRemote?`<strong style="color:#e9d5ff">${escHtml(formatSessionTimeRangeLabel(s))}</strong>`:`${s.inTime} 〜 <strong style="color:#e2e8f0">${s.outTime}</strong>${exactChip}`}（${s.isReportOnly?"業務報告のみ・時間計上なし":`${durLabel} ${(billMin/60).toFixed(2)}h [${formatMinJP(billMin)}]${brSeg} ／ 時給¥${w.toLocaleString()}`}）</div>
       ${s.memo?`<div><span class="memo-tag">📝 ${escHtml(s.memo)}</span></div>`:""}
       ${renderReportPreviewHtml(s,true)}
       <div class="grid-3-btns">
@@ -2848,7 +3348,7 @@ function applyAdminShiftPreset(st,en,mm){
   document.getElementById("admShiftMemo").value=mm||"";
 }
 function closeAdminShiftModal(){
-  document.getElementById("adminShiftModal").classList.remove("open");
+  document.getElementById("adminShiftModal").classList.remove("open");syncBodyScrollLock();
   editingAdminShiftId=null;
   admIsOffMode=false;
 }
@@ -2932,7 +3432,7 @@ function openProxyClockOutModal(staffId=null){
   document.getElementById("proxyClockOutModal").classList.add("open");
 }
 function closeProxyClockOutModal(){
-  document.getElementById("proxyClockOutModal").classList.remove("open");
+  document.getElementById("proxyClockOutModal").classList.remove("open");syncBodyScrollLock();
 }
 function onProxyOutStaffChange(){
   const sid=Number(document.getElementById("proxyOutStaffSelect").value);
@@ -3093,7 +3593,7 @@ function openFixRequestModal(sessionId=null){
   document.getElementById("fixRequestModal").classList.add("open");
 }
 function closeFixRequestModal(){
-  document.getElementById("fixRequestModal").classList.remove("open");
+  document.getElementById("fixRequestModal").classList.remove("open");syncBodyScrollLock();
   fixReqTargetSessionId=null;
 }
 function updateFixReqShiftHelper(){
@@ -3182,7 +3682,7 @@ function renderMyFixRequests(st,myReqs){
   };
   el.innerHTML=myReqs.map(r=>{
     const sb=stMap[r.status]||stMap.pending;
-    const typeLbl=r.reqType==="edit"?"時刻修正":"押し忘れ追加";
+    const typeLbl=r.reqType==="remote"?"🏠 在宅・時間外業務":(r.reqType==="edit"?"時刻修正":"押し忘れ追加");
     return `<div class="req-card ${r.status!=='pending'?'resolved':''}">
       <div class="admin-item-top">
         <div class="staff-name">${r.date}（${typeLbl}）</div>
@@ -3227,14 +3727,17 @@ function renderAdminFixRequests(){
 
   const pendingHtml=pending.map(r=>{
     const st=staffList.find(s=>s.id===r.staffId);
-    const rawMin=calcShiftRawMin(r.newIn,r.newOut);
-    const effBreak=getEffectiveBreakMin(rawMin,r.newBreak||0);
-    const wMin=appConfig.paidBreak!==false?rawMin:Math.max(0,rawMin-effBreak);
+    const rawMin=(typeof r.remoteMinutes==="number"&&r.remoteMinutes>0)?r.remoteMinutes:calcShiftRawMin(r.newIn,r.newOut);
+    const effBreak=r.reqType==="remote"?0:getEffectiveBreakMin(rawMin,r.newBreak||0);
+    const wMin=r.reqType==="remote"?rawMin:(appConfig.paidBreak!==false?rawMin:Math.max(0,rawMin-effBreak));
     const wage=getEffectiveWageForDate(st,r.date);
     const newPay=Math.round((wMin/60)*wage);
-    const typeBadge=r.reqType==="edit"
-      ?`<span class="pin-tag" style="color:#7dd3fc;background:rgba(14,165,233,0.18)">時刻修正</span>`
-      :`<span class="pin-tag" style="color:#fcd34d;background:rgba(245,158,11,0.18)">押し忘れ追加</span>`;
+    const typeBadge=r.reqType==="remote"
+      ?`<span class="pin-tag" style="color:#e9d5ff;background:rgba(168,85,247,0.25)">🏠 在宅・時間外</span>`
+      :(r.reqType==="edit"
+        ?`<span class="pin-tag" style="color:#7dd3fc;background:rgba(14,165,233,0.18)">時刻修正</span>`
+        :`<span class="pin-tag" style="color:#fcd34d;background:rgba(245,158,11,0.18)">押し忘れ追加</span>`);
+    const drPreview=r.dailyReport?renderReportPreviewHtml({id:0,isRemote:true,dailyReport:r.dailyReport},false):"";
     return `<div class="req-card">
       <div class="admin-item-top">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -3244,10 +3747,14 @@ function renderAdminFixRequests(){
         <span style="font-size:11px;color:var(--sub)">${r.date}</span>
       </div>
       <div class="req-diff-box">
-        <div style="color:var(--sub);font-size:11px">変更前：${r.reqType==="edit"?`${r.origIn} 〜 ${r.origOut}（休憩${r.origBreak}分）`:"打刻記録なし"}</div>
-        <div style="color:#6ee7b7;font-weight:800">申請後：${r.newIn} 〜 ${r.newOut}（休憩${effBreak}分${appConfig.paidBreak!==false?"・有給":""}）➔ ${(wMin/60).toFixed(2)}h ／ ¥${newPay.toLocaleString()}</div>
-        <div style="color:#fcd34d;font-size:11.5px">📝 理由：${escHtml(r.reason)}</div>
+        ${r.reqType==="remote"
+          ?`<div style="color:#e9d5ff;font-weight:800">🏠 在宅作業時間：${formatMinJP(wMin)}（${(wMin/60).toFixed(2)}h）${r.remoteRangeNote?` [${escHtml(r.remoteRangeNote)}]`:""} ➔ ¥${newPay.toLocaleString()}</div>`
+          :`<div style="color:var(--sub);font-size:11px">変更前：${r.reqType==="edit"?`${r.origIn} 〜 ${r.origOut}（休憩${r.origBreak}分）`:"打刻記録なし"}</div>
+            <div style="color:#6ee7b7;font-weight:800">申請後：${r.newIn} 〜 ${r.newOut}（休憩${effBreak}分${appConfig.paidBreak!==false?"・有給":""}）➔ ${(wMin/60).toFixed(2)}h ／ ¥${newPay.toLocaleString()}</div>`
+        }
+        <div style="color:#fcd34d;font-size:11.5px">📝 ${escHtml(r.reason)}</div>
       </div>
+      ${drPreview}
       <div class="grid-2-btns">
         <button type="button" class="primary-btn" onclick="approveFixRequest(${r.staffId}, ${r.id})">✅ ワンタップ承認（反映）</button>
         <button type="button" class="danger-btn" onclick="rejectFixRequest(${r.staffId}, ${r.id})">✕ 却下する</button>
@@ -3278,12 +3785,13 @@ async function approveFixRequest(staffId,reqId){
   const req=st.fixRequests.find(r=>r.id===reqId);
   if(!req||req.status!=="pending")return;
 
-  const rawMin=calcShiftRawMin(req.newIn,req.newOut);
-  const effBreak=getEffectiveBreakMin(rawMin,req.newBreak||0);
-  const workMin=appConfig.paidBreak!==false?rawMin:Math.max(0,rawMin-effBreak);
+  const isRemoteReq=req.reqType==="remote";
+  const rawMin=(isRemoteReq&&typeof req.remoteMinutes==="number")?req.remoteMinutes:calcShiftRawMin(req.newIn,req.newOut);
+  const effBreak=isRemoteReq?0:getEffectiveBreakMin(rawMin,req.newBreak||0);
+  const workMin=isRemoteReq?rawMin:(appConfig.paidBreak!==false?rawMin:Math.max(0,rawMin-effBreak));
   const wage=getEffectiveWageForDate(st,req.date);
   const pay=Math.round((workMin/60)*wage);
-  const memoNote=`${req.reason}（申請承認済）`;
+  const memoNote=isRemoteReq?`🏠 在宅・時間外業務（承認済）`:`${req.reason}（申請承認済）`;
 
   let updatedExisting=false;
   if(req.targetSessionId){
@@ -3313,16 +3821,18 @@ async function approveFixRequest(staffId,reqId){
       staffId:st.id,
       staffName:st.name,
       inTime:req.newIn,
-      inTimeExact:`${req.newIn}:00(承認追加)`,
+      inTimeExact:isRemoteReq?"在宅(承認済)":`${req.newIn}:00(承認追加)`,
       outTime:req.newOut,
-      outTimeExact:`${req.newOut}:00(承認追加)`,
+      outTimeExact:isRemoteReq?"在宅(承認済)":`${req.newOut}:00(承認追加)`,
+      isRemote:isRemoteReq,
+      remoteRangeNote:req.remoteRangeNote||"",
       totalMin:rawMin,
       workMin,
       breakMin:effBreak,
       wageUsed:wage,
       pay,
       memo:memoNote,
-      dailyReport:null
+      dailyReport:req.dailyReport||null
     });
   }
 
@@ -3577,7 +4087,7 @@ function exportAdminShiftPNG(){
 }
 
 function closeShiftImageModal(){
-  document.getElementById("shiftImageModal").classList.remove("open");
+  document.getElementById("shiftImageModal").classList.remove("open");syncBodyScrollLock();
 }
 
 async function shareShiftExportImage(){
@@ -3652,7 +4162,7 @@ function openStaffModal(id){
   }
   document.getElementById("staffModal").classList.add("open");
 }
-function closeStaffModal(){document.getElementById("staffModal").classList.remove("open");editingStaffId=null;}
+function closeStaffModal(){document.getElementById("staffModal").classList.remove("open");syncBodyScrollLock();editingStaffId=null;}
 
 async function saveStaffModal(retroactiveAll=false){
   const name=document.getElementById("editStaffName").value.trim();
@@ -3744,7 +4254,7 @@ function openLiveClockInModal(staffId=null){
   document.getElementById("liveClockInModal").classList.add("open");
 }
 function closeLiveClockInModal(){
-  document.getElementById("liveClockInModal").classList.remove("open");
+  document.getElementById("liveClockInModal").classList.remove("open");syncBodyScrollLock();
 }
 function onLiveClockStaffChange(){
   const sid=Number(document.getElementById("liveClockStaffSelect").value);
@@ -3942,7 +4452,7 @@ function openEditSessionModal(id){
   updateEditSessionShiftHelper();
   document.getElementById("editSessionModal").classList.add("open");
 }
-function closeEditSessionModal(){document.getElementById("editSessionModal").classList.remove("open");editingSessionId=null;}
+function closeEditSessionModal(){document.getElementById("editSessionModal").classList.remove("open");syncBodyScrollLock();editingSessionId=null;}
 
 function saveEditedSession(){
   const date=document.getElementById("editSessionDate").value||getTodayISO(),staffName=document.getElementById("editSessionStaff").value,inTime=document.getElementById("editSessionIn").value,outTime=document.getElementById("editSessionOut").value,inputBreak=Math.max(0,parseInt(document.getElementById("editSessionBreak").value,10)||0),memo=document.getElementById("editSessionMemo").value.trim();
@@ -3989,7 +4499,7 @@ function openPinModal(t){
   document.getElementById("pinModalTitle").textContent=c.title;document.getElementById("pinHintText").textContent=c.hint;
   enteredPin="";isVerifyingPin=false;document.getElementById("pinError").textContent="";updatePinDots();document.getElementById("pinModal").classList.add("open");
 }
-function closePinModal(){document.getElementById("pinModal").classList.remove("open");enteredPin="";isVerifyingPin=false;}
+function closePinModal(){document.getElementById("pinModal").classList.remove("open");syncBodyScrollLock();enteredPin="";isVerifyingPin=false;}
 function updatePinDots(){document.querySelectorAll("#pinDots .pin-dot").forEach((d,i)=>d.classList.toggle("filled",i<enteredPin.length));}
 function pressKey(n){
   if(isVerifyingPin||enteredPin.length>=4)return;
@@ -4023,6 +4533,11 @@ async function verifyPin(){
   if(activeAction==="personal_mypage"){
     loggedInPersonalId=st.id;closePinModal();switchView("mypage");switchMyPageTab(pendingMyPageTab);resetAutoLockTimer();
     showBanner("マイページ",`${st.name} さんのマイページを開きました`);return;
+  }
+  if(activeAction==="remote_report"){
+    closePinModal();
+    openRemoteReportModal(st.id);
+    return;
   }
 
   // シフト予定時刻は一切参照せず、打刻ボタンを押した瞬間の端末実時刻を正確に取得
@@ -4152,7 +4667,7 @@ function openConfirmModal({icon="🗑️",title="削除の確認",targetText="",
   document.getElementById("confirmActionModal").classList.add("open");
 }
 function closeConfirmModal(){
-  document.getElementById("confirmActionModal").classList.remove("open");
+  document.getElementById("confirmActionModal").classList.remove("open");syncBodyScrollLock();
   pendingConfirmCallback=null;
 }
 function executeConfirmedAction(){
@@ -4240,6 +4755,7 @@ function applyQueryAction(){
   if(a==="clockin"||a==="clockout"||a==="break"){switchView("staff");openPinModal(a);}
   else if(a==="history")requestMyPage("history");
   else if(a==="shift")requestMyPage("shift");
+  else if(a==="remote"){switchView("staff");openPinModal("remote_report");}
   else if(a==="admin")requestAdminAccess();
 }
 
