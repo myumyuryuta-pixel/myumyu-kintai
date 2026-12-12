@@ -242,7 +242,22 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .dr-mini-chip{appearance:none;border:1px solid rgba(148,163,184,0.28);background:rgba(30,41,59,0.9);color:#cbd5e1;font-family:inherit;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer;flex-shrink:0}
 .dr-mini-chip:active{background:#34d399;color:#061018}
 .dr-textarea{width:100%;border:none;outline:none;background:transparent;color:#f8fafc;font-family:inherit;font-size:16px;line-height:1.5;resize:vertical;min-height:52px;display:block}
-.dr-textarea::placeholder{color:#64748b;font-size:13px}
+.dr-textarea::placeholder{color:rgba(148,163,184,0.34);font-size:12.5px;line-height:1.48;font-weight:400}
+.dr-req-badge{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;color:#fca5a5;background:rgba(239,68,68,0.18);border:1px solid rgba(248,113,113,0.45);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.dr-opt-badge{display:inline-flex;align-items:center;font-size:10px;font-weight:700;color:#94a3b8;background:rgba(148,163,184,0.12);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.dr-field-card.req-filled{border-color:rgba(52,211,153,0.45)}
+.dr-field-card.req-error{border-color:#f87171!important;box-shadow:0 0 0 2px rgba(248,113,113,0.28)!important;background:rgba(45,14,22,0.55)}
+.dr-assist-bar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed rgba(148,163,184,0.16)}
+.dr-stamp-chip{appearance:none;border:1px solid rgba(56,189,248,0.32);background:rgba(15,23,42,0.92);color:#bae6fd;font-family:inherit;font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px;cursor:pointer;line-height:1.2;display:inline-flex;align-items:center;gap:3px}
+.dr-stamp-chip:active{background:#38bdf8;color:#061018}
+.dr-stamp-chip.sub-line{border-color:rgba(52,211,153,0.4);color:#6ee7b7}
+.dr-stamp-chip.sub-line:active{background:#34d399;color:#061018}
+.dr-stamp-chip.phrase-chip{border-color:rgba(251,191,36,0.34);color:#fde68a}
+.dr-stamp-chip.phrase-chip:active{background:#fbbf24;color:#061018}
+.dr-divider-row{display:flex;align-items:center;gap:8px;margin:12px 0 10px;color:#64748b;font-size:10.5px;font-weight:700}
+.dr-divider-row::before,.dr-divider-row::after{content:"";flex:1;height:1px;background:rgba(148,163,184,0.2)}
+.dr-inline-error{background:rgba(239,68,68,0.16);border:1px solid rgba(248,113,113,0.5);color:#fecaca;font-size:12px;font-weight:700;line-height:1.45;padding:10px 12px;border-radius:12px}
+.dr-draft-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(14,165,233,0.12);border:1px solid rgba(56,189,248,0.3);border-radius:10px;padding:7px 10px;font-size:11px;color:#bae6fd}
 .dr-submit-btn{appearance:none;width:100%;border:none;border-radius:14px;padding:14px 14px;background:linear-gradient(135deg,#10b981 0%,#06b6d4 55%,#3b82f6 100%);color:#04131d;font-family:inherit;font-size:14px;font-weight:800;line-height:1.35;cursor:pointer;box-shadow:0 10px 24px rgba(6,182,212,0.28);display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
 .dr-submit-btn.remote-submit{background:linear-gradient(135deg,#a855f7 0%,#38bdf8 55%,#10b981 100%);color:#061018}
 .dr-submit-btn:disabled{opacity:0.65;cursor:wait}
@@ -938,100 +953,149 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理 v8.3</span>
+    <span>MYUMYU 勤怠管理 v8.4</span>
     <button type="button" class="admin-footer-btn" style="position:relative" onclick="requestAdminAccess()">🔒 マスター管理 <span id="footerPendingDot" class="is-hidden" style="display:inline-block;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:3px">承認待</span></button>
   </footer>
 </div>
 
-<!-- お洒落な退勤後・業務日報入力モーダル（スクロール・文字切れ完全修正版） -->
+<!-- お洒落な退勤後・業務日報入力モーダル（v8.4 新4項目・必須チェック・かんたん入力アシスト搭載） -->
 <div class="dr-overlay" id="dailyReportModal">
   <div class="dr-modal" onclick="event.stopPropagation()">
     <div class="dr-top-close-row">
-      <span style="font-size:11.5px;font-weight:800;color:#94a3b8">📝 業務日報フォーム</span>
-      <button type="button" class="dr-close-x" onclick="skipDailyReport()">✕ 閉じる</button>
+      <span style="font-size:11.5px;font-weight:800;color:#94a3b8">📝 業務日報フォーム（＊必須2項目）</span>
+      <button type="button" class="dr-close-x" id="drTopCloseBtn" onclick="cancelOrCloseDailyReport()">✕ 閉じる</button>
     </div>
+
     <div class="dr-hero" id="drHeroBox">
       <div class="dr-hero-top">
-        <span class="dr-confirmed-pill" id="drConfirmedBadge">🌙 退勤打刻 確定済</span>
+        <span class="dr-confirmed-pill" id="drConfirmedBadge">🌙 退勤時刻 キープ中</span>
         <span class="dr-exact-time" id="drExactTimePill">実打刻 --:--:--</span>
       </div>
       <div class="dr-hero-title"><span>📝</span><span id="drModalTitle">本日の業務日報</span></div>
       <div class="dr-hero-summary" id="drSessionSummary">スタッフ さん</div>
-      <div class="dr-hero-note" id="drHeroNote">※退勤時刻は確定済みです。送信を押すと「退勤LINE通知」と「日報」が1通にまとまって送信されます✨</div>
+      <div class="dr-hero-note" id="drHeroNote">※「担当業務」と「まとめ」は必須項目です。入力して送信すると退勤登録＆LINE通知が完了します✨</div>
+    </div>
+
+    <div id="drDraftRestoredBar" class="dr-draft-bar is-hidden">
+      <span>✏️ 入力途中の下書きを自動復元しました</span>
+      <button type="button" class="dr-mini-chip" onclick="clearReportInputs('dr')">白紙に戻す</button>
     </div>
 
     <!-- ワンタップ前回コピー＆マイ定型業務テンプレートバー -->
     <div style="display:flex;flex-direction:column;gap:5px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px">
-        <span style="font-size:11px;font-weight:800;color:#67e8f9">⚡ 時短入力（前回コピー・定型テンプレ）</span>
+        <span style="font-size:11px;font-weight:800;color:#67e8f9">⚡ 時短コピー（前回分・マイ定型テンプレ）</span>
         <span style="font-size:10px;color:var(--sub)" id="drTemplateHint"></span>
       </div>
       <div class="dr-tpl-bar">
-        <button type="button" class="dr-tpl-btn" onclick="applyPrevDailyReport(true)">⏪ 前回の業務名のみ</button>
-        <button type="button" class="dr-tpl-btn" onclick="applyPrevDailyReport(false)">📋 前回の日報全体</button>
+        <button type="button" class="dr-tpl-btn" onclick="applyPrevDailyReport(true)">⏪ 前回の担当業務コピー</button>
+        <button type="button" class="dr-tpl-btn" onclick="applyPrevDailyReport(false)">📋 前回の日報全体コピー</button>
         <button type="button" class="dr-tpl-btn" style="color:#fde68a;border-color:rgba(251,191,36,0.35)" onclick="loadStaffReportTemplate()">⭐ 定型テンプレ読込</button>
         <button type="button" class="dr-tpl-btn" style="color:#6ee7b7;border-color:rgba(52,211,153,0.35)" onclick="saveStaffReportTemplate()">💾 今の内容を定型保存</button>
       </div>
     </div>
 
     <div class="dr-fields">
-      <div class="dr-field-card">
+      <!-- ① 必須：担当業務/（件数）・案件名 -->
+      <div class="dr-field-card" id="drTaskCard">
         <div class="dr-field-head">
-          <label class="dr-field-label" for="drTaskInput"><span>💼</span><span class="dr-field-tag">【担当業務・案件名】</span></label>
+          <label class="dr-field-label" for="drTaskInput"><span>💼</span><span class="dr-field-tag">【担当業務/（件数）・案件名】</span></label>
+          <span class="dr-req-badge">＊必須</span>
         </div>
-        <textarea id="drTaskInput" class="dr-textarea" rows="2" placeholder="例：A社案件対応、EC更新業務、店舗ホール業務など"></textarea>
+        <div style="font-size:10.5px;color:#94a3b8;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between;gap:6px">
+          <span>👇 タップで挿入（同じボタン連続タップで件数が＋1増えます）</span>
+          <button type="button" class="dr-mini-chip" style="font-size:10px;padding:2px 7px" onclick="toggleCustomStampEditor('dr')">＋ボタン追加</button>
+        </div>
+        <div id="drCustomStampEditor" class="is-hidden" style="background:rgba(15,23,42,0.95);border:1px solid var(--bdr);border-radius:10px;padding:8px;margin-bottom:8px">
+          <div style="font-size:10.5px;color:#cbd5e1;margin-bottom:5px">自分用のワンタップ業務ボタンを追加（例：バナー作成 / 営業架電 など）</div>
+          <div style="display:flex;gap:5px">
+            <input type="text" id="drNewStampLabel" class="form-input" style="padding:6px 8px;font-size:13px" placeholder="業務名" />
+            <select id="drNewStampUnit" class="form-select" style="width:74px;padding:6px 6px;font-size:12.5px;flex-shrink:0">
+              <option value="件">(件)</option>
+              <option value="名">(名)</option>
+              <option value="">単位なし</option>
+            </select>
+            <button type="button" class="primary-btn" style="padding:6px 10px;font-size:11.5px;white-space:nowrap" onclick="addCustomTaskStamp('dr')">追加</button>
+          </div>
+        </div>
+        <div class="dr-assist-bar" id="drTaskStampBar"></div>
+        <textarea id="drTaskInput" class="dr-textarea" rows="6" oninput="onReportFieldInput('dr')" placeholder="名刺デザイン（10件）
+写真名刺カット（1名）
+写真名刺デザイン（2名）
+・アンジュール/〇〇さん
+・金夜叉/〇〇さん
+レタッチ（2名）
+・ラブコレクション/〇〇さん
+・やみつきエステ/〇〇さん"></textarea>
       </div>
 
-      <div class="dr-field-card">
+      <!-- ② 必須：まとめ（出来るようになった事） -->
+      <div class="dr-field-card" id="drSummaryCard">
         <div class="dr-field-head">
-          <label class="dr-field-label" for="drDoneInput"><span>✅</span><span class="dr-field-tag">【完了した作業・件数】</span></label>
+          <label class="dr-field-label" for="drSummaryInput"><span>✨</span><span class="dr-field-tag">【まとめ（出来るようになった事）】</span></label>
+          <span class="dr-req-badge">＊必須</span>
         </div>
-        <textarea id="drDoneInput" class="dr-textarea" rows="2" placeholder="例：データ入力 30件完了、問い合わせ対応 12件"></textarea>
+        <div class="dr-assist-bar">
+          <button type="button" class="dr-stamp-chip phrase-chip" onclick="appendReportPhrase('drSummaryInput','前回より作業スピードが上がり、件数が増えました。','dr')">＋スピード・件数UP</button>
+          <button type="button" class="dr-stamp-chip phrase-chip" onclick="appendReportPhrase('drSummaryInput','また、〇〇も教えてもらった為今後は実際に作成していきたいと思います。','dr')">＋新しく教わった事</button>
+          <button type="button" class="dr-stamp-chip phrase-chip" onclick="appendReportPhrase('drSummaryInput','〇〇の作業を一人でスムーズに進められるようになりました。','dr')">＋出来るようになった事</button>
+          <button type="button" class="dr-stamp-chip phrase-chip" onclick="appendReportPhrase('drSummaryInput','確認を徹底し、ミスなく丁寧に仕上げることができました。','dr')">＋丁寧・正確さ</button>
+        </div>
+        <textarea id="drSummaryInput" class="dr-textarea" rows="4" oninput="onReportFieldInput('dr')" placeholder="前回より名刺デザインのスピードが上がり◯件増えました。
+また、写真名刺のカットも教えてもらった為今後は実際に作成していきたいと思います。
+レタッチ業務も少し教わりました。"></textarea>
       </div>
 
+      <div class="dr-divider-row">任意項目（空欄のまま送信すると自動で「特になし」になります）</div>
+
+      <!-- ③ 任意：引き継ぎ -->
       <div class="dr-field-card">
         <div class="dr-field-head">
-          <label class="dr-field-label" for="drPendingInput"><span>⏳</span><span class="dr-field-tag">【未完了・確認待ち】</span></label>
-          <button type="button" class="dr-mini-chip" onclick="fillDrQuick('drPendingInput','特になし')">特になし</button>
+          <label class="dr-field-label" for="drHandoverInput"><span>🤝</span><span class="dr-field-tag">【引き継ぎ】</span></label>
+          <span class="dr-opt-badge">任意</span>
         </div>
-        <textarea id="drPendingInput" class="dr-textarea" rows="2" placeholder="例：B社修正分の確認待ち（1件） ／ 特になし"></textarea>
+        <div class="dr-assist-bar">
+          <button type="button" class="dr-mini-chip" onclick="fillDrQuick('drHandoverInput','特になし','dr')">特になし</button>
+          <button type="button" class="dr-mini-chip" onclick="appendReportPhrase('drHandoverInput','〇〇さんの〇〇途中です。','dr')">＋作業途中あり</button>
+          <button type="button" class="dr-mini-chip" onclick="appendReportPhrase('drHandoverInput','〇〇の確認待ちです。','dr')">＋確認待ちあり</button>
+        </div>
+        <textarea id="drHandoverInput" class="dr-textarea" rows="2" oninput="onReportFieldInput('dr')" placeholder="恋するバニー◯◯さんのレタッチ途中です。"></textarea>
       </div>
 
+      <!-- ④ 任意：質問・困ったこと・共有事項 -->
       <div class="dr-field-card">
         <div class="dr-field-head">
-          <label class="dr-field-label" for="drHandoverInput"><span>🤝</span><span class="dr-field-tag">【引き継ぎ・共有事項】</span></label>
-          <button type="button" class="dr-mini-chip" onclick="fillDrQuick('drHandoverInput','特になし')">特になし</button>
+          <label class="dr-field-label" for="drQuestionInput"><span>💬</span><span class="dr-field-tag">【質問・困ったこと・共有事項】</span></label>
+          <span class="dr-opt-badge">任意</span>
         </div>
-        <textarea id="drHandoverInput" class="dr-textarea" rows="2" placeholder="例：明日午前中に〇〇の対応をお願いします ／ 特になし"></textarea>
-      </div>
-
-      <div class="dr-field-card">
-        <div class="dr-field-head">
-          <label class="dr-field-label" for="drQuestionInput"><span>💬</span><span class="dr-field-tag">【質問・困ったこと】</span></label>
-          <button type="button" class="dr-mini-chip" onclick="fillDrQuick('drQuestionInput','特になし')">特になし</button>
+        <div class="dr-assist-bar">
+          <button type="button" class="dr-mini-chip" onclick="fillDrQuick('drQuestionInput','特になし','dr')">特になし</button>
+          <button type="button" class="dr-mini-chip" onclick="appendReportPhrase('drQuestionInput','次回〇〇について相談したいです。','dr')">＋相談あり</button>
         </div>
-        <textarea id="drQuestionInput" class="dr-textarea" rows="2" placeholder="例：〇〇の処理手順について相談したいです ／ 特になし"></textarea>
+        <textarea id="drQuestionInput" class="dr-textarea" rows="2" oninput="onReportFieldInput('dr')" placeholder="特になし"></textarea>
       </div>
     </div>
+
+    <div id="drValidationError" class="dr-inline-error is-hidden"></div>
 
     <label class="toggle-row is-hidden" id="drResendLineRow" style="padding:9px 12px;font-size:12px">
       <span>開いているトークにも投稿（※公式LINEへは自動通知）</span>
       <input type="checkbox" id="drResendLineCheck" />
     </label>
 
-    <button type="button" class="dr-submit-btn" id="drSubmitBtn" onclick="submitDailyReport()">✨ 退勤通知と一緒にLINE送信して完了</button>
+    <button type="button" class="dr-submit-btn" id="drSubmitBtn" onclick="submitDailyReport()">✨ 日報を登録して退勤完了（LINE送信）</button>
     <div class="dr-sub-actions">
       <button type="button" class="secondary-btn" style="width:100%;padding:10px" onclick="copyCurrentDailyReportDraft()">📋 日報文をコピー</button>
-      <button type="button" class="secondary-btn" id="drSkipBtn" style="width:100%;padding:10px;color:var(--sub)" onclick="skipDailyReport()">スキップして完了</button>
+      <button type="button" class="secondary-btn" id="drSkipBtn" style="width:100%;padding:10px;color:var(--sub)" onclick="cancelOrCloseDailyReport()">↩️ 退勤前に戻る</button>
     </div>
   </div>
 </div>
 
-<!-- 🏠 在宅・勤務時間外業務の報告モーダル（日報と同じ5項目＋作業時間計上/報告のみ対応） -->
+<!-- 🏠 在宅・勤務時間外業務の報告モーダル（日報と同じ新4項目・必須チェック・かんたん入力アシスト対応） -->
 <div class="dr-overlay" id="remoteReportModal">
   <div class="dr-modal" style="border-color:rgba(192,132,252,0.45)" onclick="event.stopPropagation()">
     <div class="dr-top-close-row">
-      <span style="font-size:11.5px;font-weight:800;color:#e9d5ff">🏠 在宅・時間外業務フォーム</span>
+      <span style="font-size:11.5px;font-weight:800;color:#e9d5ff">🏠 在宅・時間外業務フォーム（＊必須2項目）</span>
       <button type="button" class="dr-close-x" onclick="closeRemoteReportModal()">✕ 閉じる</button>
     </div>
 
@@ -1042,6 +1106,11 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
       </div>
       <div class="dr-hero-title">🏠 在宅・勤務時間外の業務報告</div>
       <div class="dr-hero-note" id="rwPolicyNote">行った業務内容を日報形式で報告し、LINEトークへ共有＆履歴に記録できます✨</div>
+    </div>
+
+    <div id="rwDraftRestoredBar" class="dr-draft-bar is-hidden">
+      <span>✏️ 入力途中の下書きを自動復元しました</span>
+      <button type="button" class="dr-mini-chip" onclick="clearReportInputs('rw')">白紙に戻す</button>
     </div>
 
     <div id="rwAdminStaffRow" class="form-group is-hidden" style="margin-bottom:0">
@@ -1101,56 +1170,98 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
     <!-- 時短入力（前回コピー・定型テンプレ） -->
     <div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px;margin-bottom:5px">
-        <span style="font-size:11px;font-weight:800;color:#e9d5ff">⚡ 時短入力（前回コピー・定型テンプレ）</span>
+        <span style="font-size:11px;font-weight:800;color:#e9d5ff">⚡ 時短コピー（前回分・マイ定型テンプレ）</span>
         <span style="font-size:10px;color:var(--sub)" id="rwTemplateHint"></span>
       </div>
       <div class="dr-tpl-bar" style="border-color:rgba(192,132,252,0.28)">
-        <button type="button" class="dr-tpl-btn" onclick="applyRwPrevReport(true)">⏪ 前回の業務名のみ</button>
-        <button type="button" class="dr-tpl-btn" onclick="applyRwPrevReport(false)">📋 前回の日報全体</button>
+        <button type="button" class="dr-tpl-btn" onclick="applyRwPrevReport(true)">⏪ 前回の担当業務コピー</button>
+        <button type="button" class="dr-tpl-btn" onclick="applyRwPrevReport(false)">📋 前回の日報全体コピー</button>
         <button type="button" class="dr-tpl-btn" style="color:#fde68a;border-color:rgba(251,191,36,0.35)" onclick="loadRwStaffTemplate()">⭐ 定型テンプレ読込</button>
         <button type="button" class="dr-tpl-btn" style="color:#6ee7b7;border-color:rgba(52,211,153,0.35)" onclick="saveRwStaffTemplate()">💾 今の内容を定型保存</button>
       </div>
     </div>
 
     <div class="dr-fields">
-      <div class="dr-field-card">
+      <!-- ① 必須：担当業務/（件数）・案件名 -->
+      <div class="dr-field-card" id="rwTaskCard">
         <div class="dr-field-head">
-          <label class="dr-field-label" for="rwTaskInput"><span>💼</span><span class="dr-field-tag">【担当業務・案件名】</span></label>
+          <label class="dr-field-label" for="rwTaskInput"><span>💼</span><span class="dr-field-tag">【担当業務/（件数）・案件名】</span></label>
+          <span class="dr-req-badge">＊必須</span>
         </div>
-        <textarea id="rwTaskInput" class="dr-textarea" rows="2" placeholder="例：在宅デザイン修正、ECバナー作成、顧客メール対応など"></textarea>
+        <div style="font-size:10.5px;color:#94a3b8;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between;gap:6px">
+          <span>👇 タップで挿入（連続タップで件数＋1）</span>
+          <button type="button" class="dr-mini-chip" style="font-size:10px;padding:2px 7px" onclick="toggleCustomStampEditor('rw')">＋ボタン追加</button>
+        </div>
+        <div id="rwCustomStampEditor" class="is-hidden" style="background:rgba(15,23,42,0.95);border:1px solid var(--bdr);border-radius:10px;padding:8px;margin-bottom:8px">
+          <div style="display:flex;gap:5px">
+            <input type="text" id="rwNewStampLabel" class="form-input" style="padding:6px 8px;font-size:13px" placeholder="業務名" />
+            <select id="rwNewStampUnit" class="form-select" style="width:74px;padding:6px 6px;font-size:12.5px;flex-shrink:0">
+              <option value="件">(件)</option>
+              <option value="名">(名)</option>
+              <option value="">単位なし</option>
+            </select>
+            <button type="button" class="primary-btn" style="padding:6px 10px;font-size:11.5px;white-space:nowrap" onclick="addCustomTaskStamp('rw')">追加</button>
+          </div>
+        </div>
+        <div class="dr-assist-bar" id="rwTaskStampBar"></div>
+        <textarea id="rwTaskInput" class="dr-textarea" rows="6" oninput="onReportFieldInput('rw')" placeholder="名刺デザイン（10件）
+写真名刺カット（1名）
+写真名刺デザイン（2名）
+・アンジュール/〇〇さん
+・金夜叉/〇〇さん
+レタッチ（2名）
+・ラブコレクション/〇〇さん
+・やみつきエステ/〇〇さん"></textarea>
       </div>
 
-      <div class="dr-field-card">
+      <!-- ② 必須：まとめ（出来るようになった事） -->
+      <div class="dr-field-card" id="rwSummaryCard">
         <div class="dr-field-head">
-          <label class="dr-field-label" for="rwDoneInput"><span>✅</span><span class="dr-field-tag">【完了した作業・件数】</span></label>
+          <label class="dr-field-label" for="rwSummaryInput"><span>✨</span><span class="dr-field-tag">【まとめ（出来るようになった事）】</span></label>
+          <span class="dr-req-badge">＊必須</span>
         </div>
-        <textarea id="rwDoneInput" class="dr-textarea" rows="2" placeholder="例：LPバナー3枚入稿完了、緊急問い合わせ2件返信"></textarea>
+        <div class="dr-assist-bar">
+          <button type="button" class="dr-stamp-chip phrase-chip" onclick="appendReportPhrase('rwSummaryInput','前回より作業スピードが上がり、件数が増えました。','rw')">＋スピード・件数UP</button>
+          <button type="button" class="dr-stamp-chip phrase-chip" onclick="appendReportPhrase('rwSummaryInput','また、〇〇も教えてもらった為今後は実際に作成していきたいと思います。','rw')">＋新しく教わった事</button>
+          <button type="button" class="dr-stamp-chip phrase-chip" onclick="appendReportPhrase('rwSummaryInput','〇〇の作業を一人でスムーズに進められるようになりました。','rw')">＋出来るようになった事</button>
+          <button type="button" class="dr-stamp-chip phrase-chip" onclick="appendReportPhrase('rwSummaryInput','確認を徹底し、ミスなく丁寧に仕上げることができました。','rw')">＋丁寧・正確さ</button>
+        </div>
+        <textarea id="rwSummaryInput" class="dr-textarea" rows="4" oninput="onReportFieldInput('rw')" placeholder="前回より名刺デザインのスピードが上がり◯件増えました。
+また、写真名刺のカットも教えてもらった為今後は実際に作成していきたいと思います。
+レタッチ業務も少し教わりました。"></textarea>
       </div>
 
+      <div class="dr-divider-row">任意項目（空欄のまま送信すると自動で「特になし」になります）</div>
+
+      <!-- ③ 任意：引き継ぎ -->
       <div class="dr-field-card">
         <div class="dr-field-head">
-          <label class="dr-field-label" for="rwPendingInput"><span>⏳</span><span class="dr-field-tag">【未完了・確認待ち】</span></label>
-          <button type="button" class="dr-mini-chip" onclick="fillDrQuick('rwPendingInput','特になし')">特になし</button>
+          <label class="dr-field-label" for="rwHandoverInput"><span>🤝</span><span class="dr-field-tag">【引き継ぎ】</span></label>
+          <span class="dr-opt-badge">任意</span>
         </div>
-        <textarea id="rwPendingInput" class="dr-textarea" rows="2" placeholder="例：クライアント確認待ち（1件） ／ 特になし"></textarea>
+        <div class="dr-assist-bar">
+          <button type="button" class="dr-mini-chip" onclick="fillDrQuick('rwHandoverInput','特になし','rw')">特になし</button>
+          <button type="button" class="dr-mini-chip" onclick="appendReportPhrase('rwHandoverInput','〇〇さんの〇〇途中です。','rw')">＋作業途中あり</button>
+          <button type="button" class="dr-mini-chip" onclick="appendReportPhrase('rwHandoverInput','〇〇の確認待ちです。','rw')">＋確認待ちあり</button>
+        </div>
+        <textarea id="rwHandoverInput" class="dr-textarea" rows="2" oninput="onReportFieldInput('rw')" placeholder="恋するバニー◯◯さんのレタッチ途中です。"></textarea>
       </div>
 
+      <!-- ④ 任意：質問・困ったこと・共有事項 -->
       <div class="dr-field-card">
         <div class="dr-field-head">
-          <label class="dr-field-label" for="rwHandoverInput"><span>🤝</span><span class="dr-field-tag">【引き継ぎ・共有事項】</span></label>
-          <button type="button" class="dr-mini-chip" onclick="fillDrQuick('rwHandoverInput','特になし')">特になし</button>
+          <label class="dr-field-label" for="rwQuestionInput"><span>💬</span><span class="dr-field-tag">【質問・困ったこと・共有事項】</span></label>
+          <span class="dr-opt-badge">任意</span>
         </div>
-        <textarea id="rwHandoverInput" class="dr-textarea" rows="2" placeholder="例：ドライブに最新データをアップ済みです ／ 特になし"></textarea>
-      </div>
-
-      <div class="dr-field-card">
-        <div class="dr-field-head">
-          <label class="dr-field-label" for="rwQuestionInput"><span>💬</span><span class="dr-field-tag">【質問・困ったこと】</span></label>
-          <button type="button" class="dr-mini-chip" onclick="fillDrQuick('rwQuestionInput','特になし')">特になし</button>
+        <div class="dr-assist-bar">
+          <button type="button" class="dr-mini-chip" onclick="fillDrQuick('rwQuestionInput','特になし','rw')">特になし</button>
+          <button type="button" class="dr-mini-chip" onclick="appendReportPhrase('rwQuestionInput','次回〇〇について相談したいです。','rw')">＋相談あり</button>
         </div>
-        <textarea id="rwQuestionInput" class="dr-textarea" rows="2" placeholder="例：特になし"></textarea>
+        <textarea id="rwQuestionInput" class="dr-textarea" rows="2" oninput="onReportFieldInput('rw')" placeholder="特になし"></textarea>
       </div>
     </div>
+
+    <div id="rwValidationError" class="dr-inline-error is-hidden"></div>
 
     <label class="toggle-row" style="padding:10px 12px;font-size:12.5px">
       <span>💬 開いているトーク（グループLINE等）にも投稿（※公式LINEへは自動通知）</span>
@@ -2307,29 +2418,81 @@ function updateClock(){
 }
 
 
-let activeReportSessionId=null,isLiveClockOutReport=false,pendingClockOutMeta=null;
+let activeReportSessionId=null,isLiveClockOutReport=false,pendingClockOutMeta=null,pendingLiveClockOutDraft=null;
+
+const DEFAULT_TASK_STAMPS=[
+  {label:"名刺デザイン",unit:"件"},
+  {label:"写真名刺カット",unit:"名"},
+  {label:"写真名刺デザイン",unit:"名"},
+  {label:"レタッチ",unit:"名"}
+];
+
+function normStaffKey(name){
+  return String(name||"").replace(/[\s　]+/g,"");
+}
+
+// シフト情報から次回の出勤日を自動取得（例：「次回出勤日 12月18日」）
+function getNextShiftDateLine(staffName,baseDateISO,afterTimeHM=""){
+  const key=normStaffKey(staffName);
+  if(!key)return "次回出勤日 未登録";
+  const base=baseDateISO||getTodayISO();
+  const upcoming=shiftList
+    .filter(s=>{
+      if(!s||s.isOff||!s.date)return false;
+      if(normStaffKey(s.name)!==key)return false;
+      if(s.date>base)return true;
+      if(s.date===base&&s.start&&afterTimeHM&&s.start>afterTimeHM)return true;
+      return false;
+    })
+    .sort((a,b)=>a.date.localeCompare(b.date)||(a.start||"").localeCompare(b.start||""));
+  if(!upcoming.length){
+    return "次回出勤日 未登録";
+  }
+  const ns=upcoming[0];
+  const parts=ns.date.split("-").map(Number);
+  if(parts.length>=3&&!Number.isNaN(parts[1])&&!Number.isNaN(parts[2])){
+    if(ns.date===base&&ns.start){
+      return `次回出勤日 本日${parts[1]}月${parts[2]}日（${ns.start}〜）`;
+    }
+    return `次回出勤日 ${parts[1]}月${parts[2]}日`;
+  }
+  return `次回出勤日 ${ns.date}`;
+}
+
 function hasDailyReportContent(dr){
   if(!dr||typeof dr!=="object")return false;
-  return Boolean((dr.task||"").trim()||(dr.done||"").trim()||(dr.pending||"").trim()||(dr.handover||"").trim()||(dr.question||"").trim());
+  return Boolean((dr.task||"").trim()||(dr.summary||"").trim()||(dr.done||"").trim()||(dr.pending||"").trim()||(dr.handover||"").trim()||(dr.question||"").trim());
+}
+function getReportSummaryText(dr){
+  if(!dr||typeof dr!=="object")return "";
+  if(dr.summary!==undefined)return (dr.summary||"").trim();
+  return (dr.done||"").trim();
+}
+function getReportHandoverText(dr){
+  if(!dr||typeof dr!=="object")return "";
+  let h=(dr.handover||"").trim();
+  if(dr.summary===undefined&&(dr.pending||"").trim()&&dr.pending.trim()!=="特になし"){
+    h=h?`${h}\n（未完了・確認待ち：${dr.pending.trim()}）`:`未完了・確認待ち：${dr.pending.trim()}`;
+  }
+  return h;
 }
 function formatDailyReportBlock(dr){
   const t=(dr&&dr.task||"").trim()||"ー";
-  const d=(dr&&dr.done||"").trim()||"ー";
-  const p=(dr&&dr.pending||"").trim()||"特になし";
-  const h=(dr&&dr.handover||"").trim()||"特になし";
+  const sum=getReportSummaryText(dr)||"ー";
+  const h=getReportHandoverText(dr)||"特になし";
   const q=(dr&&dr.question||"").trim()||"特になし";
-  return `【担当業務・案件名】\n${t}\n\n【完了した作業・件数】\n${d}\n\n【未完了・確認待ち】\n${p}\n\n【引き継ぎ・共有事項】\n${h}\n\n【質問・困ったこと】\n${q}`;
+  return `【担当業務/（件数）・案件名】\n${t}\n\n【まとめ（出来るようになった事）】\n${sum}\n\n━━━━━━━━━━━━━━\n\n【引き継ぎ】\n${h}\n\n【質問・困ったこと・共有事項】\n${q}`;
 }
 function formatLineBreakSegment(breakMin){
   const mode=appConfig.breakDisplayMode||"legal_show";
   if(mode==="hide_line"||mode==="hide_all")return "";
-  if(!breakMin||breakMin<=0)return ""; // 6h以下の短時間勤務などで0分のときは「休憩 0分」と出さない
+  if(!breakMin||breakMin<=0)return "";
   return appConfig.paidBreak!==false?` ／ 休憩 ${breakMin}分(有給)`:` ／ 休憩 ${breakMin}分`;
 }
 function formatAppBreakSegment(breakMin){
   const mode=appConfig.breakDisplayMode||"legal_show";
   if(mode==="hide_all")return "";
-  if(!breakMin||breakMin<=0)return ""; // 0分のときは誤解を防ぐため非表示
+  if(!breakMin||breakMin<=0)return "";
   return appConfig.paidBreak!==false?` ／ 休憩 ${breakMin}分[時給対象]`:` ／ 休憩 ${breakMin}分`;
 }
 function withTimeout(promise,ms=5500){
@@ -2346,27 +2509,28 @@ function buildSessionReportShareText(sess){
     const rangeInfo=sess.isReportOnly
       ?`${sess.date} ／ 時間計上なし・業務報告のみ`
       :`${sess.date}${sess.remoteRangeNote?" "+sess.remoteRangeNote:""} ／ 在宅勤務 ${hrs}h [${formatMinJP(billMin)}]${sess.pendingApproval?" ※承認待ち":""}`;
-    const rHeader=`🏠【在宅・時間外業務報告】\n${sess.staffName} さんから在宅・時間外業務の報告がありました。\n（${rangeInfo}）`;
+    const nextLine=getNextShiftDateLine(sess.staffName,sess.date,"23:59");
+    const rHeader=`🏠【在宅・時間外業務報告】\n${sess.staffName} さんから在宅・時間外業務の報告がありました。\n（${rangeInfo}）\n${nextLine}`;
     if(!hasDailyReportContent(sess.dailyReport))return rHeader;
-    return `${rHeader}\n\n━━━━━━━━━━━━━━\n📝 在宅業務内容\n━━━━━━━━━━━━━━\n${formatDailyReportBlock(sess.dailyReport)}`;
+    return `${rHeader}\n\n━━━━━━━━━━━━━━\n📝 在宅業務内容\n━━━━━━━━━━━━━━\n\n${formatDailyReportBlock(sess.dailyReport)}`;
   }
   const durLabel=appConfig.paidBreak!==false?"勤務":"実働";
   const brSeg=formatLineBreakSegment(effBreak);
-  const baseClockOut=`🌙【退勤通知】\n${sess.staffName} さんが ${sess.outTime} に退勤しました。\n（${sess.inTime}〜${sess.outTime} ／ ${durLabel} ${hrs}h${brSeg}）`;
+  const nextShiftLine=getNextShiftDateLine(sess.staffName,sess.date||getTodayISO(),sess.outTime||"");
+  const baseClockOut=`🌙【退勤通知】\n${sess.staffName} さんが ${sess.outTime} に退勤しました。\n（${sess.inTime}〜${sess.outTime} ／ ${durLabel} ${hrs}h${brSeg}）\n${nextShiftLine}`;
   if(!hasDailyReportContent(sess.dailyReport)){
     return baseClockOut;
   }
-  return `${baseClockOut}\n\n━━━━━━━━━━━━━━\n📝 本日の業務日報\n━━━━━━━━━━━━━━\n${formatDailyReportBlock(sess.dailyReport)}`;
+  return `${baseClockOut}\n\n━━━━━━━━━━━━━━\n📝 本日の業務日報\n━━━━━━━━━━━━━━\n\n${formatDailyReportBlock(sess.dailyReport)}`;
 }
 function renderReportPreviewHtml(sess,allowEdit=true){
   if(!hasDailyReportContent(sess.dailyReport))return "";
   const dr=sess.dailyReport;
   const items=[
-    {k:"【担当業務・案件名】",v:dr.task},
-    {k:"【完了した作業・件数】",v:dr.done},
-    {k:"【未完了・確認待ち】",v:dr.pending},
-    {k:"【引き継ぎ・共有事項】",v:dr.handover},
-    {k:"【質問・困ったこと】",v:dr.question}
+    {k:"【担当業務/（件数）・案件名】",v:dr.task},
+    {k:"【まとめ（出来るようになった事）】",v:getReportSummaryText(dr)},
+    {k:"【引き継ぎ】",v:getReportHandoverText(dr)},
+    {k:"【質問・困ったこと・共有事項】",v:dr.question}
   ].filter(x=>(x.v||"").trim()!=="");
   return `<div class="report-preview-card">
     <div class="report-preview-head">
@@ -2379,24 +2543,270 @@ function renderReportPreviewHtml(sess,allowEdit=true){
     ${items.map(it=>`<div class="report-preview-item"><span class="report-preview-key">${it.k}</span><div class="report-preview-val">${escHtml(it.v)}</div></div>`).join("")}
   </div>`;
 }
-function fillDrQuick(inputId,val){
+
+// === かんたん入力アシスト（業務スタンプ連続タップ件数UP・定型文挿入・自動下書き保存） ===
+function getActiveReportStaff(prefix){
+  if(prefix==="rw")return staffList.find(s=>s.id===activeRemoteStaffId)||null;
+  const sess=getActiveDrTargetSession();
+  if(!sess)return null;
+  return staffList.find(x=>x.id===sess.staffId||x.name===sess.staffName)||null;
+}
+function getStaffTaskStamps(st){
+  if(st&&Array.isArray(st.customTaskStamps)&&st.customTaskStamps.length>0){
+    return st.customTaskStamps;
+  }
+  return DEFAULT_TASK_STAMPS.map(x=>({...x}));
+}
+function renderTaskStampBar(prefix){
+  const bar=document.getElementById(`${prefix}TaskStampBar`);
+  if(!bar)return;
+  const st=getActiveReportStaff(prefix);
+  const stamps=getStaffTaskStamps(st);
+  const editOpen=!document.getElementById(`${prefix}CustomStampEditor`).classList.contains("is-hidden");
+  const stampBtns=stamps.map((sp,idx)=>{
+    const unitTag=sp.unit?`(${sp.unit})`:"";
+    if(editOpen){
+      return `<button type="button" class="dr-stamp-chip" style="border-color:rgba(248,113,113,0.45);color:#fca5a5" onclick="removeCustomTaskStamp('${prefix}',${idx})">✕ ${escHtml(sp.label)}${escHtml(unitTag)}</button>`;
+    }
+    return `<button type="button" class="dr-stamp-chip" onclick="tapTaskStamp('${prefix}',${idx},1)">＋${escHtml(sp.label)}${escHtml(unitTag)}</button>`;
+  }).join("");
+  const helperBtns=editOpen?"":`
+    <button type="button" class="dr-stamp-chip" onclick="bumpLastTaskCount('${prefix}',5)">🔢 直前の件数＋5</button>
+    <button type="button" class="dr-stamp-chip sub-line" onclick="insertSubClientLine('${prefix}')">＋「・店名/〇〇さん」行</button>`;
+  bar.innerHTML=stampBtns+helperBtns;
+}
+function toggleCustomStampEditor(prefix){
+  const el=document.getElementById(`${prefix}CustomStampEditor`);
+  if(!el)return;
+  el.classList.toggle("is-hidden");
+  renderTaskStampBar(prefix);
+}
+async function addCustomTaskStamp(prefix){
+  const st=getActiveReportStaff(prefix);
+  const lblEl=document.getElementById(`${prefix}NewStampLabel`);
+  const unitEl=document.getElementById(`${prefix}NewStampUnit`);
+  const label=(lblEl.value||"").trim();
+  const unit=unitEl.value||"";
+  if(!label)return showBanner("未入力","追加する業務名を入力してください",true);
+  if(st){
+    const cur=getStaffTaskStamps(st);
+    cur.push({label,unit});
+    st.customTaskStamps=cur;
+    lblEl.value="";
+    renderTaskStampBar(prefix);
+    await withTimeout(saveAll(null));
+    showBanner("業務ボタン追加",`「${label}」のワンタップボタンを追加しました✨`);
+  }
+}
+async function removeCustomTaskStamp(prefix,idx){
+  const st=getActiveReportStaff(prefix);
+  if(!st)return;
+  const cur=getStaffTaskStamps(st);
+  cur.splice(idx,1);
+  st.customTaskStamps=cur.length?cur:DEFAULT_TASK_STAMPS.map(x=>({...x}));
+  renderTaskStampBar(prefix);
+  await withTimeout(saveAll(null));
+}
+function escapeRegExp(s){
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+}
+function tapTaskStamp(prefix,idx,delta=1){
+  const st=getActiveReportStaff(prefix);
+  const stamps=getStaffTaskStamps(st);
+  const sp=stamps[idx];
+  if(!sp)return;
+  const ta=document.getElementById(`${prefix}TaskInput`);
+  if(!ta)return;
+  let val=ta.value||"";
+  if(sp.unit){
+    const re=new RegExp(`(^|\n)(${escapeRegExp(sp.label)}[（(])(\d+)(${escapeRegExp(sp.unit)}[）)])`);
+    if(re.test(val)){
+      ta.value=val.replace(re,(m,p1,p2,numStr,p4)=>`${p1}${p2}${Math.max(1,parseInt(numStr,10)+delta)}${p4}`);
+      onReportFieldInput(prefix);
+      return;
+    }
+    const newLine=`${sp.label}（${Math.max(1,delta)}${sp.unit}）`;
+    ta.value=val.trim()?`${val.replace(/\s+$/,"")}\n${newLine}`:newLine;
+  }else{
+    ta.value=val.trim()?`${val.replace(/\s+$/,"")}\n${sp.label}`:sp.label;
+  }
+  onReportFieldInput(prefix);
+}
+function bumpLastTaskCount(prefix,delta=5){
+  const ta=document.getElementById(`${prefix}TaskInput`);
+  if(!ta)return;
+  const lines=(ta.value||"").split("\n");
+  for(let i=lines.length-1;i>=0;i--){
+    if(/[（(]\d+(?:件|名)[）)]/.test(lines[i])){
+      lines[i]=lines[i].replace(/([（(])(\d+)(件|名)([）)])/,(m,a,n,u,b)=>`${a}${Math.max(1,parseInt(n,10)+delta)}${u}${b}`);
+      ta.value=lines.join("\n");
+      onReportFieldInput(prefix);
+      return;
+    }
+  }
+  showBanner("案内","先に上の「＋名刺デザイン(件)」などの業務ボタンをタップしてから押すと件数を＋5できます",true);
+}
+function insertSubClientLine(prefix){
+  const ta=document.getElementById(`${prefix}TaskInput`);
+  if(!ta)return;
+  const cur=ta.value||"";
+  const ins="・/〇〇さん";
+  const next=cur.trim()?`${cur.replace(/\s+$/,"")}\n${ins}`:ins;
+  ta.value=next;
+  ta.focus();
+  const pos=next.lastIndexOf("・/")+1;
+  try{ta.setSelectionRange(pos,pos);}catch(e){}
+  onReportFieldInput(prefix);
+}
+function appendReportPhrase(inputId,phrase,prefix="dr"){
+  const el=document.getElementById(inputId);
+  if(!el)return;
+  const cur=(el.value||"").trim();
+  if(cur==="特になし"){
+    el.value=phrase;
+  }else{
+    el.value=cur?`${cur}\n${phrase}`:phrase;
+  }
+  el.focus();
+  onReportFieldInput(prefix);
+}
+function fillDrQuick(inputId,val,prefix="dr"){
   const el=document.getElementById(inputId);
   if(!el)return;
   el.value=val;
+  onReportFieldInput(prefix);
 }
-function openDailyReportModal(sessionId,isLiveClockOut=false,liveMeta=null){
-  const sess=sessions.find(x=>x.id===sessionId);
-  if(!sess)return;
-  activeReportSessionId=sessionId;
+
+function getReportDraftStorageKey(prefix,staffId){
+  return `myumyu_rep_draft_v84_${prefix}_${staffId||"anon"}`;
+}
+function saveReportDraftLocal(prefix){
+  const st=getActiveReportStaff(prefix);
+  if(!st)return;
+  // 既存日報の編集モード時は下書きを上書きしない
+  if(prefix==="dr"&&!isLiveClockOutReport)return;
+  const data={
+    task:document.getElementById(`${prefix}TaskInput`).value,
+    summary:document.getElementById(`${prefix}SummaryInput`).value,
+    handover:document.getElementById(`${prefix}HandoverInput`).value,
+    question:document.getElementById(`${prefix}QuestionInput`).value
+  };
+  try{
+    if(data.task.trim()||data.summary.trim()||data.handover.trim()||data.question.trim()){
+      localStorage.setItem(getReportDraftStorageKey(prefix,st.id),JSON.stringify(data));
+    }else{
+      localStorage.removeItem(getReportDraftStorageKey(prefix,st.id));
+    }
+  }catch(e){}
+}
+function clearReportDraftLocal(prefix,staffId){
+  try{localStorage.removeItem(getReportDraftStorageKey(prefix,staffId));}catch(e){}
+}
+function clearReportInputs(prefix){
+  document.getElementById(`${prefix}TaskInput`).value="";
+  document.getElementById(`${prefix}SummaryInput`).value="";
+  document.getElementById(`${prefix}HandoverInput`).value="";
+  document.getElementById(`${prefix}QuestionInput`).value="";
+  const bar=document.getElementById(`${prefix}DraftRestoredBar`);
+  if(bar)bar.classList.add("is-hidden");
+  const st=getActiveReportStaff(prefix);
+  if(st)clearReportDraftLocal(prefix,st.id);
+  refreshRequiredCardStates(prefix,false);
+}
+function refreshRequiredCardStates(prefix,showErrorIfEmpty=false){
+  const taskVal=document.getElementById(`${prefix}TaskInput`).value.trim();
+  const sumVal=document.getElementById(`${prefix}SummaryInput`).value.trim();
+  const taskCard=document.getElementById(`${prefix}TaskCard`);
+  const sumCard=document.getElementById(`${prefix}SummaryCard`);
+  const errBox=document.getElementById(`${prefix}ValidationError`);
+
+  if(taskCard){
+    taskCard.classList.toggle("req-filled",Boolean(taskVal));
+    if(taskVal)taskCard.classList.remove("req-error");
+    else if(showErrorIfEmpty)taskCard.classList.add("req-error");
+  }
+  if(sumCard){
+    sumCard.classList.toggle("req-filled",Boolean(sumVal));
+    if(sumVal)sumCard.classList.remove("req-error");
+    else if(showErrorIfEmpty)sumCard.classList.add("req-error");
+  }
+  if(errBox&&taskVal&&sumVal){
+    errBox.classList.add("is-hidden");
+    errBox.textContent="";
+  }
+}
+function onReportFieldInput(prefix){
+  refreshRequiredCardStates(prefix,false);
+  saveReportDraftLocal(prefix);
+}
+function validateRequiredReportFields(prefix){
+  const taskEl=document.getElementById(`${prefix}TaskInput`);
+  const sumEl=document.getElementById(`${prefix}SummaryInput`);
+  const errBox=document.getElementById(`${prefix}ValidationError`);
+  const missing=[];
+  if(!taskEl.value.trim())missing.push("【担当業務/（件数）・案件名】");
+  if(!sumEl.value.trim())missing.push("【まとめ（出来るようになった事）】");
+  refreshRequiredCardStates(prefix,true);
+  if(missing.length>0){
+    const msg=`⚠️ ${missing.join(" と ")} は必須項目です。入力しないと登録できません。`;
+    if(errBox){
+      errBox.textContent=msg;
+      errBox.classList.remove("is-hidden");
+    }
+    playFeedbackSound("warn");
+    showBanner("必須項目が未入力",`${missing.join("・")} を入力してください`,true);
+    const firstEmpty=!taskEl.value.trim()?taskEl:sumEl;
+    try{
+      firstEmpty.scrollIntoView({behavior:"smooth",block:"center"});
+      setTimeout(()=>firstEmpty.focus(),180);
+    }catch(e){}
+    return false;
+  }
+  if(errBox)errBox.classList.add("is-hidden");
+  return true;
+}
+
+function getActiveDrTargetSession(){
+  if(isLiveClockOutReport&&pendingLiveClockOutDraft)return pendingLiveClockOutDraft;
+  return sessions.find(x=>x.id===activeReportSessionId)||null;
+}
+
+function openDailyReportModal(sessionId,isLiveClockOut=false,liveMeta=null,uncommittedSession=null){
   isLiveClockOutReport=!!isLiveClockOut;
   pendingClockOutMeta=liveMeta||null;
+  pendingLiveClockOutDraft=(isLiveClockOut&&uncommittedSession)?uncommittedSession:null;
+  activeReportSessionId=sessionId;
 
-  const dr=sess.dailyReport||{};
+  const sess=getActiveDrTargetSession();
+  if(!sess)return;
+
+  let dr=sess.dailyReport||{};
+  let restoredDraft=false;
+  const st=staffList.find(x=>x.id===sess.staffId||x.name===sess.staffName);
+
+  // 新規退勤時は、もし入力途中の自動保存下書きがあれば自動復元
+  if(isLiveClockOutReport&&st&&!hasDailyReportContent(dr)){
+    try{
+      const rawDraft=localStorage.getItem(getReportDraftStorageKey("dr",st.id));
+      if(rawDraft){
+        const parsed=JSON.parse(rawDraft);
+        if(parsed&&(parsed.task||parsed.summary||parsed.handover||parsed.question)){
+          dr=parsed;
+          restoredDraft=true;
+        }
+      }
+    }catch(e){}
+  }
+
+  document.getElementById("drDraftRestoredBar").classList.toggle("is-hidden",!restoredDraft);
+  document.getElementById("drCustomStampEditor").classList.add("is-hidden");
   document.getElementById("drTaskInput").value=dr.task||"";
-  document.getElementById("drDoneInput").value=dr.done||"";
-  document.getElementById("drPendingInput").value=dr.pending||"";
-  document.getElementById("drHandoverInput").value=dr.handover||"";
+  document.getElementById("drSummaryInput").value=getReportSummaryText(dr)||"";
+  document.getElementById("drHandoverInput").value=getReportHandoverText(dr)||"";
   document.getElementById("drQuestionInput").value=dr.question||"";
+  document.getElementById("drValidationError").classList.add("is-hidden");
+  document.getElementById("drTaskCard").classList.remove("req-error");
+  document.getElementById("drSummaryCard").classList.remove("req-error");
 
   const billMin=getSessionBillableMin(sess);
   const effBreak=getSessionEffectiveBreakMin(sess);
@@ -2404,13 +2814,16 @@ function openDailyReportModal(sessionId,isLiveClockOut=false,liveMeta=null){
   const jpDur=formatMinJP(billMin);
   const durLabel=appConfig.paidBreak!==false?"勤務":"実働";
   const brInfo=(effBreak>0&&(appConfig.breakDisplayMode||"legal_show")!=="hide_all")?`・休憩${effBreak}分${appConfig.paidBreak!==false?"含":""}`:"";
+  const nextLine=getNextShiftDateLine(sess.staffName,sess.date||getTodayISO(),sess.outTime||"");
+
   document.getElementById("drExactTimePill").textContent=sess.outTimeExact?`退勤実打刻 ${sess.outTimeExact}`:`退勤時刻 ${sess.outTime}`;
-  document.getElementById("drSessionSummary").textContent=`👤 ${sess.staffName} さん ｜ ${sess.date.slice(5).replace("-","/")} ${sess.inTime} 〜 ${sess.outTime}（${durLabel} ${jpDur} / ${hrs}h${brInfo}）`;
+  document.getElementById("drSessionSummary").textContent=`👤 ${sess.staffName} さん ｜ ${sess.date.slice(5).replace("-","/")} ${sess.inTime} 〜 ${sess.outTime}（${durLabel} ${jpDur} / ${hrs}h${brInfo}） ｜ 📅 ${nextLine}`;
 
   const resendRow=document.getElementById("drResendLineRow");
   const resendCheck=document.getElementById("drResendLineCheck");
   const submitBtn=document.getElementById("drSubmitBtn");
   const skipBtn=document.getElementById("drSkipBtn");
+  const topCloseBtn=document.getElementById("drTopCloseBtn");
   const confirmedBadge=document.getElementById("drConfirmedBadge");
   const heroNote=document.getElementById("drHeroNote");
 
@@ -2425,23 +2838,27 @@ function openDailyReportModal(sessionId,isLiveClockOut=false,liveMeta=null){
   }
 
   if(isLiveClockOutReport){
-    confirmedBadge.textContent=`🌙 退勤打刻 確定済（${sess.outTime}）`;
-    document.getElementById("drModalTitle").textContent="本日の業務日報";
-    heroNote.textContent="※退勤時刻は確定済みです。送信を押すと「退勤LINE通知」と「日報」が1通にまとまって送信されます✨";
+    confirmedBadge.textContent=`🌙 退勤時刻 ${sess.outTime} キープ中`;
+    document.getElementById("drModalTitle").textContent="本日の業務日報（退勤登録）";
+    heroNote.textContent=`※退勤時刻（${sess.outTime}）はキープ済みなので焦らず入力して大丈夫です✨「担当業務」と「まとめ」の必須2項目を入力して送信すると退勤登録が完了します。`;
     resendRow.classList.add("is-hidden");
     resendCheck.checked=false;
-    submitBtn.innerHTML="✨ 退勤通知と一緒にLINE送信して完了";
-    skipBtn.textContent="スキップ（退勤のみ通知）";
+    submitBtn.innerHTML="✨ 日報を登録して退勤完了（LINE送信）";
+    skipBtn.textContent="↩️ 退勤前に戻る（まだ退勤しない）";
+    if(topCloseBtn)topCloseBtn.textContent="↩️ 退勤前に戻る";
   }else{
     confirmedBadge.textContent=sess.isRemote?"🏠 在宅報告の編集":"📝 日報の入力・編集";
     document.getElementById("drModalTitle").textContent=`${sess.staffName} さんの${sess.isRemote?"在宅業務報告":"業務日報"}`;
-    heroNote.textContent="※内容を保存してクラウド（スプレッドシート）へ同期します。";
+    heroNote.textContent="※「担当業務」と「まとめ」は必須項目です。保存するとクラウド＆公式LINEへ同期されます。";
     resendRow.classList.remove("is-hidden");
     resendCheck.checked=false;
     submitBtn.innerHTML="💾 日報を保存する";
     skipBtn.textContent="閉じる";
+    if(topCloseBtn)topCloseBtn.textContent="✕ 閉じる";
   }
 
+  renderTaskStampBar("dr");
+  refreshRequiredCardStates("dr",false);
   updateDrTemplateHint(sess);
   const ov=document.getElementById("dailyReportModal");
   ov.classList.add("open");
@@ -2450,7 +2867,7 @@ function openDailyReportModal(sessionId,isLiveClockOut=false,liveMeta=null){
 }
 function findLatestPrevReportSession(sess){
   if(!sess)return null;
-  return sessions.find(x=>x.id!==sess.id&&(x.staffId===sess.staffId||x.staffName===sess.staffName)&&hasDailyReportContent(x.dailyReport))||null;
+  return sessions.find(x=>x.id!==sess.id&&(x.staffId===sess.staffId||normStaffKey(x.staffName)===normStaffKey(sess.staffName))&&hasDailyReportContent(x.dailyReport))||null;
 }
 function updateDrTemplateHint(sess){
   const hintEl=document.getElementById("drTemplateHint");
@@ -2464,28 +2881,28 @@ function updateDrTemplateHint(sess){
   hintEl.textContent=parts.join(" ／ ");
 }
 function applyPrevDailyReport(taskOnly=true){
-  const sess=sessions.find(x=>x.id===activeReportSessionId);
+  const sess=getActiveDrTargetSession();
   const prev=findLatestPrevReportSession(sess);
   if(!prev||!prev.dailyReport){
-    return showBanner("履歴なし","コピーできる過去の日報データまだありません",true);
+    return showBanner("履歴なし","コピーできる過去の日報データがまだありません",true);
   }
   const pdr=prev.dailyReport;
   document.getElementById("drTaskInput").value=pdr.task||"";
   if(!taskOnly){
-    document.getElementById("drDoneInput").value=pdr.done||"";
-    document.getElementById("drPendingInput").value=pdr.pending||"";
-    document.getElementById("drHandoverInput").value=pdr.handover||"";
+    document.getElementById("drSummaryInput").value=getReportSummaryText(pdr)||"";
+    document.getElementById("drHandoverInput").value=getReportHandoverText(pdr)||"";
     document.getElementById("drQuestionInput").value=pdr.question||"";
   }
-  showBanner("前回コピー反映",taskOnly?`前回（${prev.date}）の担当業務・案件名を反映しました`:`前回（${prev.date}）の日報全体をコピーしました`);
+  onReportFieldInput("dr");
+  showBanner("前回コピー反映",taskOnly?`前回（${prev.date}）の担当業務をコピーしました（件数や名前だけ書き換えられます）`:`前回（${prev.date}）の日報全体をコピーしました`);
 }
 async function saveStaffReportTemplate(){
-  const sess=sessions.find(x=>x.id===activeReportSessionId);
+  const sess=getActiveDrTargetSession();
   const st=sess?staffList.find(x=>x.id===sess.staffId||x.name===sess.staffName):null;
   if(!st)return showBanner("確認","対象スタッフが見つかりません",true);
   const draft=getDraftDailyReportFromInputs();
   if(!hasDailyReportContent(draft)){
-    return showBanner("未入力","定型保存したい業務名などを1つ以上入力してから押してください",true);
+    return showBanner("未入力","定型保存したい業務名などを入力してから押してください",true);
   }
   st.reportTemplate=draft;
   updateDrTemplateHint(sess);
@@ -2493,24 +2910,23 @@ async function saveStaffReportTemplate(){
   showBanner("定型テンプレ保存",`${st.name} さん専用の業務テンプレートを保存しました！次回から1タップで呼び出せます`);
 }
 function loadStaffReportTemplate(){
-  const sess=sessions.find(x=>x.id===activeReportSessionId);
+  const sess=getActiveDrTargetSession();
   const st=sess?staffList.find(x=>x.id===sess.staffId||x.name===sess.staffName):null;
   if(!st||!hasDailyReportContent(st.reportTemplate)){
     return showBanner("テンプレ未登録","先に業務名などを入力して「💾 今の内容を定型保存」を押すと登録できます",true);
   }
   const tpl=st.reportTemplate;
   if(tpl.task)document.getElementById("drTaskInput").value=tpl.task;
-  if(tpl.done)document.getElementById("drDoneInput").value=tpl.done;
-  if(tpl.pending)document.getElementById("drPendingInput").value=tpl.pending;
-  if(tpl.handover)document.getElementById("drHandoverInput").value=tpl.handover;
+  if(getReportSummaryText(tpl))document.getElementById("drSummaryInput").value=getReportSummaryText(tpl);
+  if(getReportHandoverText(tpl))document.getElementById("drHandoverInput").value=getReportHandoverText(tpl);
   if(tpl.question)document.getElementById("drQuestionInput").value=tpl.question;
+  onReportFieldInput("dr");
   showBanner("テンプレ読込","保存済みの定型業務テンプレートを反映しました✨");
 }
 function getDraftDailyReportFromInputs(){
   return {
     task:document.getElementById("drTaskInput").value.trim(),
-    done:document.getElementById("drDoneInput").value.trim(),
-    pending:document.getElementById("drPendingInput").value.trim(),
+    summary:document.getElementById("drSummaryInput").value.trim(),
     handover:document.getElementById("drHandoverInput").value.trim(),
     question:document.getElementById("drQuestionInput").value.trim(),
     updatedAt:formatHMSFromDate(new Date())
@@ -2531,13 +2947,13 @@ async function copyTextToClipboard(txt,okMsg="日報テキストをコピーし�
   }
 }
 function copyCurrentDailyReportDraft(){
-  const sess=sessions.find(x=>x.id===activeReportSessionId);
+  const sess=getActiveDrTargetSession();
   const draft=getDraftDailyReportFromInputs();
   if(!sess){
     copyTextToClipboard(formatDailyReportBlock(draft));
     return;
   }
-  const tempSess={...sess,dailyReport:hasDailyReportContent(draft)?draft:{task:"ー",done:"ー",pending:"特になし",handover:"特になし",question:"特になし"}};
+  const tempSess={...sess,dailyReport:hasDailyReportContent(draft)?draft:{task:"ー",summary:"ー",handover:"特になし",question:"特になし"}};
   copyTextToClipboard(buildSessionReportShareText(tempSess),"退勤＆日報テキストをコピーしました");
 }
 function copySavedSessionReport(sessionId){
@@ -2546,51 +2962,66 @@ function copySavedSessionReport(sessionId){
   copyTextToClipboard(buildSessionReportShareText(sess),"日報テキストをコピーしました");
 }
 async function submitDailyReport(){
-  const sess=sessions.find(x=>x.id===activeReportSessionId);
+  const sess=getActiveDrTargetSession();
   if(!sess){
     document.getElementById("dailyReportModal").classList.remove("open");
     syncBodyScrollLock();
     return;
   }
+  // 必須2項目（担当業務 ＆ まとめ）のバリデーション（未入力なら登録不可）
+  if(!validateRequiredReportFields("dr")){
+    return;
+  }
+
   const submitBtn=document.getElementById("drSubmitBtn");
   submitBtn.disabled=true;
 
   const draft=getDraftDailyReportFromInputs();
   sess.dailyReport={
-    task:draft.task||"ー",
-    done:draft.done||"ー",
-    pending:draft.pending||"特になし",
+    task:draft.task,
+    summary:draft.summary,
     handover:draft.handover||"特になし",
     question:draft.question||"特になし",
     updatedAt:draft.updatedAt
   };
 
-  const fullText=buildSessionReportShareText(sess);
   const wasLive=isLiveClockOutReport;
   const meta=pendingClockOutMeta;
   const shouldResend=!wasLive&&document.getElementById("drResendLineCheck").checked;
 
-  // 先にモーダルを即座に閉じて画面を再描画（通信待ちで画面が固まるのを完全に防止）
+  // 新規退勤打刻からの必須日報登録だった場合、ここで正式に退勤セッションとステータスを確定する！
+  if(wasLive&&pendingLiveClockOutDraft){
+    const st=staffList.find(x=>x.id===sess.staffId||x.name===sess.staffName);
+    sessions.unshift(sess);
+    if(st){
+      st.status="done";
+      st.doneDate=getTodayISO();
+      st.clockInTs=null;
+      st.clockInExact="";
+      st.breakStartTs=null;
+      st.breakMs=0;
+      st.lastTime=sess.outTime;
+      st.activeMemo="";
+      clearReportDraftLocal("dr",st.id);
+    }
+  }
+
+  const fullText=buildSessionReportShareText(sess);
+
   document.getElementById("dailyReportModal").classList.remove("open");
   submitBtn.disabled=false;
-  activeReportSessionId=null;isLiveClockOutReport=false;pendingClockOutMeta=null;
+  activeReportSessionId=null;isLiveClockOutReport=false;pendingClockOutMeta=null;pendingLiveClockOutDraft=null;
   syncBodyScrollLock();
   renderAll();
 
   if(wasLive&&meta){
-    showPunchResult("out","🌙","退勤＆日報完了！",sess.staffName,sess.outTime,meta.popDetail+"<br><span style='color:#6ee7b7;font-size:12px'>📝 業務日報を保存しました</span>");
+    showPunchResult("out","🌙","退勤＆日報完了！",sess.staffName,sess.outTime,meta.popDetail+"<br><span style='color:#6ee7b7;font-size:12px'>📝 業務日報を登録しました</span>");
   }
   showBanner(wasLive?"退勤＆日報保存":"日報保存完了",`${sess.staffName} さんの日報を保存中...`);
 
   const editNotifyText=wasLive
     ?fullText
-    :`📝【業務日報の登録・更新】
-${sess.staffName} さんの業務日報（${sess.date} ${formatSessionTimeRangeLabel(sess)}）が保存されました。
-
-━━━━━━━━━━━━━━
-📝 業務日報内容
-━━━━━━━━━━━━━━
-${formatDailyReportBlock(sess.dailyReport)}`;
+    :`📝【業務日報の登録・更新】\n${sess.staffName} さんの業務日報（${sess.date} ${formatSessionTimeRangeLabel(sess)}）が保存されました。\n\n━━━━━━━━━━━━━━\n📝 業務日報内容\n━━━━━━━━━━━━━━\n\n${formatDailyReportBlock(sess.dailyReport)}`;
 
   const saveRes=await withTimeout(saveAll({
     type:wasLive?"clockout":"daily_report_update",
@@ -2613,34 +3044,22 @@ ${formatDailyReportBlock(sess.dailyReport)}`;
     showBanner("日報保存完了",sentToLine?`${sess.staffName} さんの日報を保存し、公式LINEへ通知しました`:`${sess.staffName} さんの業務日報を保存しました`);
   }
 }
-async function skipDailyReport(){
-  const sess=sessions.find(x=>x.id===activeReportSessionId);
+
+function cancelOrCloseDailyReport(){
   const wasLive=isLiveClockOutReport;
-  const meta=pendingClockOutMeta;
-
+  if(wasLive){
+    saveReportDraftLocal("dr");
+  }
   document.getElementById("dailyReportModal").classList.remove("open");
-  activeReportSessionId=null;isLiveClockOutReport=false;pendingClockOutMeta=null;
+  activeReportSessionId=null;isLiveClockOutReport=false;pendingClockOutMeta=null;pendingLiveClockOutDraft=null;
   syncBodyScrollLock();
-
-  if(wasLive&&sess&&meta){
-    showPunchResult("out","🌙","退勤完了！",sess.staffName,sess.outTime,meta.popDetail);
-    const plainLineText=buildSessionReportShareText(sess);
-    const saveRes=await withTimeout(saveAll({
-      type:"clockout",
-      staffName:sess.staffName,
-      time:sess.outTime,
-      eventId:`clockout_final_${sess.id}`,
-      message:plainLineText
-    }));
-    const officialOk=Boolean(saveRes&&saveRes.officialLineSent);
-    const sentToLine=Boolean(await withTimeout(sendFreeLineNotification("clockout",plainLineText,officialOk)));
-    showBanner("退勤完了！",sentToLine?`${meta.msg}（💬LINE通知送信済）`:meta.msg);
+  if(wasLive){
+    showBanner("退勤未確定","退勤登録を中断しました（勤務中のままです。入力中の下書きは自動保存されています）",true);
   }
 }
 
-
 /* =========================================================
-   v8.2 新機能：🏠 在宅・勤務時間外業務の報告（日報フォーム）
+   v8.4 更新：🏠 在宅・勤務時間外業務の報告（新4項目・必須チェック対応）
    ========================================================= */
 let activeRemoteStaffId=null;
 function openRemoteReportModal(staffId=null){
@@ -2667,11 +3086,29 @@ function openRemoteReportModal(staffId=null){
   document.getElementById("rwTimeConfigArea").classList.remove("is-hidden");
   document.getElementById("rwMinutesInput").value="60";
   document.getElementById("rwTimeRangeNote").value="";
-  document.getElementById("rwTaskInput").value="";
-  document.getElementById("rwDoneInput").value="";
-  document.getElementById("rwPendingInput").value="";
-  document.getElementById("rwHandoverInput").value="";
-  document.getElementById("rwQuestionInput").value="";
+  document.getElementById("rwCustomStampEditor").classList.add("is-hidden");
+  document.getElementById("rwValidationError").classList.add("is-hidden");
+  document.getElementById("rwTaskCard").classList.remove("req-error");
+  document.getElementById("rwSummaryCard").classList.remove("req-error");
+
+  let restored=false;
+  let initDr={task:"",summary:"",handover:"",question:""};
+  try{
+    const raw=localStorage.getItem(getReportDraftStorageKey("rw",activeRemoteStaffId));
+    if(raw){
+      const parsed=JSON.parse(raw);
+      if(parsed&&(parsed.task||parsed.summary||parsed.handover||parsed.question)){
+        initDr=parsed;
+        restored=true;
+      }
+    }
+  }catch(e){}
+
+  document.getElementById("rwDraftRestoredBar").classList.toggle("is-hidden",!restored);
+  document.getElementById("rwTaskInput").value=initDr.task||"";
+  document.getElementById("rwSummaryInput").value=initDr.summary||"";
+  document.getElementById("rwHandoverInput").value=initDr.handover||"";
+  document.getElementById("rwQuestionInput").value=initDr.question||"";
   document.getElementById("rwSendLineCheck").checked=true;
   document.getElementById("rwSubmitBtn").disabled=false;
 
@@ -2682,6 +3119,7 @@ function openRemoteReportModal(staffId=null){
   syncBodyScrollLock();
 }
 function closeRemoteReportModal(){
+  saveReportDraftLocal("rw");
   document.getElementById("remoteReportModal").classList.remove("open");
   syncBodyScrollLock();
 }
@@ -2696,15 +3134,16 @@ function refreshRemoteModalStaffInfo(){
   const needApp=!!appConfig.remoteRequireApproval&&!isAdminUnlocked;
   document.getElementById("rwPolicyNote").textContent=needApp
     ?"※作業時間を計上した場合は管理者の承認待ちリストへ送られ、承認後に給料へ反映されます（LINE報告は即時送信）。"
-    :"※行った在宅・時間外業務を日報形式でLINE共有し、勤務履歴・日報データに記録します✨";
+    :"※「担当業務」と「まとめ」は必須です。送信するとLINE共有＆勤務・日報履歴に記録されます✨";
 
-  // Update template hint
-  const prev=sessions.find(x=>(x.staffId===st.id||x.staffName===st.name)&&hasDailyReportContent(x.dailyReport));
+  const prev=sessions.find(x=>(x.staffId===st.id||normStaffKey(x.staffName)===normStaffKey(st.name))&&hasDailyReportContent(x.dailyReport));
   const hasTpl=hasDailyReportContent(st.reportTemplate);
   const parts=[];
   if(prev)parts.push(`前回:${prev.date.slice(5).replace("-","/")}`);
   if(hasTpl)parts.push("⭐定型保存済");
   document.getElementById("rwTemplateHint").textContent=parts.join(" ／ ");
+  renderTaskStampBar("rw");
+  refreshRequiredCardStates("rw",false);
   updateRwCalcPreview();
 }
 function onRwCountTypeChange(){
@@ -2750,8 +3189,7 @@ function updateRwCalcPreview(){
 function getRwDraftReport(){
   return {
     task:document.getElementById("rwTaskInput").value.trim(),
-    done:document.getElementById("rwDoneInput").value.trim(),
-    pending:document.getElementById("rwPendingInput").value.trim(),
+    summary:document.getElementById("rwSummaryInput").value.trim(),
     handover:document.getElementById("rwHandoverInput").value.trim(),
     question:document.getElementById("rwQuestionInput").value.trim(),
     updatedAt:formatHMSFromDate(new Date())
@@ -2760,17 +3198,17 @@ function getRwDraftReport(){
 function applyRwPrevReport(taskOnly=true){
   const st=staffList.find(s=>s.id===activeRemoteStaffId);
   if(!st)return;
-  const prev=sessions.find(x=>(x.staffId===st.id||x.staffName===st.name)&&hasDailyReportContent(x.dailyReport));
+  const prev=sessions.find(x=>(x.staffId===st.id||normStaffKey(x.staffName)===normStaffKey(st.name))&&hasDailyReportContent(x.dailyReport));
   if(!prev||!prev.dailyReport)return showBanner("履歴なし","コピーできる過去の日報がまだありません",true);
   const pdr=prev.dailyReport;
   document.getElementById("rwTaskInput").value=pdr.task||"";
   if(!taskOnly){
-    document.getElementById("rwDoneInput").value=pdr.done||"";
-    document.getElementById("rwPendingInput").value=pdr.pending||"";
-    document.getElementById("rwHandoverInput").value=pdr.handover||"";
+    document.getElementById("rwSummaryInput").value=getReportSummaryText(pdr)||"";
+    document.getElementById("rwHandoverInput").value=getReportHandoverText(pdr)||"";
     document.getElementById("rwQuestionInput").value=pdr.question||"";
   }
-  showBanner("前回コピー反映",taskOnly?"前回の担当業務・案件名を反映しました":"前回の日報全体をコピーしました");
+  onReportFieldInput("rw");
+  showBanner("前回コピー反映",taskOnly?"前回の担当業務をコピーしました":"前回の日報全体をコピーしました");
 }
 async function saveRwStaffTemplate(){
   const st=staffList.find(s=>s.id===activeRemoteStaffId);
@@ -2787,10 +3225,10 @@ function loadRwStaffTemplate(){
   if(!st||!hasDailyReportContent(st.reportTemplate))return showBanner("テンプレ未登録","先に業務名などを入力して「💾 今の内容を定型保存」を押してください",true);
   const tpl=st.reportTemplate;
   if(tpl.task)document.getElementById("rwTaskInput").value=tpl.task;
-  if(tpl.done)document.getElementById("rwDoneInput").value=tpl.done;
-  if(tpl.pending)document.getElementById("rwPendingInput").value=tpl.pending;
-  if(tpl.handover)document.getElementById("rwHandoverInput").value=tpl.handover;
+  if(getReportSummaryText(tpl))document.getElementById("rwSummaryInput").value=getReportSummaryText(tpl);
+  if(getReportHandoverText(tpl))document.getElementById("rwHandoverInput").value=getReportHandoverText(tpl);
   if(tpl.question)document.getElementById("rwQuestionInput").value=tpl.question;
+  onReportFieldInput("rw");
   showBanner("テンプレ読込","保存済みの定型業務テンプレートを反映しました✨");
 }
 function buildRemoteTempSession(st){
@@ -2801,8 +3239,7 @@ function buildRemoteTempSession(st){
   const draft=getRwDraftReport();
   const normalizedDr={
     task:draft.task||"ー",
-    done:draft.done||"ー",
-    pending:draft.pending||"特になし",
+    summary:draft.summary||"ー",
     handover:draft.handover||"特になし",
     question:draft.question||"特になし",
     updatedAt:draft.updatedAt
@@ -2845,9 +3282,9 @@ function copyCurrentRemoteReportDraft(){
 async function submitRemoteWorkReport(){
   const st=staffList.find(s=>s.id===activeRemoteStaffId);
   if(!st)return;
-  const draft=getRwDraftReport();
-  if(!hasDailyReportContent(draft)){
-    return showBanner("未入力","【担当業務・案件名】または【完了した作業・件数】を入力してください",true);
+  // 必須2項目（担当業務 ＆ まとめ）のバリデーション
+  if(!validateRequiredReportFields("rw")){
+    return;
   }
   const submitBtn=document.getElementById("rwSubmitBtn");
   submitBtn.disabled=true;
@@ -2880,7 +3317,9 @@ async function submitRemoteWorkReport(){
     sessions.unshift(newSess);
   }
 
-  closeRemoteReportModal();
+  clearReportDraftLocal("rw",st.id);
+  document.getElementById("remoteReportModal").classList.remove("open");
+  syncBodyScrollLock();
   submitBtn.disabled=false;
   renderAll();
 
@@ -3931,9 +4370,11 @@ async function saveProxyClockOut(){
   st.clockInTs=null;st.clockInExact="";st.breakStartTs=null;st.breakMs=0;st.activeMemo="";
 
   const brSeg=formatLineBreakSegment(effBreak);
+  const nextShiftLine=getNextShiftDateLine(st.name,dateVal,outTime);
   const lineText=`🌙【退勤処理（管理者・押し忘れ対応）】
 ${st.name} さんの退勤を ${outTime} で確定しました。
-（${dateVal} ${inTime}〜${outTime} ／ ${durLabel} ${(billMin/60).toFixed(2)}h${brSeg}）`;
+（${dateVal} ${inTime}〜${outTime} ／ ${durLabel} ${(billMin/60).toFixed(2)}h${brSeg}）
+${nextShiftLine}`;
 
   closeProxyClockOutModal();
   renderAll();
@@ -4508,7 +4949,7 @@ function downloadShiftExportImage(){
 function downloadMonthlyCSV(){
   const ym=getReportYM(),mS=sessions.filter(s=>(s.date||"").startsWith(ym)).sort((a,b)=>a.date.localeCompare(b.date));
   if(!mS.length)return showBanner("データなし",`${reportYear}年${reportMonth+1}月の勤務データがありません`,true);
-  const hd=["日付","スタッフ名","出勤","退勤","退勤実打刻(秒)","拘束時間(分)","休憩(分・法定基準適用)","実労働(分・休憩除)","時給対象時間(時間)","休憩給与区分","適用時給(円)","支給額(円)","メモ","担当業務・案件名","完了した作業・件数","未完了・確認待ち","引き継ぎ・共有事項","質問・困ったこと"];
+  const hd=["日付","スタッフ名","出勤","退勤","退勤実打刻(秒)","拘束時間(分)","休憩(分・法定基準適用)","実労働(分・休憩除)","時給対象時間(時間)","休憩給与区分","適用時給(円)","支給額(円)","メモ","担当業務/(件数)・案件名","まとめ(出来るようになった事)","引き継ぎ","質問・困ったこと・共有事項"];
   const qCsv=v=>`"${String(v||"").replace(/"/g,'""')}"`;
   const rows=mS.map(s=>{
     const st=staffList.find(x=>x.id===s.staffId||x.name===s.staffName);
@@ -4519,7 +4960,7 @@ function downloadMonthlyCSV(){
     const billMin=getSessionBillableMin(s);
     const brType=appConfig.paidBreak!==false?"有給休憩(時給対象)":"無給休憩(控除)";
     const dr=s.dailyReport||{};
-    return [s.date,qCsv(s.staffName),s.inTime,s.outTime,s.outTimeExact||s.outTime,totMin,effBreak,netLaborMin,(billMin/60).toFixed(2),qCsv(brType),w,computeSessionPay(s),qCsv(s.memo),qCsv(dr.task),qCsv(dr.done),qCsv(dr.pending),qCsv(dr.handover),qCsv(dr.question)];
+    return [s.date,qCsv(s.staffName),s.inTime,s.outTime,s.outTimeExact||s.outTime,totMin,effBreak,netLaborMin,(billMin/60).toFixed(2),qCsv(brType),w,computeSessionPay(s),qCsv(s.memo),qCsv(dr.task),qCsv(getReportSummaryText(dr)),qCsv(getReportHandoverText(dr)),qCsv(dr.question)];
   });
   const blob=new Blob(["\uFEFF"+[hd.join(","),...rows.map(r=>r.join(","))].join("\n")],{type:"text/csv;charset=utf-8;"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`MYUMYU給与集計_${ym}.csv`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
@@ -5018,26 +5459,26 @@ async function verifyPin(){
       memo:memoParts.join(" / "),
       dailyReport:null
     };
-    sessions.unshift(newSessObj);
-    st.status="done";st.doneDate=today;st.clockInTs=null;st.clockInExact="";st.breakStartTs=null;st.breakMs=0;st.lastTime=ts;st.activeMemo="";
     popTheme="out";popIcon="🌙";lbl="退勤完了！";
     const popBreakNote=(effBreakMin>0&&(appConfig.breakDisplayMode||"legal_show")!=="hide_all")
       ?` ／ 休憩 ${effBreakMin}分${appConfig.paidBreak!==false?"(有給)":""}`
       :"";
+    const nextLineForPop=getNextShiftDateLine(st.name,sessionDate,ts);
     msg=`${st.name} さんお疲れさまでした！（${durLabel}${(wMin/60).toFixed(2)}h / 概算¥${payForSession.toLocaleString()}）`;
-    popDetail=`お疲れさまでした！<strong>退勤登録</strong> が完了しました。<br>（${inStr}〜<strong>${ts}</strong> ／ ${durLabel} <strong>${(wMin/60).toFixed(2)}h</strong>${popBreakNote} ／ 概算 <strong>¥${payForSession.toLocaleString()}</strong>）`;
-    lineText=buildSessionReportShareText(newSessObj);
+    popDetail=`お疲れさまでした！<strong>退勤登録</strong> が完了しました。<br>（${inStr}〜<strong>${ts}</strong> ／ ${durLabel} <strong>${(wMin/60).toFixed(2)}h</strong>${popBreakNote} ／ 概算 <strong>¥${payForSession.toLocaleString()}</strong>）<br><span style="font-size:12px;color:#7dd3fc">📅 ${escHtml(nextLineForPop)}</span>`;
 
     if(notifyPrefs.showDailyReport!==false){
-      // 退勤時刻データは即座にクラウド保存しつつ、LINE通知は日報入力完了時に「退勤通知＋日報」の1通にまとめて送信する
-      saveAll(null);
-      renderAll();
+      // 日報の必須2項目（担当業務・まとめ）を入力するまで退勤登録を確定させず、退勤時刻（ts）のみ正確にキープして日報フォームを開く
       closePinModal();
-      playFeedbackSound("out");
-      showBanner("退勤時刻を確定済",`${st.name} さんの退勤を ${ts} で確定しました。日報を入力すると退勤LINE通知と一緒に送信されます。`);
-      openDailyReportModal(newSessionId,true,{msg,popDetail,lineText});
+      playFeedbackSound("break");
+      showBanner("業務日報の入力（必須）",`退勤時刻（${ts}）をキープしました。必須2項目を入力して送信すると退勤完了になります✨`);
+      openDailyReportModal(newSessionId,true,{msg,popDetail},newSessObj);
       return;
     }
+
+    sessions.unshift(newSessObj);
+    st.status="done";st.doneDate=today;st.clockInTs=null;st.clockInExact="";st.breakStartTs=null;st.breakMs=0;st.lastTime=ts;st.activeMemo="";
+    lineText=buildSessionReportShareText(newSessObj);
   }
 
   renderAll();
@@ -5156,33 +5597,8 @@ function applyQueryAction(){
 }
 
 window.addEventListener("pagehide",()=>{
-  if(isLiveClockOutReport&&activeReportSessionId&&GAS_URL){
-    const sess=sessions.find(x=>x.id===activeReportSessionId);
-    if(sess){
-      const draft=getDraftDailyReportFromInputs();
-      if(hasDailyReportContent(draft))sess.dailyReport=draft;
-      const fallbackText=buildSessionReportShareText(sess);
-      embedAppConfigOnStaff();
-      const bodyStr=JSON.stringify({
-        staffList,shiftList,sessions,adminPin,appConfig,
-        notifyEvent:{
-          type:"clockout",
-          staffName:sess.staffName,
-          time:sess.outTime,
-          eventId:`clockout_final_${sess.id}`,
-          sourceContext:`${currentLiffContextType}_pagehide`,
-          message:fallbackText
-        }
-      });
-      try{
-        if(navigator.sendBeacon){
-          navigator.sendBeacon(GAS_URL,new Blob([bodyStr],{type:"text/plain"}));
-        }else{
-          fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:bodyStr,keepalive:true});
-        }
-      }catch(e){}
-    }
-  }
+  if(document.getElementById("dailyReportModal").classList.contains("open"))saveReportDraftLocal("dr");
+  if(document.getElementById("remoteReportModal").classList.contains("open"))saveReportDraftLocal("rw");
 });
 window.addEventListener("pageshow",(e)=>{if(e.persisted&&Date.now()-lastLocalSaveTs>5000)syncFromCloud(false);});
 checkMidnightDoneReset();updateClock();setInterval(updateClock,1000);renderAll();initLiffSDK();syncFromCloud(false);
