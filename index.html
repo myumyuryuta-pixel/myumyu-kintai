@@ -63,12 +63,12 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .status-item-label{font-size:11px;font-weight:600;color:#64748b;margin-bottom:2px}
 .status-item-value{font-size:18px;font-weight:800;color:#0f172a}
 .punch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.punch-btn{appearance:none;border:1px solid var(--bdr);border-radius:14px;padding:16px 6px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
-.punch-btn span.icon{font-size:20px}
-.punch-btn:active{transform:scale(0.96)}
-.punch-btn.clock-in{border-color:rgba(16,185,129,0.5);background:rgba(16,185,129,0.18);color:#6ee7b7}
-.punch-btn.clock-out{border-color:rgba(56,189,248,0.5);background:rgba(56,189,248,0.18);color:#7dd3fc}
-.punch-btn.break-btn{border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.18);color:#fcd34d}
+.punch-btn{appearance:none;border:1.5px solid transparent;border-radius:16px;padding:18px 6px;font-family:inherit;font-weight:800;font-size:14.5px;letter-spacing:0.03em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,0.22);transition:transform .12s,box-shadow .12s}
+.punch-btn span.icon{font-size:24px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.22))}
+.punch-btn:active{transform:scale(0.95)}
+.punch-btn.clock-in{border-color:rgba(167,243,208,0.55);background:linear-gradient(145deg,#10b981 0%,#059669 100%);box-shadow:0 8px 20px rgba(16,185,129,0.38),inset 0 1px 0 rgba(255,255,255,0.28)}
+.punch-btn.clock-out{border-color:rgba(186,230,253,0.55);background:linear-gradient(145deg,#0ea5e9 0%,#2563eb 100%);box-shadow:0 8px 20px rgba(14,165,233,0.38),inset 0 1px 0 rgba(255,255,255,0.28)}
+.punch-btn.break-btn{border-color:rgba(253,230,138,0.55);background:linear-gradient(145deg,#f59e0b 0%,#d97706 100%);box-shadow:0 8px 20px rgba(245,158,11,0.36),inset 0 1px 0 rgba(255,255,255,0.28)}
 .section-card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--rlg);padding:16px;display:flex;flex-direction:column;gap:12px}
 .section-header-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .section-header-text{min-width:0;flex:1}
@@ -265,8 +265,8 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .dr-submit-btn:disabled{opacity:0.65;cursor:wait}
 .dr-submit-btn:active{transform:scale(0.98)}
 .dr-sub-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.remote-home-btn{appearance:none;width:100%;border:1px solid rgba(192,132,252,0.45);background:linear-gradient(135deg,rgba(168,85,247,0.18),rgba(14,165,233,0.15));color:#e9d5ff;font-family:inherit;font-size:13px;font-weight:800;padding:13px 14px;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,0.25)}
-.remote-home-btn:active{transform:scale(0.98)}
+.remote-home-btn{appearance:none;width:100%;border:1.5px solid rgba(221,214,254,0.55);background:linear-gradient(135deg,#8b5cf6 0%,#6366f1 100%);color:#ffffff;font-family:inherit;font-size:14px;font-weight:800;letter-spacing:0.02em;padding:15px 14px;border-radius:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-shadow:0 1px 2px rgba(0,0,0,0.22);box-shadow:0 8px 22px rgba(139,92,246,0.38),inset 0 1px 0 rgba(255,255,255,0.28);transition:transform .12s,box-shadow .12s}
+.remote-home-btn:active{transform:scale(0.97)}
 .remote-badge-tag{display:inline-block;font-size:10.5px;font-weight:800;color:#e9d5ff;background:rgba(168,85,247,0.22);border:1px solid rgba(192,132,252,0.4);padding:2px 7px;border-radius:6px;margin-left:5px}
 
 .report-preview-card{background:linear-gradient(160deg,rgba(15,23,42,0.95),rgba(10,16,29,0.95));border:1px solid rgba(56,189,248,0.28);border-radius:12px;padding:11px 12px;margin-top:6px;display:flex;flex-direction:column;gap:7px;width:100%}
@@ -1059,7 +1059,7 @@ window.addEventListener("DOMContentLoaded",function(){
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理 v8.17</span>
+    <span>MYUMYU 勤怠管理 v8.18</span>
     <button type="button" class="admin-footer-btn" style="position:relative" onclick="requestAdminAccess()">🔒 マスター管理 <span id="footerPendingDot" class="is-hidden" style="display:inline-block;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:3px">承認待</span></button>
   </footer>
 </div>
