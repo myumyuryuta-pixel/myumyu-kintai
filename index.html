@@ -1054,7 +1054,7 @@ window.addEventListener("DOMContentLoaded",function(){
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理 v8.11</span>
+    <span>MYUMYU 勤怠管理 v8.12</span>
     <button type="button" class="admin-footer-btn" style="position:relative" onclick="requestAdminAccess()">🔒 マスター管理 <span id="footerPendingDot" class="is-hidden" style="display:inline-block;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:3px">承認待</span></button>
   </footer>
 </div>
@@ -5600,7 +5600,25 @@ staffList=[];shiftList=[];sessions=[];
 saveAll();renderAll();
 showBanner("完全初期化完了","すべてのテストデータ・履歴・シフトを消去しました。新しいスタッフを登録してください。");
 }
-function showBanner(b,d,w=false){const el=document.getElementById("actionBanner");document.getElementById("actionBadge").textContent=b;document.getElementById("actionDescription").textContent=d;el.classList.toggle("warn",w);el.classList.add("visible");}
+let bannerAutoHideTimer=null;
+function hideBanner(){
+const el=document.getElementById("actionBanner");
+if(el)el.classList.remove("visible");
+if(bannerAutoHideTimer){clearTimeout(bannerAutoHideTimer);bannerAutoHideTimer=null;}
+}
+function showBanner(b,d,w=false,autoHideMs=3200){
+const el=document.getElementById("actionBanner");
+if(!el)return;
+document.getElementById("actionBadge").textContent=b;
+document.getElementById("actionDescription").textContent=d;
+el.classList.toggle("warn",w);
+el.classList.add("visible");
+if(bannerAutoHideTimer){clearTimeout(bannerAutoHideTimer);bannerAutoHideTimer=null;}
+const ms=(typeof autoHideMs==="number")?autoHideMs:(w?6000:3200);
+if(ms>0){
+bannerAutoHideTimer=setTimeout(()=>hideBanner(),ms);
+}
+}
 function applyQueryAction(){
 const a=new URLSearchParams(window.location.search).get("action")||sGet("myumyu_pending_action");
 sDel("myumyu_pending_action");
