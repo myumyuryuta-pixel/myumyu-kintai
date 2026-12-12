@@ -1054,7 +1054,7 @@ window.addEventListener("DOMContentLoaded",function(){
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理 v8.10</span>
+    <span>MYUMYU 勤怠管理 v8.11</span>
     <button type="button" class="admin-footer-btn" style="position:relative" onclick="requestAdminAccess()">🔒 マスター管理 <span id="footerPendingDot" class="is-hidden" style="display:inline-block;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:3px">承認待</span></button>
   </footer>
 </div>
@@ -1220,16 +1220,16 @@ window.addEventListener("DOMContentLoaded",function(){
     </div>
 
     <div class="dr-field-card">
-      <div class="form-row-2" style="margin-bottom:10px">
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px">
         <div>
           <label class="form-label">業務を行った日</label>
-          <input type="date" id="rwDateInput" class="form-input" style="padding:8px 10px;font-size:15px" onchange="updateRwCalcPreview()" />
+          <input type="date" id="rwDateInput" class="form-input" style="padding:9px 12px;font-size:15px" onchange="updateRwCalcPreview()" />
         </div>
         <div>
           <label class="form-label">時間・給料の計上</label>
-          <select id="rwCountType" class="form-select" style="padding:8px 10px;font-size:13.5px" onchange="onRwCountTypeChange()">
-            <option value="paid">⏱️ 作業時間を計上する</option>
-            <option value="report_only">📝 報告のみ（0分・給料なし）</option>
+          <select id="rwCountType" class="form-select" style="padding:9px 12px;font-size:14px;line-height:1.35" onchange="onRwCountTypeChange()">
+            <option value="report_only">📝 報告のみ（給料・時間計上なし）</option>
+            <option value="paid">⏱️ 作業時間を計上する（給料反映）</option>
           </select>
         </div>
       </div>
@@ -1903,7 +1903,7 @@ return Math.max(0,tot-br);
 function formatSessionTimeRangeLabel(sess){
 if(!sess)return "";
 if(sess.isRemote){
-if(sess.isReportOnly)return "🏠 在宅・時間外（報告のみ）";
+if(sess.isReportOnly){const rMin=Number(sess.reportedWorkMin)||0;return rMin>0?`🏠 在宅（報告のみ・${formatMinJP(rMin)}）`:"🏠 在宅・時間外（報告のみ）";}
 if(sess.remoteRangeNote)return `🏠 在宅（${sess.remoteRangeNote}）`;
 if(/^\d{1,2}:\d{2}$/.test(sess.inTime||"")&&/^\d{1,2}:\d{2}$/.test(sess.outTime||""))return `🏠 在宅 ${sess.inTime} 〜 ${sess.outTime}`;
 return "🏠 在宅・時間外作業";
@@ -2598,7 +2598,7 @@ const effBreak=getSessionEffectiveBreakMin(sess);
 const hrs=(billMin/60).toFixed(2);
 if(sess.isRemote){
 const rangeInfo=sess.isReportOnly
-?`${sess.date} ／ 時間計上なし・業務報告のみ`
+?`${sess.date}${Number(sess.reportedWorkMin)>0?` ／ 作業時間 ${formatMinJP(sess.reportedWorkMin)}（時間・給料計上なし・業務報告のみ）`:" ／ 時間計上なし・業務報告のみ"}`
 :`${sess.date}${sess.remoteRangeNote?" "+sess.remoteRangeNote:""} ／ 在宅勤務 ${hrs}h [${formatMinJP(billMin)}]${sess.pendingApproval?" ※承認待ち":""}`;
 const nextLine=getNextShiftDateLine(sess.staffName,sess.date,"23:59");
 const rHeader=`🏠【在宅・時間外業務報告】\n${sess.staffName} さんから在宅・時間外業務の報告がありました。\n（${rangeInfo}）\n${nextLine}`;
@@ -3147,7 +3147,7 @@ sel.value=String(target.id);
 adminRow.classList.remove("is-hidden");
 }
 document.getElementById("rwDateInput").value=getTodayISO();
-document.getElementById("rwCountType").value="paid";
+document.getElementById("rwCountType").value="report_only";
 document.getElementById("rwTimeConfigArea").classList.remove("is-hidden");
 document.getElementById("rwMinutesInput").value="60";
 document.getElementById("rwTimeRangeNote").value="";
@@ -3208,8 +3208,7 @@ refreshRequiredCardStates("rw",false);
 updateRwCalcPreview();
 }
 function onRwCountTypeChange(){
-const mode=document.getElementById("rwCountType").value;
-document.getElementById("rwTimeConfigArea").classList.toggle("is-hidden",mode==="report_only");
+document.getElementById("rwTimeConfigArea").classList.remove("is-hidden");
 updateRwCalcPreview();
 }
 function setRwQuickMinutes(m){
@@ -3236,14 +3235,15 @@ const box=document.getElementById("rwCalcPreviewBox");
 if(!st||!box)return;
 const dateVal=document.getElementById("rwDateInput").value||getTodayISO();
 const mode=document.getElementById("rwCountType").value;
+const mins=Math.max(0,parseInt(document.getElementById("rwMinutesInput").value,10)||0);
+const rangeTxt=document.getElementById("rwTimeRangeNote").value.trim();
 if(mode==="report_only"){
-box.innerHTML=`📝 <strong>業務報告のみモード</strong>：労働時間・給料への加算なし（0h / ¥0）で日報履歴とLINEに報告します。`;
+const durTxt=mins>0?`選択中の作業時間：<strong style="color:#e9d5ff">${formatMinJP(mins)}（${(mins/60).toFixed(2)}h）</strong>${rangeTxt?` [${escHtml(rangeTxt)}]`:""} ／ `:"";
+box.innerHTML=`📝 <strong>報告のみモード</strong>：${durTxt}給料・労働時間への計上なし（<strong>¥0</strong>）で記録します。`;
 return;
 }
-const mins=Math.max(1,parseInt(document.getElementById("rwMinutesInput").value,10)||0);
 const wage=getEffectiveWageForDate(st,dateVal);
 const pay=Math.round((mins/60)*wage);
-const rangeTxt=document.getElementById("rwTimeRangeNote").value.trim();
 const needApp=!!appConfig.remoteRequireApproval&&!isAdminUnlocked;
 box.innerHTML=`🏠 計上プレビュー：<strong style="color:#e9d5ff">${formatMinJP(mins)}（${(mins/60).toFixed(2)}h）</strong>${rangeTxt?` [${escHtml(rangeTxt)}]`:""} × 時給¥${wage.toLocaleString()} ＝ <strong style="color:#6ee7b7">¥${pay.toLocaleString()}</strong>${needApp?` <span style="color:#fcd34d;font-size:11px">（管理者承認後に反映）</span>`:""}`;
 }
@@ -3295,8 +3295,9 @@ showBanner("テンプレ読込","保存済みの定型業務テンプレート�
 function buildRemoteTempSession(st){
 const dateVal=document.getElementById("rwDateInput").value||getTodayISO();
 const isRepOnly=document.getElementById("rwCountType").value==="report_only";
-const mins=isRepOnly?0:Math.max(1,parseInt(document.getElementById("rwMinutesInput").value,10)||0);
-const rangeNote=isRepOnly?"":document.getElementById("rwTimeRangeNote").value.trim();
+const selectedMins=Math.max(0,parseInt(document.getElementById("rwMinutesInput").value,10)||0);
+const billMins=isRepOnly?0:selectedMins;
+const rangeNote=document.getElementById("rwTimeRangeNote").value.trim();
 const draft=getRwDraftReport();
 const normalizedDr={
 task:draft.task||"ー",
@@ -3306,12 +3307,13 @@ question:draft.question||"特になし",
 updatedAt:draft.updatedAt
 };
 const endNow=new Date();
-const startEst=new Date(endNow.getTime()-mins*60000);
-const hmIn=isRepOnly?"00:00":formatHMFromDate(startEst);
-const hmOut=isRepOnly?"00:00":formatHMFromDate(endNow);
+const startEst=new Date(endNow.getTime()-(isRepOnly?selectedMins:billMins)*60000);
+const hmIn=(!isRepOnly&&billMins>0)?formatHMFromDate(startEst):"00:00";
+const hmOut=(!isRepOnly&&billMins>0)?formatHMFromDate(endNow):"00:00";
 const wage=getEffectiveWageForDate(st,dateVal);
-const pay=isRepOnly?0:Math.round((mins/60)*wage);
+const pay=isRepOnly?0:Math.round((billMins/60)*wage);
 const needApp=!isRepOnly&&!!appConfig.remoteRequireApproval&&!isAdminUnlocked;
+const repTimeLbl=selectedMins>0?`${formatMinJP(selectedMins)}${rangeNote?` (${rangeNote})`:""}`:"報告のみ";
 return {
 id:Date.now(),
 date:dateVal,
@@ -3323,14 +3325,15 @@ outTime:hmOut,
 outTimeExact:"在宅報告",
 isRemote:true,
 isReportOnly:isRepOnly,
+reportedWorkMin:selectedMins,
 remoteRangeNote:rangeNote,
 pendingApproval:needApp,
-totalMin:mins,
-workMin:mins,
+totalMin:billMins,
+workMin:billMins,
 breakMin:0,
 wageUsed:wage,
 pay,
-memo:isRepOnly?"🏠 在宅・時間外（報告のみ）":`🏠 在宅・時間外業務${rangeNote?` (${rangeNote})`:""}`,
+memo:isRepOnly?`🏠 在宅・時間外（報告のみ・${repTimeLbl}）`:`🏠 在宅・時間外業務${rangeNote?` (${rangeNote})`:""}`,
 dailyReport:normalizedDr
 };
 }
