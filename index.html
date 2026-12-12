@@ -1059,7 +1059,7 @@ window.addEventListener("DOMContentLoaded",function(){
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理 v8.16</span>
+    <span>MYUMYU 勤怠管理 v8.17</span>
     <button type="button" class="admin-footer-btn" style="position:relative" onclick="requestAdminAccess()">🔒 マスター管理 <span id="footerPendingDot" class="is-hidden" style="display:inline-block;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:3px">承認待</span></button>
   </footer>
 </div>
@@ -1776,7 +1776,7 @@ clockout:{label:"🌙 退勤打刻",badgeBg:"rgba(56,189,248,0.22)",badgeColor:"
 break:{label:"☕ 休憩切替",badgeBg:"rgba(245,158,11,0.22)",badgeColor:"#fcd34d",title:"4桁PINで休憩開始/終了",hint:"登録済みの個人4桁PINを入力してください"},
 remote_report:{label:"🏠 在宅・時間外業務",badgeBg:"rgba(168,85,247,0.25)",badgeColor:"#e9d5ff",title:"自分の4桁PINを入力",hint:"※在宅・勤務時間外に行った業務の日報フォームが開きます"},
 personal_mypage:{label:"🔐 マイページ認証",badgeBg:"rgba(56,189,248,0.22)",badgeColor:"#7dd3fc",title:"自分の4桁PINを入力",hint:"※本人の履歴・給料・シフト登録が開きます"},
-admin:{label:"⚙️ 管理者認証",badgeBg:"rgba(168,85,247,0.25)",badgeColor:"#d8b4fe",title:"管理者PINを入力",hint:"マスターPIN：0417 / 1013 / 0821"}
+admin:{label:"⚙️ 管理者認証",badgeBg:"rgba(168,85,247,0.25)",badgeColor:"#d8b4fe",title:"管理者PINを入力",hint:"管理者専用の4桁PINを入力してください"}
 };
 function toHalfWidthDigits(v){
 return String(v===null||v===undefined?"":v)
