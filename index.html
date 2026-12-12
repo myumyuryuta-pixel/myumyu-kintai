@@ -1024,7 +1024,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理 v8.5</span>
+    <span>MYUMYU 勤怠管理 v8.6</span>
     <button type="button" class="admin-footer-btn" style="position:relative" onclick="requestAdminAccess()">🔒 マスター管理 <span id="footerPendingDot" class="is-hidden" style="display:inline-block;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:3px">承認待</span></button>
   </footer>
 </div>
@@ -2250,8 +2250,7 @@ async function sendTodaySummaryToOfficialLine(){
     });
   }
 
-  const summaryMsg=lines.join("
-");
+  const summaryMsg=lines.join("\n");
   const saveRes=await saveAll({
     type:"today_summary",
     staffName:"本日まとめ",
@@ -2730,7 +2729,7 @@ function tapTaskStamp(prefix,idx,delta=1){
   if(!ta)return;
   let val=ta.value||"";
   if(sp.unit){
-    const re=new RegExp(`(^|\n)(${escapeRegExp(sp.label)}[（(])(\d+)(${escapeRegExp(sp.unit)}[）)])`);
+    const re=new RegExp(`(^|\\n)(${escapeRegExp(sp.label)}[（(])([0-9]+)(${escapeRegExp(sp.unit)}[）)])`);
     if(re.test(val)){
       ta.value=val.replace(re,(m,p1,p2,numStr,p4)=>`${p1}${p2}${Math.max(1,parseInt(numStr,10)+delta)}${p4}`);
       onReportFieldInput(prefix);
@@ -3796,8 +3795,7 @@ function addMyBulkShifts(overwrite=true){
   if(sortedDates.length>12)previewLines.push(`…ほか${sortedDates.length-12}日`);
   const shiftNotifyMsg=`📅【シフト提出】
 ${st.name} さんがシフトを ${cnt}日分 ${overwrite?"登録":"追加"}しました。
-${previewLines.join("
-")}`;
+${previewLines.join("\n")}`;
 
   selectedDates.clear();isOffMode=false;
   renderAll();
