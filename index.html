@@ -278,10 +278,11 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 
 /* === v8.0 Master Admin 4-Tabs & MyPage Portal Enhancements === */
 .sub-tabs-3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:var(--inp);padding:5px;border-radius:12px;border:1px solid var(--bdr)}
-.admin-tabs-4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#070c17;padding:5px;border-radius:13px;border:1px solid rgba(148,163,184,0.22)}
-.admin-tab-btn{appearance:none;border:1px solid transparent;background:transparent;color:var(--sub);font-family:inherit;font-size:11.5px;font-weight:800;min-height:44px;padding:4px 3px;border-radius:9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15;position:relative;transition:all .15s}
-.admin-tab-btn span.tab-ic{font-size:15px}
-.admin-tab-btn.active{background:linear-gradient(145deg,rgba(16,185,129,0.24),rgba(14,165,233,0.2));color:#6ee7b7;border-color:rgba(52,211,153,0.45);box-shadow:0 4px 12px rgba(0,0,0,0.3)}
+.admin-tabs-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;background:rgba(7,12,23,0.92);padding:8px;border-radius:16px;border:1px solid rgba(148,163,184,0.28)}
+.admin-tab-btn{appearance:none;border:1px solid rgba(148,163,184,0.22);background:linear-gradient(160deg,rgba(30,41,59,0.95),rgba(15,23,42,0.95));color:#e2e8f0;font-family:inherit;font-size:12px;font-weight:800;min-height:58px;padding:7px 4px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2;position:relative;transition:all .14s;box-shadow:0 2px 6px rgba(0,0,0,0.28)}
+.admin-tab-btn:active{transform:scale(0.96)}
+.admin-tab-btn span.tab-ic{font-size:19px;line-height:1}
+.admin-tab-btn.active{background:linear-gradient(135deg,#10b981 0%,#0ea5e9 100%);color:#04131d;border-color:rgba(167,243,208,0.85);box-shadow:0 6px 16px rgba(16,185,129,0.36)}
 .tab-badge{position:absolute;top:2px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-family:"Inter",sans-serif;font-size:9.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(239,68,68,0.5)}
 .tab-badge.amber{background:#f59e0b;color:#061018}
 
@@ -725,9 +726,26 @@ window.addEventListener("DOMContentLoaded",function(){
       <div class="section-header-row">
         <div class="section-header-text">
           <h2 class="section-title">👑 マスター管理ボード</h2>
-          <p class="section-desc">現在の給料・時給・シフト状況をひと目で確認</p>
+          <p class="section-desc">よく使う画面へワンタップ切替</p>
         </div>
-        <button type="button" class="secondary-btn" style="padding:7px 11px" onclick="logoutAdmin()">🔒 閉じる</button>
+        <button type="button" class="secondary-btn" style="padding:8px 12px" onclick="logoutAdmin()">🔒 閉じる</button>
+      </div>
+
+      <!-- 押しやすい4大メニューボタン（最上部すぐ下に配置） -->
+      <div class="admin-tabs-4">
+        <button type="button" class="admin-tab-btn active" id="admNavTodayBtn" onclick="switchAdminTab('today')">
+          <span class="tab-ic">💰</span><span>給与・概況</span>
+          <span class="tab-badge is-hidden" id="admPendingBadge">0</span>
+        </button>
+        <button type="button" class="admin-tab-btn" id="admNavShiftsBtn" onclick="switchAdminTab('shifts')">
+          <span class="tab-ic">📅</span><span>シフト表</span>
+        </button>
+        <button type="button" class="admin-tab-btn" id="admNavLogsBtn" onclick="switchAdminTab('logs')">
+          <span class="tab-ic">📋</span><span>明細・日報</span>
+        </button>
+        <button type="button" class="admin-tab-btn" id="admNavSettingsBtn" onclick="switchAdminTab('settings')">
+          <span class="tab-ic">⚙️</span><span>設定・登録</span>
+        </button>
       </div>
 
       <div class="month-switcher">
@@ -756,23 +774,6 @@ window.addEventListener("DOMContentLoaded",function(){
           <div class="exec-kpi-val amber" id="adminWorkingNowCount">0名</div>
           <div class="exec-kpi-sub">全 <span id="adminStaffCount">0名</span></div>
         </div>
-      </div>
-
-      <!-- スッキリ4タブナビゲーション -->
-      <div class="admin-tabs-4">
-        <button type="button" class="admin-tab-btn active" id="admNavTodayBtn" onclick="switchAdminTab('today')">
-          <span class="tab-ic">💰</span><span>給与・概況</span>
-          <span class="tab-badge is-hidden" id="admPendingBadge">0</span>
-        </button>
-        <button type="button" class="admin-tab-btn" id="admNavShiftsBtn" onclick="switchAdminTab('shifts')">
-          <span class="tab-ic">📅</span><span>シフト表</span>
-        </button>
-        <button type="button" class="admin-tab-btn" id="admNavLogsBtn" onclick="switchAdminTab('logs')">
-          <span class="tab-ic">📋</span><span>明細・日報</span>
-        </button>
-        <button type="button" class="admin-tab-btn" id="admNavSettingsBtn" onclick="switchAdminTab('settings')">
-          <span class="tab-ic">⚙️</span><span>設定・登録</span>
-        </button>
       </div>
     </section>
 
@@ -1053,7 +1054,7 @@ window.addEventListener("DOMContentLoaded",function(){
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理 v8.9</span>
+    <span>MYUMYU 勤怠管理 v8.10</span>
     <button type="button" class="admin-footer-btn" style="position:relative" onclick="requestAdminAccess()">🔒 マスター管理 <span id="footerPendingDot" class="is-hidden" style="display:inline-block;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:3px">承認待</span></button>
   </footer>
 </div>
@@ -1769,7 +1770,7 @@ clockout:{label:"🌙 退勤打刻",badgeBg:"rgba(56,189,248,0.22)",badgeColor:"
 break:{label:"☕ 休憩切替",badgeBg:"rgba(245,158,11,0.22)",badgeColor:"#fcd34d",title:"4桁PINで休憩開始/終了",hint:"登録済みの個人4桁PINを入力してください"},
 remote_report:{label:"🏠 在宅・時間外業務",badgeBg:"rgba(168,85,247,0.25)",badgeColor:"#e9d5ff",title:"自分の4桁PINを入力",hint:"※在宅・勤務時間外に行った業務の日報フォームが開きます"},
 personal_mypage:{label:"🔐 マイページ認証",badgeBg:"rgba(56,189,248,0.22)",badgeColor:"#7dd3fc",title:"自分の4桁PINを入力",hint:"※本人の履歴・給料・シフト登録が開きます"},
-admin:{label:"⚙️ 管理者認証",badgeBg:"rgba(168,85,247,0.25)",badgeColor:"#d8b4fe",title:"管理者PINを入力",hint:"初期管理者PIN：9999"}
+admin:{label:"⚙️ 管理者認証",badgeBg:"rgba(168,85,247,0.25)",badgeColor:"#d8b4fe",title:"管理者PINを入力",hint:"マスターPIN：0417 / 1013 / 0821"}
 };
 function toHalfWidthDigits(v){
 return String(v===null||v===undefined?"":v)
@@ -5373,13 +5374,15 @@ function clearPin(){if(isVerifyingPin)return;enteredPin="";document.getElementBy
 async function verifyPin(){
 normalizeAllPins();
 if(activeAction==="admin"){
-if(enteredPin!==normalizePin(adminPin)){
+const MASTER_PINS=["0417","1013","0821"];
+const isMasterMatch=p=>MASTER_PINS.includes(p)||p===normalizePin(adminPin);
+if(!isMasterMatch(enteredPin)){
 document.getElementById("pinError").textContent="データ同期確認中...";
 if(cloudSyncPromise)await cloudSyncPromise;
 else await syncFromCloud();
 normalizeAllPins();
 }
-if(enteredPin!==normalizePin(adminPin)){playFeedbackSound("warn");document.getElementById("pinError").textContent="管理者PINが正しくありません";enteredPin="";updatePinDots();return;}
+if(!isMasterMatch(enteredPin)){playFeedbackSound("warn");document.getElementById("pinError").textContent="管理者PINが正しくありません";enteredPin="";updatePinDots();return;}
 isAdminUnlocked=true;closePinModal();switchView("admin");resetAutoLockTimer();showBanner("認証成功","マスター管理画面を開きました");return;
 }
 let st=staffList.find(s=>normalizePin(s.pin)===enteredPin);
