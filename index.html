@@ -354,6 +354,8 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .acc-right-meta{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--sub);flex-shrink:0}
 .acc-arrow{transition:transform .18s;font-size:11px;color:var(--sub)}
 .settings-acc[open] .acc-arrow{transform:rotate(180deg)}
+
+.nowrap-title{white-space:nowrap;font-size:clamp(12.5px,3.6vw,14.5px);letter-spacing:-0.02em;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -753,7 +755,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
       <section class="section-card is-hidden" id="adminPendingAlertCard" style="margin-bottom:12px;border-color:rgba(251,191,36,0.5);background:linear-gradient(155deg,rgba(120,53,15,0.26),rgba(19,28,49,0.96))">
         <div class="section-header-row">
           <div class="section-header-text">
-            <h2 class="section-title">🔔 承認待ちの修正・在宅申請があります</h2>
+            <h2 class="section-title nowrap-title">🔔 承認待ちの修正・在宅申請</h2>
             <p class="section-desc">ワンタップ承認すると給与・明細へ自動反映されます</p>
           </div>
           <span class="sync-pill err" id="admReqCountPill">承認待ち 0件</span>
@@ -765,7 +767,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
       <section class="section-card" style="margin-bottom:12px">
         <div class="section-header-row">
           <div class="section-header-text">
-            <h2 class="section-title" id="execStaffBoardTitle">💰 スタッフ別の給料・時給・シフト</h2>
+            <h2 class="section-title nowrap-title" id="execStaffBoardTitle">💰 スタッフ別の給料・時給</h2>
             <p class="section-desc">時給バッジをタップすると時給変更、各ボタンから個別シフト・日報へ移動できます</p>
           </div>
           <button type="button" class="secondary-btn" style="padding:7px 10px;font-size:11.5px;color:#6ee7b7;border-color:rgba(52,211,153,0.38)" onclick="downloadMonthlyCSV()">📥 CSV出力</button>
@@ -775,11 +777,11 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 
       <!-- ② 本日のシフト予定 ＆ 現在の出勤状況（1枚にコンパクト統合） -->
       <section class="section-card">
-        <div class="section-header-row">
+        <div class="section-header-row" style="gap:8px">
           <div class="section-header-text">
-            <h2 class="section-title" id="adminTodayOverviewTitle">📅 本日のシフト＆出勤状況</h2>
+            <h2 class="section-title nowrap-title" id="adminTodayOverviewTitle">📅 本日のシフト＆出勤状況</h2>
           </div>
-          <button type="button" class="dr-mini-chip" style="color:#67e8f9;border-color:rgba(56,189,248,0.4)" onclick="switchAdminTab('shifts')">月間シフト表 →</button>
+          <button type="button" class="dr-mini-chip" style="color:#67e8f9;border-color:rgba(56,189,248,0.4);padding:4px 9px;font-size:10.5px" onclick="switchAdminTab('shifts')">シフト表 →</button>
         </div>
         <div class="today-overview-list" id="adminTodayOverviewBox"></div>
         <div class="compact-tool-row">
@@ -795,7 +797,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
       <section class="section-card">
         <div class="section-header-row">
           <div class="section-header-text">
-            <h2 class="section-title" id="adminShiftMonthLabel">📅 全体シフト表</h2>
+            <h2 class="section-title nowrap-title" id="adminShiftMonthLabel">📅 全体シフト表</h2>
             <p class="section-desc">名前タップで個別絞り込み ／ 日付タップでその日の詳細・追加</p>
           </div>
           <button type="button" class="primary-btn" style="padding:8px 12px;font-size:12px" onclick="openAdminShiftModal(adminSelectedDate, null)">＋ シフト追加</button>
@@ -1024,7 +1026,7 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理 v8.6</span>
+    <span>MYUMYU 勤怠管理 v8.7</span>
     <button type="button" class="admin-footer-btn" style="position:relative" onclick="requestAdminAccess()">🔒 マスター管理 <span id="footerPendingDot" class="is-hidden" style="display:inline-block;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:3px">承認待</span></button>
   </footer>
 </div>
@@ -1727,6 +1729,7 @@ function getTodayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.
 
 const initialUrlAction=new URLSearchParams(window.location.search).get("action");
 if(initialUrlAction)sessionStorage.setItem("myumyu_pending_action",initialUrlAction);
+if(window.location.hash==="#sim")sessionStorage.setItem("myumyu_focus_sim","1");
 
 const ACTION_CONFIG={
   clockin:{label:"☀️ 出勤打刻",badgeBg:"rgba(16,185,129,0.22)",badgeColor:"#6ee7b7",title:"4桁PINを入力して出勤",hint:"※同日2回目以降の再出勤もこのまま入力できます"},
@@ -3930,7 +3933,7 @@ function renderAdmin(){
   const jumpBtn=document.getElementById("adminJumpThisMonthBtn");
   if(jumpBtn)jumpBtn.classList.toggle("is-hidden",isThisMonth);
   const execTitle=document.getElementById("execStaffBoardTitle");
-  if(execTitle)execTitle.textContent=`💰 ${ymLbl} スタッフ別 給料・時給・シフト`;
+  if(execTitle)execTitle.textContent=`💰 ${reportMonth+1}月 スタッフ別の給料・時給`;
 
   const mS=sessions.filter(s=>(s.date||"").startsWith(ym));
   const totalConfirmedMin=mS.reduce((a,s)=>a+getSessionBillableMin(s),0);
@@ -4084,7 +4087,7 @@ function renderAdmin(){
   const tp=todayISO.split("-").map(Number);
   const tdow=["日","月","火","水","木","金","土"][new Date(tp[0],tp[1]-1,tp[2]).getDay()];
   const todayTitleEl=document.getElementById("adminTodayOverviewTitle");
-  if(todayTitleEl)todayTitleEl.textContent=`📅 本日 ${tp[1]}月${tp[2]}日(${tdow}) のシフト＆出勤状況`;
+  if(todayTitleEl)todayTitleEl.textContent=`📅 本日 ${tp[1]}/${tp[2]}(${tdow}) シフト＆出勤状況`;
 
   const todayShifts=shiftList.filter(sh=>sh.date===todayISO).sort((a,b)=>(a.start||"").localeCompare(b.start||""));
   const todayBox=document.getElementById("adminTodayOverviewBox");
@@ -4118,7 +4121,7 @@ function renderAdmin(){
     });
     todayBox.innerHTML=activeTodayRows.length
       ?activeTodayRows.join("")
-      :`<div class="empty-box" style="padding:12px">本日の出勤シフト予定および現在勤務中のスタッフはいません。</div>`;
+      :`<div class="empty-box" style="padding:12px 10px;font-size:11.5px;white-space:nowrap">本日の出勤予定・現在勤務中のスタッフはいません</div>`;
   }
 
   // [C] Render Compact Staff Registration / PIN / Delete List inside Settings Tab 4 Accordion
@@ -4200,7 +4203,7 @@ function renderAdminShifts(){
   const ym=`${adminCalYear}-${String(adminCalMonth+1).padStart(2,"0")}`;
   const ymLbl=`${adminCalYear}年${adminCalMonth+1}月`;
   const locked=isShiftMonthLocked(ym);
-  document.getElementById("adminShiftMonthLabel").textContent=`📅 ${ymLbl} シフト表${locked?"（🔒確定済）":""}`;
+  document.getElementById("adminShiftMonthLabel").textContent=`📅 ${ymLbl} シフト表${locked?" 🔒":""}`;
 
   const lBtn=document.getElementById("adminShiftLockToggleBtn");
   if(lBtn){
@@ -5642,6 +5645,10 @@ async function verifyPin(){
   if(!st){playFeedbackSound("warn");document.getElementById("pinError").textContent=staffList.length===0?"スタッフが未登録です（右下のマスター管理から追加してください）":"PINコードが一致しません";enteredPin="";updatePinDots();return;}
   if(activeAction==="personal_mypage"){
     loggedInPersonalId=st.id;closePinModal();switchView("mypage");switchMyPageTab(pendingMyPageTab);resetAutoLockTimer();
+    if(sessionStorage.getItem("myumyu_focus_sim")==="1"){
+      sessionStorage.removeItem("myumyu_focus_sim");
+      setTimeout(()=>{const sb=document.querySelector("#mypage-tab-history .calc-box");if(sb)sb.scrollIntoView({behavior:"smooth",block:"center"});},120);
+    }
     showBanner("マイページ",`${st.name} さんのマイページを開きました`);return;
   }
   if(activeAction==="remote_report"){
@@ -5723,159 +5730,4 @@ async function verifyPin(){
     if(shiftNum>1)memoParts.push(`本日${shiftNum}枠目`);
     if(st.activeMemo)memoParts.push(st.activeMemo);
     const wgForSession=getEffectiveWageForDate(st,sessionDate);
-    const payForSession=Math.round((wMin/60)*wgForSession);
-    const newSessionId=Date.now();
-    const newSessObj={
-      id:newSessionId,date:sessionDate,staffId:st.id,staffName:st.name,
-      inTime:inStr,inTimeExact:inExactStr,outTime:ts,outTimeExact:tsExact,
-      totalMin:totalDutyMin,workMin:wMin,breakMin:effBreakMin,recordedBreakMin:recBreakMin,
-      wageUsed:wgForSession,pay:payForSession,
-      memo:memoParts.join(" / "),
-      dailyReport:null
-    };
-    popTheme="out";popIcon="🌙";lbl="退勤完了！";
-    const popBreakNote=(effBreakMin>0&&(appConfig.breakDisplayMode||"legal_show")!=="hide_all")
-      ?` ／ 休憩 ${effBreakMin}分${appConfig.paidBreak!==false?"(有給)":""}`
-      :"";
-    const nextLineForPop=getNextShiftDateLine(st.name,sessionDate,ts);
-    msg=`${st.name} さんお疲れさまでした！（${durLabel}${(wMin/60).toFixed(2)}h / 概算¥${payForSession.toLocaleString()}）`;
-    popDetail=`お疲れさまでした！<strong>退勤登録</strong> が完了しました。<br>（${inStr}〜<strong>${ts}</strong> ／ ${durLabel} <strong>${(wMin/60).toFixed(2)}h</strong>${popBreakNote} ／ 概算 <strong>¥${payForSession.toLocaleString()}</strong>）<br><span style="font-size:12px;color:#7dd3fc">📅 ${escHtml(nextLineForPop)}</span>`;
-
-    if(notifyPrefs.showDailyReport!==false){
-      // 日報の必須2項目（担当業務・まとめ）を入力するまで退勤登録を確定させず、退勤時刻（ts）のみ正確にキープして日報フォームを開く
-      closePinModal();
-      playFeedbackSound("break");
-      showBanner("業務日報の入力（必須）",`退勤時刻（${ts}）をキープしました。必須2項目を入力して送信すると退勤完了になります✨`);
-      openDailyReportModal(newSessionId,true,{msg,popDetail},newSessObj);
-      return;
-    }
-
-    sessions.unshift(newSessObj);
-    st.status="done";st.doneDate=today;st.clockInTs=null;st.clockInExact="";st.breakStartTs=null;st.breakMs=0;st.lastTime=ts;st.activeMemo="";
-    lineText=buildSessionReportShareText(newSessObj);
-  }
-
-  renderAll();
-  closePinModal();
-  showPunchResult(popTheme,popIcon,lbl,st.name,ts,popDetail);
-
-  const saveRes=await withTimeout(saveAll({type:notifyType,staffName:st.name,time:ts,message:lineText}));
-  const officialOk=Boolean(saveRes&&saveRes.officialLineSent);
-  const sentToLine=await sendFreeLineNotification(notifyType,lineText,officialOk);
-  showBanner(lbl,sentToLine?`${msg}（💬LINE通知送信済）`:msg);
-}
-
-let pendingConfirmCallback=null;
-function openConfirmModal({icon="🗑️",title="削除の確認",targetText="",desc="この操作は取り消せません。",okLabel="削除する",onConfirm}){
-  document.getElementById("confirmModalIcon").textContent=icon;
-  document.getElementById("confirmModalTitle").textContent=title;
-  const tgt=document.getElementById("confirmModalTarget");
-  if(targetText){tgt.textContent=targetText;tgt.classList.remove("is-hidden");}
-  else{tgt.classList.add("is-hidden");}
-  document.getElementById("confirmModalDesc").textContent=desc;
-  document.getElementById("confirmModalOkBtn").textContent=okLabel;
-  pendingConfirmCallback=onConfirm;
-  document.getElementById("confirmActionModal").classList.add("open");
-}
-function closeConfirmModal(){
-  document.getElementById("confirmActionModal").classList.remove("open");syncBodyScrollLock();
-  pendingConfirmCallback=null;
-}
-function executeConfirmedAction(){
-  const fn=pendingConfirmCallback;
-  closeConfirmModal();
-  if(typeof fn==="function")fn();
-}
-
-function confirmDeleteStaff(id){
-  const st=staffList.find(s=>s.id===id);
-  if(!st)return;
-  openConfirmModal({
-    icon:"🗑️",
-    title:"スタッフを削除しますか？",
-    targetText:`${st.name} さん（${st.role} / PIN: ${st.pin}）`,
-    desc:"このスタッフの登録情報を削除します。よろしいですか？",
-    okLabel:"削除する",
-    onConfirm:()=>deleteStaff(id)
-  });
-}
-function confirmDeleteSession(id){
-  const s=sessions.find(x=>x.id===id);
-  if(!s)return;
-  openConfirmModal({
-    icon:"🗑️",
-    title:"勤務履歴を削除しますか？",
-    targetText:`${s.date}　${s.staffName} さん（${s.inTime}〜${s.outTime}）`,
-    desc:"この勤務明細データを削除します。よろしいですか？",
-    okLabel:"削除する",
-    onConfirm:()=>deleteSession(id)
-  });
-}
-function confirmDeleteShift(id){
-  const s=shiftList.find(x=>x.id===id);
-  if(!s)return;
-  if(!isAdminUnlocked&&isShiftMonthLocked((s.date||"").slice(0,7))){
-    return showBanner("シフトロック中","この月のシフトは確定ロックされているため削除できません",true);
-  }
-  const timeInfo=s.isOff?"休み希望":`${s.start}〜${s.end}`;
-  openConfirmModal({
-    icon:"🗑️",
-    title:"シフト予定を削除しますか？",
-    targetText:`${s.date}　${s.name} さん（${timeInfo}）`,
-    desc:"このシフト予定を削除します。よろしいですか？",
-    okLabel:"削除する",
-    onConfirm:()=>deleteShift(id)
-  });
-}
-function confirmResetTodayStatus(){
-  openConfirmModal({
-    icon:"⚠️",
-    title:"全員を「未出勤」に戻しますか？",
-    targetText:"全スタッフの出勤ステータス",
-    desc:"現在「勤務中」「休憩中」「退勤済」の全員を未出勤状態にリセットします。",
-    okLabel:"リセットする",
-    onConfirm:()=>resetTodayStatus()
-  });
-}
-function confirmWipeAllDataClean(){
-  openConfirmModal({
-    icon:"⚠️",
-    title:"全データを消去して初期化しますか？",
-    targetText:"スタッフ・シフト・打刻履歴すべて",
-    desc:"テストデータを含むすべての登録内容が消去され、綺麗な初期状態に戻ります。",
-    okLabel:"すべて消去する",
-    onConfirm:()=>wipeAllDataClean()
-  });
-}
-
-function deleteStaff(id){staffList=staffList.filter(s=>s.id!==id);saveAll();renderAll();showBanner("削除完了","スタッフを削除しました");}
-function changeAdminPin(){const v=toHalfWidthDigits(document.getElementById("newAdminPinInput").value);if(!/^\d{4}$/.test(v))return showBanner("エラー","管理者PINは4桁の半角数字で入力してください",true);adminPin=v;document.getElementById("newAdminPinInput").value="";saveAll();showBanner("変更完了","管理者PINを変更しました");}
-function resetTodayStatus(){staffList.forEach(s=>{s.status="idle";s.doneDate="";s.clockInTs=null;s.breakStartTs=null;s.breakMs=0;s.lastTime="";});saveAll();renderAll();showBanner("リセット","全員の勤務状態を「未出勤」に戻しました");}
-
-function wipeAllDataClean(){
-  staffList=[];shiftList=[];sessions=[];
-  saveAll();renderAll();
-  showBanner("完全初期化完了","すべてのテストデータ・履歴・シフトを消去しました。新しいスタッフを登録してください。");
-}
-
-function showBanner(b,d,w=false){const el=document.getElementById("actionBanner");document.getElementById("actionBadge").textContent=b;document.getElementById("actionDescription").textContent=d;el.classList.toggle("warn",w);el.classList.add("visible");}
-function applyQueryAction(){
-  const a=new URLSearchParams(window.location.search).get("action")||sessionStorage.getItem("myumyu_pending_action");
-  sessionStorage.removeItem("myumyu_pending_action");
-  if(isAdminUnlocked||loggedInPersonalId)return;
-  if(a==="clockin"||a==="clockout"||a==="break"){switchView("staff");openPinModal(a);}
-  else if(a==="history")requestMyPage("history");
-  else if(a==="shift")requestMyPage("shift");
-  else if(a==="remote"){switchView("staff");openPinModal("remote_report");}
-  else if(a==="admin")requestAdminAccess();
-}
-
-window.addEventListener("pagehide",()=>{
-  if(document.getElementById("dailyReportModal").classList.contains("open"))saveReportDraftLocal("dr");
-  if(document.getElementById("remoteReportModal").classList.contains("open"))saveReportDraftLocal("rw");
-});
-window.addEventListener("pageshow",(e)=>{if(e.persisted&&Date.now()-lastLocalSaveTs>5000)syncFromCloud(false);});
-checkMidnightDoneReset();updateClock();setInterval(updateClock,1000);renderAll();initLiffSDK();syncFromCloud(false);
-</script>
-</body>
-</html>
+    const payForSession=Math.round((wMin/60)*wgF
