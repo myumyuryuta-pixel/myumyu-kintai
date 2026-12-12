@@ -312,6 +312,48 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .official-status-box.ok{border-color:rgba(52,211,153,0.5);background:rgba(16,185,129,0.13);color:#d1fae5}
 .official-status-box.warn{border-color:rgba(251,191,36,0.5);background:rgba(245,158,11,0.13);color:#fef3c7}
 .official-step-guide{background:rgba(10,16,29,0.78);border:1px dashed rgba(148,163,184,0.28);border-radius:11px;padding:10px 12px;font-size:11.5px;color:#cbd5e1;line-height:1.55}
+
+/* === v8.5 Executive Master Dashboard (Clean & Scannable) === */
+.exec-kpi-grid{display:grid;grid-template-columns:1.15fr 1.15fr 0.8fr;gap:7px}
+.exec-kpi-box{background:var(--inp);border:1px solid var(--bdr);border-radius:13px;padding:10px 10px;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.exec-kpi-box.primary-kpi{background:linear-gradient(145deg,rgba(16,185,129,0.16),rgba(10,16,29,0.92));border-color:rgba(52,211,153,0.38)}
+.exec-kpi-box.proj-kpi{background:linear-gradient(145deg,rgba(14,165,233,0.15),rgba(10,16,29,0.92));border-color:rgba(56,189,248,0.34)}
+.exec-kpi-lbl{font-size:10.5px;font-weight:700;color:var(--sub);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exec-kpi-val{font-family:"Inter",sans-serif;font-size:17.5px;font-weight:800;color:#f8fafc;line-height:1.15;white-space:nowrap}
+.exec-kpi-val.emerald{color:#6ee7b7}
+.exec-kpi-val.cyan{color:#7dd3fc}
+.exec-kpi-val.amber{color:#fcd34d}
+.exec-kpi-sub{font-size:10px;font-weight:600;color:var(--sub);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.exec-staff-card{background:var(--inp);border:1px solid rgba(148,163,184,0.2);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.exec-staff-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.exec-staff-ident{display:flex;align-items:center;gap:8px;min-width:0}
+.exec-wage-pill{appearance:none;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;font-family:"Inter",inherit;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.exec-wage-pill:active{transform:scale(0.97)}
+.exec-metrics-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.exec-metric-cell{background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.14);border-radius:10px;padding:8px 8px;min-width:0}
+.exec-metric-lbl{font-size:10px;font-weight:700;color:var(--sub);margin-bottom:2px;white-space:nowrap}
+.exec-metric-main{font-family:"Inter",sans-serif;font-size:14.5px;font-weight:800;color:#f8fafc;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exec-metric-sub{font-size:10px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exec-quick-links{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.exec-link-chip{appearance:none;border:1px solid rgba(148,163,184,0.24);background:var(--elev);color:#cbd5e1;font-family:inherit;font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.exec-link-chip:active{background:#34d399;color:#061018}
+
+.today-overview-list{display:flex;flex-direction:column;gap:7px}
+.today-overview-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--inp);border:1px solid var(--bdr);border-radius:11px;padding:9px 11px;flex-wrap:wrap}
+.compact-tool-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:4px}
+.compact-tool-btn{appearance:none;border:1px solid var(--bdr);background:var(--elev);color:#cbd5e1;font-family:inherit;font-size:11px;font-weight:700;padding:8px 5px;border-radius:9px;cursor:pointer;text-align:center;white-space:nowrap}
+.compact-tool-btn:active{transform:scale(0.97)}
+
+.settings-acc{background:var(--card);border:1px solid var(--bdr);border-radius:var(--rlg);overflow:hidden}
+.settings-acc+.settings-acc{margin-top:10px}
+.settings-acc>summary{list-style:none;cursor:pointer;padding:14px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:800;color:var(--txt);user-select:none}
+.settings-acc>summary::-webkit-details-marker{display:none}
+.settings-acc[open]>summary{border-bottom:1px solid var(--bdr);background:rgba(25,36,62,0.55)}
+.settings-acc-body{padding:14px 15px;display:flex;flex-direction:column;gap:12px}
+.acc-right-meta{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--sub);flex-shrink:0}
+.acc-arrow{transition:transform .18s;font-size:11px;color:var(--sub)}
+.settings-acc[open] .acc-arrow{transform:rotate(180deg)}
 </style>
 </head>
 <body>
@@ -647,121 +689,139 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
     </div>
   </div>
 
-  <!-- ③ マスター管理（スッキリ整理された4タブ構成） -->
+  <!-- ③ マスター管理（v8.5 社長用スッキリ一発確認ダッシュボード） -->
   <div id="view-admin" class="is-hidden">
-    <!-- 共通トップヘッダー＆月次サマリー＋4タブ切替 -->
-    <section class="section-card" style="margin-bottom:14px">
+    <!-- 共通トップヘッダー：月切替（全タブ連動）＆ 重要3指標 ＆ 4タブ -->
+    <section class="section-card" style="margin-bottom:12px;gap:10px">
       <div class="section-header-row">
         <div class="section-header-text">
-          <h2 class="section-title">⚙️ マスター管理</h2>
-          <p class="section-desc">タブで「当日フォロー・シフト・明細・設定」をスッキリ切替</p>
+          <h2 class="section-title">👑 マスター管理ボード</h2>
+          <p class="section-desc">現在の給料・時給・シフト状況をひと目で確認</p>
         </div>
-        <button type="button" class="secondary-btn" onclick="logoutAdmin()">🔒 ロック</button>
+        <button type="button" class="secondary-btn" style="padding:7px 11px" onclick="logoutAdmin()">🔒 閉じる</button>
       </div>
 
       <div class="month-switcher">
         <button type="button" class="cal-nav-btn" onclick="moveReportMonth(-1)">◀</button>
-        <div class="month-switcher-label" id="adminMonthLabel"></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="month-switcher-label" id="adminMonthLabel"></div>
+          <button type="button" class="dr-mini-chip" id="adminJumpThisMonthBtn" onclick="jumpAdminToCurrentMonth()">今月</button>
+        </div>
         <button type="button" class="cal-nav-btn" onclick="moveReportMonth(1)">▶</button>
       </div>
 
-      <div class="summary-grid-3">
-        <div class="summary-box"><div class="summary-label">月間 総労働時間</div><div class="summary-val cyan" id="adminTotalHours">0.0h</div></div>
-        <div class="summary-box"><div class="summary-label">月間 総人件費</div><div class="summary-val" id="adminTotalPayroll">¥0</div></div>
-        <div class="summary-box"><div class="summary-label">スタッフ数</div><div class="summary-val amber" id="adminStaffCount">0名</div></div>
+      <!-- 社長が一目で把握できる重要3指標（確定給与 ／ シフト込見込 ／ 現在勤務中） -->
+      <div class="exec-kpi-grid">
+        <div class="exec-kpi-box primary-kpi">
+          <div class="exec-kpi-lbl">現在の確定給料計</div>
+          <div class="exec-kpi-val emerald" id="adminTotalPayroll">¥0</div>
+          <div class="exec-kpi-sub">実績 <span id="adminTotalHours">0.0h</span></div>
+        </div>
+        <div class="exec-kpi-box proj-kpi">
+          <div class="exec-kpi-lbl">シフト込 月間見込</div>
+          <div class="exec-kpi-val cyan" id="adminProjectedPayroll">¥0</div>
+          <div class="exec-kpi-sub" id="adminProjectedHours">予定含 0.0h</div>
+        </div>
+        <div class="exec-kpi-box">
+          <div class="exec-kpi-lbl">現在 勤務中</div>
+          <div class="exec-kpi-val amber" id="adminWorkingNowCount">0名</div>
+          <div class="exec-kpi-sub">全 <span id="adminStaffCount">0名</span></div>
+        </div>
       </div>
 
       <!-- スッキリ4タブナビゲーション -->
       <div class="admin-tabs-4">
         <button type="button" class="admin-tab-btn active" id="admNavTodayBtn" onclick="switchAdminTab('today')">
-          <span class="tab-ic">🚨</span><span>当日・承認</span>
+          <span class="tab-ic">💰</span><span>給与・概況</span>
           <span class="tab-badge is-hidden" id="admPendingBadge">0</span>
         </button>
         <button type="button" class="admin-tab-btn" id="admNavShiftsBtn" onclick="switchAdminTab('shifts')">
           <span class="tab-ic">📅</span><span>シフト表</span>
         </button>
         <button type="button" class="admin-tab-btn" id="admNavLogsBtn" onclick="switchAdminTab('logs')">
-          <span class="tab-ic">📊</span><span>明細・日報</span>
+          <span class="tab-ic">📋</span><span>明細・日報</span>
         </button>
         <button type="button" class="admin-tab-btn" id="admNavSettingsBtn" onclick="switchAdminTab('settings')">
-          <span class="tab-ic">👥</span><span>人員・設定</span>
+          <span class="tab-ic">⚙️</span><span>設定・登録</span>
         </button>
       </div>
     </section>
 
-    <!-- 【管理Tab1】🚨 当日フォロー（出退勤押し忘れ・代理退勤）＆打刻修正リクエスト承認 -->
+    <!-- 【管理Tab1（初期画面）】💰 給与・時給一覧 ＆ 本日のシフト・出勤概況 -->
     <div id="admin-panel-today">
-      <section class="section-card" style="margin-bottom:14px">
+      <!-- 未承認リクエストがある時だけ自動表示（0件時は非表示でスッキリ！） -->
+      <section class="section-card is-hidden" id="adminPendingAlertCard" style="margin-bottom:12px;border-color:rgba(251,191,36,0.5);background:linear-gradient(155deg,rgba(120,53,15,0.26),rgba(19,28,49,0.96))">
         <div class="section-header-row">
           <div class="section-header-text">
-            <h2 class="section-title">🔔 打刻修正リクエスト（ワンタップ承認）</h2>
-            <p class="section-desc">スタッフから届いた押し忘れ・時刻修正の申請を承認すると自動で明細へ反映されます</p>
+            <h2 class="section-title">🔔 承認待ちの修正・在宅申請があります</h2>
+            <p class="section-desc">ワンタップ承認すると給与・明細へ自動反映されます</p>
           </div>
-          <span class="sync-pill" id="admReqCountPill">承認待ち 0件</span>
+          <span class="sync-pill err" id="admReqCountPill">承認待ち 0件</span>
         </div>
         <div class="log-list" id="adminFixRequestList"></div>
       </section>
 
+      <!-- ① スタッフ別の現在給料・時給・シフト見込み一覧（最優先表示） -->
+      <section class="section-card" style="margin-bottom:12px">
+        <div class="section-header-row">
+          <div class="section-header-text">
+            <h2 class="section-title" id="execStaffBoardTitle">💰 スタッフ別の給料・時給・シフト</h2>
+            <p class="section-desc">時給バッジをタップすると時給変更、各ボタンから個別シフト・日報へ移動できます</p>
+          </div>
+          <button type="button" class="secondary-btn" style="padding:7px 10px;font-size:11.5px;color:#6ee7b7;border-color:rgba(52,211,153,0.38)" onclick="downloadMonthlyCSV()">📥 CSV出力</button>
+        </div>
+        <div class="staff-list" id="adminExecStaffList"></div>
+      </section>
+
+      <!-- ② 本日のシフト予定 ＆ 現在の出勤状況（1枚にコンパクト統合） -->
       <section class="section-card">
         <div class="section-header-row">
           <div class="section-header-text">
-            <h2 class="section-title">🟢 本日の勤務状況＆押し忘れ対応</h2>
-            <p class="section-desc">出勤の押し忘れ登録も、退勤を押し忘れて帰宅したスタッフの代理退勤もここから1タップ</p>
+            <h2 class="section-title" id="adminTodayOverviewTitle">📅 本日のシフト＆出勤状況</h2>
           </div>
+          <button type="button" class="dr-mini-chip" style="color:#67e8f9;border-color:rgba(56,189,248,0.4)" onclick="switchAdminTab('shifts')">月間シフト表 →</button>
         </div>
-        <div class="grid-2-btns">
-          <button type="button" class="live-fix-btn" onclick="openLiveClockInModal(null)">☀️ 出勤押し忘れ・時刻修正</button>
-          <button type="button" class="live-fix-btn working-mode" onclick="openProxyClockOutModal(null)">🌙 退勤押し忘れ・代理退勤</button>
+        <div class="today-overview-list" id="adminTodayOverviewBox"></div>
+        <div class="compact-tool-row">
+          <button type="button" class="compact-tool-btn" style="color:#6ee7b7;border-color:rgba(52,211,153,0.35)" onclick="openLiveClockInModal(null)">☀️ 出勤押し忘れ</button>
+          <button type="button" class="compact-tool-btn" style="color:#7dd3fc;border-color:rgba(56,189,248,0.35)" onclick="openProxyClockOutModal(null)">🌙 代理退勤</button>
+          <button type="button" class="compact-tool-btn" onclick="sendTodaySummaryToOfficialLine()">📤 LINE状況送信</button>
         </div>
-        <button type="button" class="shift-autofill-btn" onclick="sendTodaySummaryToOfficialLine()">📤 本日の出勤・勤務状況を今すぐ公式LINEへ送信（未反映分の即時共有）</button>
-        <div class="live-fix-banner" id="adminLiveWorkingBox"></div>
       </section>
     </div>
 
-    <!-- 【管理Tab2】📅 全体シフト管理カレンダー（画像PNG保存＆確定ロック付き） -->
+    <!-- 【管理Tab2】📅 全体シフト管理カレンダー（上部の月切替と完全連動・スッキリ整理） -->
     <div id="admin-panel-shifts" class="is-hidden">
       <section class="section-card">
         <div class="section-header-row">
           <div class="section-header-text">
-            <h2 class="section-title">📅 全体シフト管理カレンダー</h2>
-            <p class="section-desc">日付タップで詳細・編集 ／ 画像保存してLINE共有や確定ロックが可能</p>
+            <h2 class="section-title" id="adminShiftMonthLabel">📅 全体シフト表</h2>
+            <p class="section-desc">名前タップで個別絞り込み ／ 日付タップでその日の詳細・追加</p>
           </div>
-          <button type="button" class="primary-btn" style="padding:9px 12px;font-size:12px" onclick="openAdminShiftModal(adminSelectedDate, null)">＋ シフト追加</button>
+          <button type="button" class="primary-btn" style="padding:8px 12px;font-size:12px" onclick="openAdminShiftModal(adminSelectedDate, null)">＋ シフト追加</button>
         </div>
 
-        <div class="month-switcher">
-          <button type="button" class="cal-nav-btn" onclick="moveAdminCalMonth(-1)">◀</button>
-          <div style="display:flex;align-items:center;gap:8px">
-            <span class="month-switcher-label" id="adminShiftMonthLabel"></span>
-            <button type="button" class="secondary-btn" style="padding:4px 8px;font-size:10.5px" onclick="jumpAdminCalToday()">今月</button>
-          </div>
-          <button type="button" class="cal-nav-btn" onclick="moveAdminCalMonth(1)">▶</button>
-        </div>
-
-        <!-- シフト確定ロック ＆ 画像(PNG)出力アクションバー -->
-        <div class="lock-status-bar" id="adminShiftLockBar">
-          <div style="min-width:0;flex:1">
-            <div style="font-size:12px;font-weight:800;color:#f8fafc" id="adminShiftLockTitle">🔓 スタッフのシフト提出：受付中</div>
-            <div style="font-size:10.5px;color:var(--sub)" id="adminShiftLockSub">ロックするとスタッフ側からの勝手な変更・削除を防止できます</div>
-          </div>
-          <button type="button" class="secondary-btn" id="adminShiftLockToggleBtn" onclick="toggleAdminShiftMonthLock()">🔒 この月を確定ロック</button>
-        </div>
-
-        <button type="button" class="shift-autofill-btn" style="padding:11px 14px;font-size:13px" onclick="exportAdminShiftPNG()">🖼️ 表示中の月間シフト表を画像（PNG）にして保存・LINE共有</button>
-
+        <!-- シフト集計3ボックス（コンパクト） -->
         <div class="summary-grid-3">
-          <div class="summary-box"><div class="summary-label">出勤シフト枠数</div><div class="summary-val amber" id="admShiftTotalCount">0枠</div></div>
+          <div class="summary-box"><div class="summary-label">シフト枠数</div><div class="summary-val amber" id="admShiftTotalCount">0枠</div></div>
           <div class="summary-box"><div class="summary-label">シフト総時間</div><div class="summary-val cyan" id="admShiftTotalHours">0.0h</div></div>
-          <div class="summary-box"><div class="summary-label">概算シフト人件費</div><div class="summary-val" id="admShiftTotalPay">¥0</div></div>
+          <div class="summary-box"><div class="summary-label">シフト概算人件費</div><div class="summary-val" id="admShiftTotalPay">¥0</div></div>
         </div>
 
-        <select id="adminShiftStaffFilter" class="form-select" onchange="renderAdminShifts()"></select>
+        <!-- スタッフ色分けワンタップ絞り込みピル（重複セレクトは裏側保持で見た目スッキリ） -->
+        <select id="adminShiftStaffFilter" class="form-select is-hidden" onchange="renderAdminShifts()"></select>
         <div class="admin-legend" id="adminStaffLegend"></div>
 
-        <div class="sub-tabs">
-          <button type="button" class="sub-tab-btn active" id="admShiftViewCalBtn" onclick="setAdminShiftView('cal')">📅 カレンダー表示</button>
-          <button type="button" class="sub-tab-btn" id="admShiftViewListBtn" onclick="setAdminShiftView('list')">📋 月間一覧リスト</button>
+        <!-- カレンダー ／ 一覧リスト ＆ 画像保存・ロックをスマート配置 -->
+        <div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center">
+          <div class="sub-tabs" style="height:36px;padding:3px">
+            <button type="button" class="sub-tab-btn active" id="admShiftViewCalBtn" style="height:28px;font-size:11.5px" onclick="setAdminShiftView('cal')">📅 カレンダー</button>
+            <button type="button" class="sub-tab-btn" id="admShiftViewListBtn" style="height:28px;font-size:11.5px" onclick="setAdminShiftView('list')">📋 リスト</button>
+          </div>
+          <button type="button" class="secondary-btn" style="padding:7px 10px;font-size:11.5px;color:#6ee7b7;border-color:rgba(52,211,153,0.4)" onclick="exportAdminShiftPNG()">🖼️ 画像保存</button>
+          <button type="button" class="secondary-btn" id="adminShiftLockToggleBtn" style="padding:7px 10px;font-size:11.5px" onclick="toggleAdminShiftMonthLock()">🔒 ロック</button>
         </div>
+        <div id="adminShiftLockBar" class="is-hidden"><span id="adminShiftLockTitle"></span><span id="adminShiftLockSub"></span></div>
 
         <div id="adminShiftCalWrap" style="display:flex;flex-direction:column;gap:12px">
           <div>
@@ -777,183 +837,194 @@ button{user-select:none;-webkit-user-select:none;touch-action:manipulation}
       </section>
     </div>
 
-    <!-- 【管理Tab3】📊 勤務明細・日報・給与CSV -->
+    <!-- 【管理Tab3】📋 勤務明細・業務日報・給与CSV -->
     <div id="admin-panel-logs" class="is-hidden">
       <section class="section-card">
         <div class="section-header-row">
           <div class="section-header-text">
-            <h2 class="section-title">📊 スタッフ別明細・日報＆CSV</h2>
-            <p class="section-desc">勤務明細の確認・時刻や日報の編集・月間CSVダウンロード</p>
+            <h2 class="section-title">📋 勤務明細・業務日報</h2>
+            <p class="section-desc">スタッフ別の打刻履歴・提出済み日報の確認と編集</p>
           </div>
+          <button type="button" class="primary-btn" style="padding:8px 12px;font-size:12px" onclick="downloadMonthlyCSV()">📥 CSV出力</button>
         </div>
-
-        <div class="grid-2-btns">
-          <button type="button" class="primary-btn" onclick="downloadMonthlyCSV()">📥 給与＆日報CSV出力</button>
-          <button type="button" class="secondary-btn" onclick="openEditSessionModal(null)">＋ 過去分の手動追加</button>
-        </div>
-        <button type="button" class="secondary-btn" style="width:100%;color:#e9d5ff;border-color:rgba(192,132,252,0.42)" onclick="openRemoteReportModal(null)">🏠 在宅・時間外業務の日報を追加する（管理者用）</button>
 
         <select id="adminStaffFilter" class="form-select" onchange="renderAdminLogs()"></select>
 
         <div class="summary-grid">
-          <div class="summary-box"><div class="summary-label">表示対象の労働時間</div><div class="summary-val cyan" id="adminFilteredHours">0.00h</div></div>
-          <div class="summary-box"><div class="summary-label">表示対象の給料合計</div><div class="summary-val" id="adminFilteredPay">¥0</div></div>
+          <div class="summary-box"><div class="summary-label">表示対象の勤務時間</div><div class="summary-val cyan" id="adminFilteredHours">0.00h</div></div>
+          <div class="summary-box"><div class="summary-label">表示対象の確定給料</div><div class="summary-val" id="adminFilteredPay">¥0</div></div>
+        </div>
+
+        <div class="grid-2-btns">
+          <button type="button" class="secondary-btn" onclick="openEditSessionModal(null)">＋ 過去分の手動追加</button>
+          <button type="button" class="secondary-btn" style="color:#e9d5ff;border-color:rgba(192,132,252,0.42)" onclick="openRemoteReportModal(null)">🏠 在宅日報を追加</button>
         </div>
 
         <div class="log-list" id="adminLogList"></div>
       </section>
     </div>
 
-    <!-- 【管理Tab4】👥 スタッフ管理・連絡ボード・LINE通知・システム設定 -->
+    <!-- 【管理Tab4】⚙️ 設定・スタッフ登録（折りたたみ式でスッキリ整理！） -->
     <div id="admin-panel-settings" class="is-hidden">
-      <section class="section-card" style="margin-bottom:14px">
-        <div class="section-header-row">
-          <div class="section-header-text">
-            <h2 class="section-title">👥 スタッフ登録・時給設定</h2>
-            <p class="section-desc">メンバー追加・個人PIN確認・途中昇給（過去分の時給維持）</p>
+      <!-- ① スタッフ登録・PIN確認・時給/削除（初期オープン） -->
+      <details class="settings-acc" open>
+        <summary>
+          <span>👥 スタッフ登録・時給・PIN管理</span>
+          <span class="acc-right-meta"><span id="accStaffCountMeta">0名</span><span class="acc-arrow">▼</span></span>
+        </summary>
+        <div class="settings-acc-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span style="font-size:11.5px;color:var(--sub)">新規メンバー追加・個人4桁PIN確認・途中昇給・削除</span>
+            <button type="button" class="primary-btn" style="padding:8px 12px;font-size:12px;white-space:nowrap" onclick="openStaffModal(null)">＋ スタッフ追加</button>
           </div>
-          <button type="button" class="primary-btn" style="padding:9px 12px;font-size:12px" onclick="openStaffModal(null)">＋ スタッフ追加</button>
+          <div class="staff-list" id="adminStaffList"></div>
         </div>
-        <div class="staff-list" id="adminStaffList"></div>
-      </section>
+      </details>
 
-      <section class="section-card" style="margin-bottom:14px">
-        <div>
-          <h2 class="section-title">📢 マイページ連絡ボード（スタッフ周知）</h2>
-          <p class="section-desc">シフト提出の締切日や店舗からの連絡事項を入力すると、全スタッフのマイページ最上部に表示されます。</p>
-        </div>
-        <textarea id="adminShopNoticeInput" class="form-input" rows="2" style="font-size:13.5px;resize:vertical" placeholder="例：来月分のシフト提出は20日(日)までにお願いします！"></textarea>
-        <div class="grid-2-btns">
-          <button type="button" class="primary-btn" onclick="saveShopNotice(false)">💾 お知らせを掲載・更新</button>
-          <button type="button" class="secondary-btn" onclick="saveShopNotice(true)">非表示（クリア）</button>
-        </div>
-      </section>
-
-      <section class="section-card" style="margin-bottom:14px">
-        <div>
-          <h2 class="section-title">☕ 休憩時間ルール＆時給対象設定（労基法対応）</h2>
-          <p class="section-desc">休憩ボタンの押し忘れで「休憩 0分」と残らないよう法定最低休憩を自動確保し、休憩時間も時給対象に含めて管理できます。</p>
-        </div>
-        <label class="toggle-row">
-          <span>休憩時間も時給対象に含める（有給休憩・全拘束時間で計算）</span>
-          <input type="checkbox" id="paidBreakToggle" checked onchange="saveBreakPolicySettings()" />
-        </label>
-        <label class="toggle-row">
-          <span>法定最低休憩を自動付与する（6h超で45分・8h超で60分を確保）</span>
-          <input type="checkbox" id="autoLegalBreakToggle" checked onchange="saveBreakPolicySettings()" />
-        </label>
-        <div>
-          <label class="form-label">LINE退勤通知・明細での休憩表示スタイル</label>
-          <select id="breakDisplayModeSelect" class="form-select" style="font-size:13px" onchange="saveBreakPolicySettings()">
-            <option value="legal_show">法定最低休憩を自動表示する（0分のときだけ非表示）</option>
-            <option value="hide_line">LINE退勤通知では休憩の項目を非表示にする（明細のみ表示）</option>
-            <option value="hide_all">LINE通知・アプリ明細ともに休憩の項目を非表示にする</option>
-          </select>
-        </div>
-        <label class="toggle-row">
-          <span>🏠 在宅・時間外業務の時間計上を「管理者承認制」にする</span>
-          <input type="checkbox" id="remoteRequireApprovalToggle" onchange="saveBreakPolicySettings()" />
-        </label>
-      </section>
-
-      <section class="section-card official-line-card" style="margin-bottom:14px">
-        <div class="section-header-row">
-          <div class="section-header-text">
-            <h2 class="section-title">🤖 公式LINE 自動集約通知（グループLINE・別端末からも全て通知）</h2>
-            <p class="section-desc">スタッフがグループLINEや個人スマホ・ブラウザから登録した出退勤・日報・在宅報告・申請・シフト提出も、すべて公式LINE（🕒MYUMYU 勤怠管理🕒）へ自動通知します。</p>
+      <!-- ② マイページ連絡ボード -->
+      <details class="settings-acc">
+        <summary>
+          <span>📢 スタッフ連絡ボード（マイページ周知）</span>
+          <span class="acc-right-meta"><span id="accNoticeStatusMeta">未掲載</span><span class="acc-arrow">▼</span></span>
+        </summary>
+        <div class="settings-acc-body">
+          <p class="section-desc" style="margin:0">入力すると全スタッフのマイページ最上部に自動掲載されます。</p>
+          <textarea id="adminShopNoticeInput" class="form-input" rows="2" style="font-size:13.5px;resize:vertical" placeholder="例：来月分のシフト提出は20日(日)までにお願いします！"></textarea>
+          <div class="grid-2-btns">
+            <button type="button" class="primary-btn" onclick="saveShopNotice(false)">💾 お知らせを掲載・更新</button>
+            <button type="button" class="secondary-btn" onclick="saveShopNotice(true)">非表示（クリア）</button>
           </div>
         </div>
+      </details>
 
-        <div class="official-status-box warn" id="officialLineStatusBox">🔄 公式LINE連携ステータスを確認中...</div>
+      <!-- ③ 公式LINE 自動集約通知 ＆ グループLINE通知設定 -->
+      <details class="settings-acc">
+        <summary>
+          <span>🤖 公式LINE・グループLINE通知設定</span>
+          <span class="acc-right-meta"><span id="accLineStatusMeta">設定確認</span><span class="acc-arrow">▼</span></span>
+        </summary>
+        <div class="settings-acc-body">
+          <div class="official-status-box warn" id="officialLineStatusBox">🔄 公式LINE連携ステータスを確認中...</div>
 
-        <details id="officialLineSetupDetails" open>
-          <summary style="font-size:12.5px;font-weight:800;color:#6ee7b7;cursor:pointer;padding:4px 2px">⚙️ 公式LINE（Messaging API）の初期設定・送信先登録を開く</summary>
-          <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
-            <div class="official-step-guide">
-              <strong>【設定手順（初回1回のみ・約2分）】</strong><br>
-              ① GAS（スプレッドシートの拡張機能）に最新の <code>Code.gs</code> を貼り付けてデプロイ更新<br>
-              ② LINE Developersで公式LINE（Messaging API）チャネルを開き、<strong>「Messaging API設定」一番下の『チャネルアクセストークン（長期）』</strong>を発行して下に貼付<br>
-              ③ 同じLINE Developersの<strong>「基本設定」一番下の『あなたのユーザーID（Uから始まる33文字）』</strong>を下に貼付（または下の自動取得ボタン）して保存＆テスト送信！
-            </div>
-
-            <div>
-              <label class="form-label">① チャネルアクセストークン（長期）<span id="savedTokenBadge" style="color:#6ee7b7;font-weight:800;margin-left:6px"></span></label>
-              <input type="password" id="officialLineTokenInput" class="form-input" style="font-size:13.5px" placeholder="保存済みの場合は空欄のままでOK（変更時のみ貼り付け）" autocomplete="off" />
-            </div>
-
-            <div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px">
-                <label class="form-label" style="margin:0">② 通知を受け取る管理者のユーザーID（U... ／ 複数人は改行・カンマ区切り）</label>
-                <button type="button" class="dr-mini-chip" style="color:#67e8f9;border-color:rgba(56,189,248,0.45)" onclick="fillCurrentLiffUserId()">📱 いま開いているLINEからID自動取得</button>
+          <details id="officialLineSetupDetails">
+            <summary style="font-size:12px;font-weight:800;color:#6ee7b7;cursor:pointer;padding:4px 2px">⚙️ 公式LINE（Messaging API）トークン・送信先ID設定を開く</summary>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+              <div class="official-step-guide">
+                ① GASに <code>Code.gs</code> を貼付＆デプロイ更新<br>
+                ② LINE Developersの『チャネルアクセストークン（長期）』を貼付<br>
+                ③ LINE Developers基本設定の『あなたのユーザーID（U...）』を貼付して保存＆テスト送信
               </div>
-              <textarea id="officialLineTargetsInput" class="form-input" rows="2" style="font-size:13px;font-family:'Inter',monospace;resize:vertical" placeholder="例：U1234567890abcdef1234567890abcdef（登録済みのままテストする場合は空欄でOK）"></textarea>
+              <div>
+                <label class="form-label">① チャネルアクセストークン（長期）<span id="savedTokenBadge" style="color:#6ee7b7;font-weight:800;margin-left:6px"></span></label>
+                <input type="password" id="officialLineTokenInput" class="form-input" style="font-size:13.5px" placeholder="保存済みの場合は空欄のままでOK" autocomplete="off" />
+              </div>
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px">
+                  <label class="form-label" style="margin:0">② 通知先ユーザーID（U...）</label>
+                  <button type="button" class="dr-mini-chip" style="color:#67e8f9;border-color:rgba(56,189,248,0.45)" onclick="fillCurrentLiffUserId()">📱 LINEからID自動取得</button>
+                </div>
+                <textarea id="officialLineTargetsInput" class="form-input" rows="2" style="font-size:13px;font-family:'Inter',monospace;resize:vertical" placeholder="例：U1234567890abcdef1234567890abcdef"></textarea>
+              </div>
+              <button type="button" class="primary-btn" id="saveOfficialLineBtn" style="width:100%;padding:12px" onclick="saveAndTestOfficialLineBot()">💾 保存して公式LINEへテスト通知を送る</button>
+              <div id="officialLineDiagBox" class="live-preview-box is-hidden"></div>
+              <div class="grid-2-btns">
+                <button type="button" class="secondary-btn" onclick="sendTodaySummaryToOfficialLine()">📤 本日の勤務状況を送信</button>
+                <button type="button" class="danger-btn" onclick="confirmClearOfficialLineTargets()">🗑️ 通知先IDリセット</button>
+              </div>
             </div>
+          </details>
 
-            <button type="button" class="primary-btn" id="saveOfficialLineBtn" style="width:100%;padding:13px" onclick="saveAndTestOfficialLineBot()">💾 保存して公式LINEへテスト通知を送る</button>
+          <label class="toggle-row">
+            <span>🤖 出退勤・日報・在宅・申請をすべて公式LINEへ通知</span>
+            <input type="checkbox" id="officialPushAllToggle" checked onchange="saveOfficialPushPolicy()" />
+          </label>
+          <label class="toggle-row">
+            <span>☕ 休憩開始・終了も公式LINEへ通知</span>
+            <input type="checkbox" id="officialPushBreakToggle" checked onchange="saveOfficialPushPolicy()" />
+          </label>
+          <label class="toggle-row">
+            <span>📅 シフト提出・取消も公式LINEへ通知</span>
+            <input type="checkbox" id="officialPushShiftToggle" checked onchange="saveOfficialPushPolicy()" />
+          </label>
 
-            <div id="officialLineDiagBox" class="live-preview-box is-hidden"></div>
+          <div style="border-top:1px solid var(--bdr);padding-top:10px;font-size:11.5px;font-weight:800;color:var(--sub)">💬 開いたトーク画面（グループLINE等）への同時投稿・日報表示</div>
+          <label class="toggle-row">
+            <span>開いたトーク画面にも出退勤を投稿する</span>
+            <input type="checkbox" id="notifyClockInOutToggle" checked onchange="saveNotifyPrefs()" />
+          </label>
+          <label class="toggle-row">
+            <span>開いたトーク画面にも休憩切替を投稿する</span>
+            <input type="checkbox" id="notifyBreakToggle" checked onchange="saveNotifyPrefs()" />
+          </label>
+          <label class="toggle-row">
+            <span>退勤打刻後に「業務日報」の入力画面を表示する</span>
+            <input type="checkbox" id="showDailyReportToggle" checked onchange="saveNotifyPrefs()" />
+          </label>
+          <label class="toggle-row">
+            <span>通知送信後に自動でLINEトーク画面へ戻る</span>
+            <input type="checkbox" id="autoCloseLiffToggle" onchange="saveNotifyPrefs()" />
+          </label>
+        </div>
+      </details>
 
-            <div class="grid-2-btns">
-              <button type="button" class="secondary-btn" onclick="sendTodaySummaryToOfficialLine()">📤 本日の勤務状況を今すぐ送信</button>
-              <button type="button" class="danger-btn" onclick="confirmClearOfficialLineTargets()">🗑️ 登録済みの通知先IDをリセット</button>
-            </div>
+      <!-- ④ 休憩ルール・在宅承認制 -->
+      <details class="settings-acc">
+        <summary>
+          <span>☕ 休憩・時給計算ルール＆在宅承認設定</span>
+          <span class="acc-right-meta"><span id="accBreakRuleMeta">有給休憩</span><span class="acc-arrow">▼</span></span>
+        </summary>
+        <div class="settings-acc-body">
+          <label class="toggle-row">
+            <span>休憩時間も時給対象に含める（有給休憩・全拘束時間で計算）</span>
+            <input type="checkbox" id="paidBreakToggle" checked onchange="saveBreakPolicySettings()" />
+          </label>
+          <label class="toggle-row">
+            <span>法定最低休憩を自動付与する（6h超で45分・8h超で60分）</span>
+            <input type="checkbox" id="autoLegalBreakToggle" checked onchange="saveBreakPolicySettings()" />
+          </label>
+          <div>
+            <label class="form-label">LINE退勤通知・明細での休憩表示スタイル</label>
+            <select id="breakDisplayModeSelect" class="form-select" style="font-size:13px" onchange="saveBreakPolicySettings()">
+              <option value="legal_show">法定最低休憩を自動表示する（0分のときだけ非表示）</option>
+              <option value="hide_line">LINE退勤通知では休憩の項目を非表示にする</option>
+              <option value="hide_all">LINE通知・アプリ明細ともに休憩の項目を非表示にする</option>
+            </select>
           </div>
-        </details>
-
-        <label class="toggle-row">
-          <span>🤖 出退勤・日報・在宅・修正申請をすべて公式LINEへ通知する</span>
-          <input type="checkbox" id="officialPushAllToggle" checked onchange="saveOfficialPushPolicy()" />
-        </label>
-        <label class="toggle-row">
-          <span>☕ 休憩開始・休憩終了も公式LINEへ通知する</span>
-          <input type="checkbox" id="officialPushBreakToggle" checked onchange="saveOfficialPushPolicy()" />
-        </label>
-        <label class="toggle-row">
-          <span>📅 スタッフのシフト提出・取消も公式LINEへ通知する</span>
-          <input type="checkbox" id="officialPushShiftToggle" checked onchange="saveOfficialPushPolicy()" />
-        </label>
-      </section>
-
-      <section class="section-card" style="margin-bottom:14px">
-        <div>
-          <h2 class="section-title">💬 グループLINE投稿＆業務日報画面設定</h2>
-          <p class="section-desc">グループLINEのリンクから開いた際に、そのグループトーク画面にも打刻メッセージを同時投稿する設定です（※公式LINEへの通知は上の設定で常時送られます）。</p>
+          <label class="toggle-row">
+            <span>🏠 在宅・時間外業務の時間計上を「管理者承認制」にする</span>
+            <input type="checkbox" id="remoteRequireApprovalToggle" onchange="saveBreakPolicySettings()" />
+          </label>
         </div>
-        <label class="toggle-row">
-          <span>開いたトーク画面（グループLINE等）にも出退勤を投稿する</span>
-          <input type="checkbox" id="notifyClockInOutToggle" checked onchange="saveNotifyPrefs()" />
-        </label>
-        <label class="toggle-row">
-          <span>開いたトーク画面（グループLINE等）にも休憩切替を投稿する</span>
-          <input type="checkbox" id="notifyBreakToggle" checked onchange="saveNotifyPrefs()" />
-        </label>
-        <label class="toggle-row">
-          <span>退勤打刻後に「業務日報」の入力画面を表示する</span>
-          <input type="checkbox" id="showDailyReportToggle" checked onchange="saveNotifyPrefs()" />
-        </label>
-        <label class="toggle-row">
-          <span>通知送信後に自動でLINEトーク画面へ戻る</span>
-          <input type="checkbox" id="autoCloseLiffToggle" onchange="saveNotifyPrefs()" />
-        </label>
-      </section>
+      </details>
 
-      <section class="section-card">
-        <h2 class="section-title">🔐 管理者PIN変更・同期＆初期化</h2>
-        <div class="form-row-2">
-          <input type="tel" id="newAdminPinInput" class="form-input" maxlength="4" placeholder="新4桁PIN" />
-          <button type="button" class="secondary-btn" style="width:100%" onclick="changeAdminPin()">管理者PIN変更</button>
+      <!-- ⑤ 申請履歴・PIN変更・データ同期/初期化 -->
+      <details class="settings-acc">
+        <summary>
+          <span>🔐 管理者PIN変更・申請履歴・データ管理</span>
+          <span class="acc-right-meta"><span class="acc-arrow">▼</span></span>
+        </summary>
+        <div class="settings-acc-body">
+          <div class="form-row-2">
+            <input type="tel" id="newAdminPinInput" class="form-input" maxlength="4" placeholder="新4桁PIN" />
+            <button type="button" class="secondary-btn" style="width:100%" onclick="changeAdminPin()">管理者PIN変更</button>
+          </div>
+          <div class="grid-2-btns">
+            <button type="button" class="secondary-btn" onclick="syncFromCloud(true)">☁️ クラウド再読込</button>
+            <button type="button" class="secondary-btn" onclick="confirmResetTodayStatus()">全員を未出勤に戻す</button>
+          </div>
+          <div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--sub);margin-bottom:6px">📨 過去の修正・在宅リクエスト処理履歴</div>
+            <div class="log-list" id="adminResolvedRequestList"></div>
+          </div>
+          <div id="adminLiveWorkingBox" class="is-hidden"></div>
+          <button type="button" class="danger-btn" style="width:100%" onclick="confirmWipeAllDataClean()">🗑️ 全データを消去して初期化する</button>
         </div>
-        <div class="grid-2-btns">
-          <button type="button" class="secondary-btn" onclick="syncFromCloud(true)">☁️ データ再読込</button>
-          <button type="button" class="secondary-btn" onclick="confirmResetTodayStatus()">全員を未出勤に戻す</button>
-        </div>
-        <button type="button" class="danger-btn" style="width:100%" onclick="confirmWipeAllDataClean()">🗑️ テストデータ・履歴・シフトを全消去して初期化する</button>
-      </section>
+      </details>
     </div>
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理 v8.4</span>
+    <span>MYUMYU 勤怠管理 v8.5</span>
     <button type="button" class="admin-footer-btn" style="position:relative" onclick="requestAdminAccess()">🔒 マスター管理 <span id="footerPendingDot" class="is-hidden" style="display:inline-block;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:3px">承認待</span></button>
   </footer>
 </div>
@@ -2269,7 +2340,31 @@ function checkMidnightDoneReset(){
 
 function loadLocal(k,fb){try{const r=localStorage.getItem(k);if(r)return JSON.parse(r);}catch(e){}return JSON.parse(JSON.stringify(fb));}
 function getReportYM(){return `${reportYear}-${String(reportMonth+1).padStart(2,"0")}`;}
-function moveReportMonth(d){reportMonth+=d;if(reportMonth<0){reportMonth=11;reportYear--;}if(reportMonth>11){reportMonth=0;reportYear++;}renderMyPage();renderAdmin();}
+function syncAdminCalToReportMonth(){
+  adminCalYear=reportYear;
+  adminCalMonth=reportMonth;
+  const ym=getReportYM(),today=getTodayISO();
+  if(!adminSelectedDate||!adminSelectedDate.startsWith(ym)){
+    adminSelectedDate=today.startsWith(ym)?today:`${ym}-01`;
+  }
+}
+function moveReportMonth(d){
+  reportMonth+=d;
+  if(reportMonth<0){reportMonth=11;reportYear--;}
+  if(reportMonth>11){reportMonth=0;reportYear++;}
+  syncAdminCalToReportMonth();
+  renderMyPage();
+  renderAdmin();
+}
+function jumpAdminToCurrentMonth(){
+  const d=new Date();
+  reportYear=d.getFullYear();
+  reportMonth=d.getMonth();
+  syncAdminCalToReportMonth();
+  adminSelectedDate=getTodayISO();
+  renderMyPage();
+  renderAdmin();
+}
 function setSyncPill(t,c){const el=document.getElementById("syncStatusPill");el.textContent=t;el.className="sync-pill"+(c?" "+c:"");}
 
 function syncSessionPays(){
@@ -2424,7 +2519,10 @@ const DEFAULT_TASK_STAMPS=[
   {label:"名刺デザイン",unit:"件"},
   {label:"写真名刺カット",unit:"名"},
   {label:"写真名刺デザイン",unit:"名"},
-  {label:"レタッチ",unit:"名"}
+  {label:"レタッチ",unit:"名"},
+  {label:"営業・店舗訪問",unit:"件"},
+  {label:"撮影",unit:"件"},
+  {label:"打ち合わせ",unit:"件"}
 ];
 
 function normStaffKey(name){
@@ -2553,6 +2651,19 @@ function getActiveReportStaff(prefix){
 }
 function getStaffTaskStamps(st){
   if(st&&Array.isArray(st.customTaskStamps)&&st.customTaskStamps.length>0){
+    if(!st._stampsMigratedV85){
+      const addedDefaults=[
+        {label:"営業・店舗訪問",unit:"件"},
+        {label:"撮影",unit:"件"},
+        {label:"打ち合わせ",unit:"件"}
+      ];
+      addedDefaults.forEach(item=>{
+        if(!st.customTaskStamps.some(x=>x&&x.label===item.label)){
+          st.customTaskStamps.push({...item});
+        }
+      });
+      st._stampsMigratedV85=true;
+    }
     return st.customTaskStamps;
   }
   return DEFAULT_TASK_STAMPS.map(x=>({...x}));
@@ -3794,13 +3905,80 @@ function saveShopNotice(clearIt=false){
   showBanner(clearIt?"お知らせ非表示":"お知らせ更新",clearIt?"マイページの連絡ボードを非表示にしました":"スタッフ全員のマイページにお知らせを掲載しました📢");
 }
 
+function calcShiftEstBillableMin(start,end){
+  const raw=calcShiftRawMin(start,end);
+  if(raw<=0)return 0;
+  if(appConfig.paidBreak!==false)return raw;
+  return Math.max(0,raw-getEffectiveBreakMin(raw,0));
+}
+
+function inspectStaffShiftInAdmin(staffName){
+  switchAdminTab("shifts");
+  const sfEl=document.getElementById("adminShiftStaffFilter");
+  if(sfEl){
+    sfEl.value=staffName||"ALL";
+  }
+  renderAdminShifts();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
 function renderAdmin(){
+  syncAdminCalToReportMonth();
   const ym=getReportYM(),ymLbl=`${reportYear}年${reportMonth+1}月`;
-  document.getElementById("adminMonthLabel").textContent=`${ymLbl} 給与集計`;
+  const todayISO=getTodayISO();
+  const nowD=new Date();
+  const isThisMonth=(reportYear===nowD.getFullYear()&&reportMonth===nowD.getMonth());
+  document.getElementById("adminMonthLabel").textContent=`${ymLbl}`;
+  const jumpBtn=document.getElementById("adminJumpThisMonthBtn");
+  if(jumpBtn)jumpBtn.classList.toggle("is-hidden",isThisMonth);
+  const execTitle=document.getElementById("execStaffBoardTitle");
+  if(execTitle)execTitle.textContent=`💰 ${ymLbl} スタッフ別 給料・時給・シフト`;
+
   const mS=sessions.filter(s=>(s.date||"").startsWith(ym));
-  document.getElementById("adminTotalHours").textContent=`${(mS.reduce((a,s)=>a+getSessionBillableMin(s),0)/60).toFixed(1)}h`;
-  document.getElementById("adminTotalPayroll").textContent=`¥${mS.reduce((a,s)=>a+computeSessionPay(s),0).toLocaleString()}`;
+  const totalConfirmedMin=mS.reduce((a,s)=>a+getSessionBillableMin(s),0);
+  const totalConfirmedPay=mS.reduce((a,s)=>a+computeSessionPay(s),0);
+
+  // 未消化の予定シフト分（既に打刻実績がある日以外の登録シフト）を合算して月間見込み人件費を算出
+  let totalRemShiftMin=0,totalRemShiftPay=0;
+  staffList.forEach(st=>{
+    const mySess=mS.filter(x=>x.staffId===st.id||normStaffKey(x.staffName)===normStaffKey(st.name));
+    const workedDates=new Set(mySess.filter(x=>!x.isReportOnly).map(x=>x.date));
+    const remShifts=shiftList.filter(sh=>!sh.isOff&&sh.start&&sh.end&&(sh.date||"").startsWith(ym)&&normStaffKey(sh.name)===normStaffKey(st.name)&&!workedDates.has(sh.date));
+    remShifts.forEach(sh=>{
+      const m=calcShiftEstBillableMin(sh.start,sh.end);
+      totalRemShiftMin+=m;
+      totalRemShiftPay+=Math.round((m/60)*getEffectiveWageForDate(st,sh.date));
+    });
+  });
+
+  const workingNowCount=staffList.filter(s=>s.status==="working"||s.status==="break").length;
+
+  document.getElementById("adminTotalPayroll").textContent=`¥${totalConfirmedPay.toLocaleString()}`;
+  document.getElementById("adminTotalHours").textContent=`${(totalConfirmedMin/60).toFixed(1)}h`;
+  document.getElementById("adminProjectedPayroll").textContent=`¥${(totalConfirmedPay+totalRemShiftPay).toLocaleString()}`;
+  document.getElementById("adminProjectedHours").textContent=`予定含 ${((totalConfirmedMin+totalRemShiftMin)/60).toFixed(1)}h`;
+  document.getElementById("adminWorkingNowCount").textContent=`${workingNowCount}名`;
   document.getElementById("adminStaffCount").textContent=`${staffList.length}名`;
+
+  // Update Settings Tab Accordion Meta Badges
+  const accStaffMeta=document.getElementById("accStaffCountMeta");
+  if(accStaffMeta)accStaffMeta.textContent=`${staffList.length}名`;
+  const accNoticeMeta=document.getElementById("accNoticeStatusMeta");
+  if(accNoticeMeta){
+    const hasNotice=Boolean((appConfig.shopNotice||"").trim());
+    accNoticeMeta.textContent=hasNotice?"📢 掲載中":"未掲載";
+    accNoticeMeta.style.color=hasNotice?"#fde68a":"var(--sub)";
+  }
+  const accLineMeta=document.getElementById("accLineStatusMeta");
+  if(accLineMeta){
+    const botOk=Boolean(gasLineBotStatus&&gasLineBotStatus.enabled);
+    accLineMeta.textContent=botOk?"✅ 公式通知ON":(isLiffReady?"💬 トーク通知":"未設定");
+    accLineMeta.style.color=botOk?"#6ee7b7":"var(--sub)";
+  }
+  const accBreakMeta=document.getElementById("accBreakRuleMeta");
+  if(accBreakMeta){
+    accBreakMeta.textContent=appConfig.paidBreak!==false?"有給休憩":"無給控除";
+  }
 
   // Update Shop Notice input if not currently focused
   const noticeInp=document.getElementById("adminShopNoticeInput");
@@ -3811,45 +3989,155 @@ function renderAdmin(){
   // Render Pending Fix Requests & Update Badges
   renderAdminFixRequests();
 
+  // [A] Render Executive Per-Staff Salary, Hourly Wage & Shift Cards on Tab 1
+  const execListEl=document.getElementById("adminExecStaffList");
   if(!staffList.length){
-    document.getElementById("adminStaffList").innerHTML=`<div class="empty-box">スタッフが登録されていません。「＋ スタッフ追加」から最初のスタッフを登録してください。</div>`;
+    execListEl.innerHTML=`<div class="empty-box">スタッフがまだ登録されていません。<br><button type="button" class="primary-btn" style="margin-top:8px" onclick="openStaffModal(null)">＋ 最初のスタッフを登録する</button></div>`;
   }else{
-    document.getElementById("adminStaffList").innerHTML=staffList.map(s=>{
-      const my=mS.filter(x=>x.staffId===s.id||x.staffName===s.name);
+    execListEl.innerHTML=staffList.map((s,idx)=>{
+      const col=STAFF_PALETTE[idx%STAFF_PALETTE.length];
+      const my=mS.filter(x=>x.staffId===s.id||normStaffKey(x.staffName)===normStaffKey(s.name));
       const min=my.reduce((a,x)=>a+getSessionBillableMin(x),0);
       const pay=my.reduce((a,x)=>a+computeSessionPay(x),0);
-      const histText=(Array.isArray(s.wageHistory)&&s.wageHistory.length>1)
-        ?`<div class="wage-history-chip">時給推移：${s.wageHistory.map(h=>`${h.effectiveDate}〜 ¥${Number(h.wage).toLocaleString()}`).join(" ／ ")}</div>`
-        :"";
-      const isWorking=(s.status==="working"||s.status==="break");
+      const workDays=my.filter(x=>!x.isReportOnly).length;
+
+      const workedDates=new Set(my.filter(x=>!x.isReportOnly).map(x=>x.date));
+      const myMonthShifts=shiftList.filter(sh=>!sh.isOff&&sh.start&&sh.end&&(sh.date||"").startsWith(ym)&&normStaffKey(sh.name)===normStaffKey(s.name));
+      const remShifts=myMonthShifts.filter(sh=>!workedDates.has(sh.date));
+      let remMin=0,remPay=0;
+      remShifts.forEach(sh=>{
+        const m=calcShiftEstBillableMin(sh.start,sh.end);
+        remMin+=m;
+        remPay+=Math.round((m/60)*getEffectiveWageForDate(s,sh.date));
+      });
+      const projPay=pay+remPay;
+
+      // 次回出勤シフト検索
+      const nextUpcoming=shiftList
+        .filter(sh=>!sh.isOff&&sh.start&&sh.end&&sh.date>=todayISO&&normStaffKey(sh.name)===normStaffKey(s.name))
+        .sort((a,b)=>a.date.localeCompare(b.date)||(a.start||"").localeCompare(b.start||""))[0]||null;
+      let nextMain="未登録",nextSub="シフト提出なし";
+      if(nextUpcoming){
+        const np=nextUpcoming.date.split("-").map(Number);
+        const ndw=["日","月","火","水","木","金","土"][new Date(np[0],np[1]-1,np[2]).getDay()];
+        nextMain=nextUpcoming.date===todayISO?`本日(${ndw})`:`${np[1]}/${np[2]}(${ndw})`;
+        nextSub=`${nextUpcoming.start}〜${nextUpcoming.end}`;
+      }
+
       const inDisp=s.clockInTs?formatHMFromDate(new Date(s.clockInTs)):(s.lastTime||"");
       const stBadgeMap={
         idle:{t:"未出勤",c:"badge-idle"},
-        working:{t:`勤務中 ${inDisp}〜`,c:"badge-working"},
-        break:{t:`休憩中 (${inDisp}出勤)`,c:"badge-break"},
+        working:{t:`🟢 勤務中 ${inDisp}〜`,c:"badge-working"},
+        break:{t:`☕ 休憩中`,c:"badge-break"},
         done:{t:`退勤済 ${s.lastTime||""}`,c:"badge-done"}
       };
       const sb=stBadgeMap[s.status]||stBadgeMap.idle;
-      const liveBtnLabel=isWorking
-        ?`☀️ 出勤時刻を修正（現在 ${inDisp}〜）`
-        :`☀️ 出勤押し忘れ・時間を指定して出勤`;
-      return `<div class="admin-item-card">
+      const isWorking=(s.status==="working"||s.status==="break");
+      const histText=(Array.isArray(s.wageHistory)&&s.wageHistory.length>1)
+        ?`<div class="wage-history-chip" style="font-size:10.5px;padding:4px 8px">📈 時給推移：${s.wageHistory.map(h=>`${h.effectiveDate.slice(5).replace("-","/")}〜 ¥${Number(h.wage).toLocaleString()}`).join(" ／ ")}</div>`
+        :"";
+
+      return `<div class="exec-staff-card">
+        <div class="exec-staff-head">
+          <div class="exec-staff-ident">
+            <span class="legend-dot" style="width:10px;height:10px;background:${col.dot}"></span>
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <span class="staff-name" style="font-size:15px">${escHtml(s.name)}</span>
+                <span class="status-badge ${sb.c}" style="padding:2px 8px;font-size:10.5px">${sb.t}</span>
+              </div>
+              <div style="font-size:11px;color:var(--sub);margin-top:1px">${escHtml(s.role)}</div>
+            </div>
+          </div>
+          <button type="button" class="exec-wage-pill" onclick="openStaffModal(${s.id})" title="タップして時給・情報を編集">時給 ¥${Number(s.wage).toLocaleString()} <span style="font-size:10px;opacity:0.8">✏️</span></button>
+        </div>
+
+        <div class="exec-metrics-3">
+          <div class="exec-metric-cell" style="border-color:rgba(52,211,153,0.28)">
+            <div class="exec-metric-lbl">現在の給料(確定)</div>
+            <div class="exec-metric-main" style="color:#6ee7b7">¥${pay.toLocaleString()}</div>
+            <div class="exec-metric-sub">${(min/60).toFixed(1)}h ／ ${workDays}回</div>
+          </div>
+          <div class="exec-metric-cell" style="border-color:rgba(56,189,248,0.25)">
+            <div class="exec-metric-lbl">シフト込見込</div>
+            <div class="exec-metric-main" style="color:#7dd3fc">¥${projPay.toLocaleString()}</div>
+            <div class="exec-metric-sub">${remShifts.length?`残${remShifts.length}枠(+${(remMin/60).toFixed(1)}h)`:`予定シフト計${myMonthShifts.length}枠`}</div>
+          </div>
+          <div class="exec-metric-cell">
+            <div class="exec-metric-lbl">次回シフト</div>
+            <div class="exec-metric-main" style="font-size:13px;color:${nextUpcoming?'#f8fafc':'var(--mut)'}">${escHtml(nextMain)}</div>
+            <div class="exec-metric-sub">${escHtml(nextSub)}</div>
+          </div>
+        </div>
+
+        ${histText}
+
+        <div class="exec-quick-links">
+          ${isWorking?`<button type="button" class="exec-link-chip" style="color:#7dd3fc;border-color:rgba(56,189,248,0.4)" onclick="openProxyClockOutModal(${s.id})">🌙 代理退勤</button>`:""}
+          <button type="button" class="exec-link-chip" onclick="inspectStaffShiftInAdmin('${escHtml(s.name)}')">📅 シフト</button>
+          <button type="button" class="exec-link-chip" onclick="inspectStaffInAdmin('${escHtml(s.name)}')">📋 明細・日報</button>
+          <button type="button" class="exec-link-chip" onclick="openStaffModal(${s.id})">⚙️ 時給・編集</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  // [B] Render Today's Shift & Live Attendance Combined Board on Tab 1
+  const tp=todayISO.split("-").map(Number);
+  const tdow=["日","月","火","水","木","金","土"][new Date(tp[0],tp[1]-1,tp[2]).getDay()];
+  const todayTitleEl=document.getElementById("adminTodayOverviewTitle");
+  if(todayTitleEl)todayTitleEl.textContent=`📅 本日 ${tp[1]}月${tp[2]}日(${tdow}) のシフト＆出勤状況`;
+
+  const todayShifts=shiftList.filter(sh=>sh.date===todayISO).sort((a,b)=>(a.start||"").localeCompare(b.start||""));
+  const todayBox=document.getElementById("adminTodayOverviewBox");
+  if(todayBox){
+    const activeTodayRows=[];
+    staffList.forEach(s=>{
+      const sShifts=todayShifts.filter(sh=>normStaffKey(sh.name)===normStaffKey(s.name));
+      const hasWorkShift=sShifts.some(sh=>!sh.isOff);
+      const isOffShift=sShifts.length>0&&sShifts.every(sh=>sh.isOff);
+      const isActiveNow=(s.status==="working"||s.status==="break"||(s.status==="done"&&s.doneDate===todayISO));
+      if(!hasWorkShift&&!isActiveNow&&!isOffShift)return;
+
+      const shiftTxt=hasWorkShift
+        ?sShifts.filter(sh=>!sh.isOff).map(sh=>`📅 ${sh.start}〜${sh.end}${sh.memo?` (${escHtml(sh.memo)})`:""}`).join(" / ")
+        :(isOffShift?`<span style="color:#fca5a5">休み希望</span>`:`<span style="color:var(--mut)">本日シフト登録なし</span>`);
+
+      const inDisp=s.clockInTs?formatHMFromDate(new Date(s.clockInTs)):(s.lastTime||"");
+      let stHtml=`<span class="status-badge badge-idle" style="padding:3px 9px;font-size:11px">出勤前</span>`;
+      if(s.status==="working")stHtml=`<span class="status-badge badge-working" style="padding:3px 9px;font-size:11px">🟢 勤務中 ${inDisp}〜</span>`;
+      else if(s.status==="break")stHtml=`<span class="status-badge badge-break" style="padding:3px 9px;font-size:11px">☕ 休憩中 (${inDisp}〜)</span>`;
+      else if(s.status==="done"&&s.doneDate===todayISO)stHtml=`<span class="status-badge badge-done" style="padding:3px 9px;font-size:11px">退勤済 ${s.lastTime||""}</span>`;
+      else if(isOffShift)stHtml=`<span class="status-badge badge-idle" style="padding:3px 9px;font-size:11px">公休</span>`;
+
+      activeTodayRows.push(`<div class="today-overview-row">
+        <div>
+          <div class="staff-name" style="font-size:13.5px">${escHtml(s.name)}</div>
+          <div style="font-size:11.5px;color:#93c5fd;margin-top:2px;font-weight:600">${shiftTxt}</div>
+        </div>
+        ${stHtml}
+      </div>`);
+    });
+    todayBox.innerHTML=activeTodayRows.length
+      ?activeTodayRows.join("")
+      :`<div class="empty-box" style="padding:12px">本日の出勤シフト予定および現在勤務中のスタッフはいません。</div>`;
+  }
+
+  // [C] Render Compact Staff Registration / PIN / Delete List inside Settings Tab 4 Accordion
+  if(!staffList.length){
+    document.getElementById("adminStaffList").innerHTML=`<div class="empty-box">「＋ スタッフ追加」から登録してください。</div>`;
+  }else{
+    document.getElementById("adminStaffList").innerHTML=staffList.map(s=>{
+      return `<div class="admin-item-card" style="padding:11px 12px;gap:8px">
         <div class="admin-item-top">
-          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
-            <div class="staff-name">${escHtml(s.name)}</div>
-            <span class="status-badge ${sb.c}" style="padding:3px 8px;font-size:10.5px">${sb.t}</span>
+          <div>
+            <div class="staff-name">${escHtml(s.name)} <span style="font-size:11.5px;color:var(--sub);font-weight:600">（${escHtml(s.role)}）</span></div>
+            <div style="font-size:12px;color:#fde68a;font-weight:700;margin-top:2px">現在時給 ¥${Number(s.wage).toLocaleString()}</div>
           </div>
           <span class="pin-tag">PIN: ${s.pin}</span>
         </div>
-        <div class="admin-item-top"><div class="staff-role" style="margin:0">${escHtml(s.role)} ／ 現在時給 ¥${Number(s.wage).toLocaleString()}（${ymLbl} ${(min/60).toFixed(2)}h）</div><span class="pay-highlight">¥${pay.toLocaleString()}</span></div>
-        ${histText}
-        ${isWorking
-          ?`<div class="grid-2-btns"><button type="button" class="live-fix-btn" onclick="openLiveClockInModal(${s.id})">☀️ 出勤時刻修正</button><button type="button" class="live-fix-btn working-mode" onclick="openProxyClockOutModal(${s.id})">🌙 時間指定で退勤</button></div>`
-          :`<button type="button" class="live-fix-btn" onclick="openLiveClockInModal(${s.id})">${liveBtnLabel}</button>`
-        }
-        <div class="grid-3-btns">
-          <button type="button" class="secondary-btn" onclick="inspectStaffInAdmin('${escHtml(s.name)}')">明細を見る</button>
-          <button type="button" class="secondary-btn" onclick="openStaffModal(${s.id})">時給変更・編集</button>
+        <div class="grid-2-btns">
+          <button type="button" class="secondary-btn" onclick="openStaffModal(${s.id})">✏️ 時給変更・編集</button>
           <button type="button" class="danger-btn" onclick="confirmDeleteStaff(${s.id})">削除</button>
         </div>
       </div>`;
@@ -3857,34 +4145,24 @@ function renderAdmin(){
   }
 
   const fEl=document.getElementById("adminStaffFilter"),pv=fEl.value||"ALL";
-  fEl.innerHTML=`<option value="ALL">${ymLbl}：全員の勤務明細を表示</option>`+staffList.map(s=>`<option value="${s.name}">${s.name}（現時給 ¥${Number(s.wage).toLocaleString()}）の明細</option>`).join("");
+  fEl.innerHTML=`<option value="ALL">${ymLbl}：全員の勤務明細・日報を表示</option>`+staffList.map(s=>`<option value="${s.name}">${s.name}（時給 ¥${Number(s.wage).toLocaleString()}）の明細・日報</option>`).join("");
   if([...fEl.options].some(o=>o.value===pv))fEl.value=pv;
   renderAdminLogs();
 
   const sfEl=document.getElementById("adminShiftStaffFilter");
   if(sfEl){
     const prevSf=sfEl.value||"ALL";
-    sfEl.innerHTML=`<option value="ALL">👥 全スタッフのシフトをカレンダー表示</option>`+staffList.map(s=>`<option value="${escHtml(s.name)}">👤 ${escHtml(s.name)} のシフトのみ表示</option>`).join("");
+    sfEl.innerHTML=`<option value="ALL">全員</option>`+staffList.map(s=>`<option value="${escHtml(s.name)}">${escHtml(s.name)}</option>`).join("");
     if([...sfEl.options].some(o=>o.value===prevSf))sfEl.value=prevSf;
   }
   renderAdminShifts();
 }
 
 function moveAdminCalMonth(d){
-  adminCalMonth+=d;
-  if(adminCalMonth<0){adminCalMonth=11;adminCalYear--;}
-  if(adminCalMonth>11){adminCalMonth=0;adminCalYear++;}
-  const ym=`${adminCalYear}-${String(adminCalMonth+1).padStart(2,"0")}`;
-  const today=getTodayISO();
-  adminSelectedDate=today.startsWith(ym)?today:`${ym}-01`;
-  renderAdminShifts();
+  moveReportMonth(d);
 }
 function jumpAdminCalToday(){
-  const d=new Date();
-  adminCalYear=d.getFullYear();
-  adminCalMonth=d.getMonth();
-  adminSelectedDate=getTodayISO();
-  renderAdminShifts();
+  jumpAdminToCurrentMonth();
 }
 function setAdminShiftView(mode){
   adminShiftViewMode=(mode==="list")?"list":"cal";
@@ -3923,22 +4201,14 @@ function toggleAdminShiftMonthLock(){
 function renderAdminShifts(){
   const ym=`${adminCalYear}-${String(adminCalMonth+1).padStart(2,"0")}`;
   const ymLbl=`${adminCalYear}年${adminCalMonth+1}月`;
-  document.getElementById("adminShiftMonthLabel").textContent=`${ymLbl} シフト`;
-
-  // Update Lock Status Bar
   const locked=isShiftMonthLocked(ym);
-  const lockBar=document.getElementById("adminShiftLockBar");
-  if(lockBar){
-    lockBar.classList.toggle("locked",locked);
-    document.getElementById("adminShiftLockTitle").textContent=locked
-      ?`🔒 ${ymLbl}は確定ロック中（スタッフ変更不可）`
-      :`🔓 ${ymLbl}はスタッフのシフト提出・変更 受付中`;
-    document.getElementById("adminShiftLockSub").textContent=locked
-      ?"管理者はロック中でも自由にシフト追加・編集・削除が可能です"
-      :"シフト確定後にロックすると、スタッフの誤編集や勝手な変更を防げます";
-    const lBtn=document.getElementById("adminShiftLockToggleBtn");
-    lBtn.textContent=locked?"🔓 ロック解除":"🔒 この月を確定ロック";
-    lBtn.style.color=locked?"#fde68a":"#6ee7b7";
+  document.getElementById("adminShiftMonthLabel").textContent=`📅 ${ymLbl} シフト表${locked?"（🔒確定済）":""}`;
+
+  const lBtn=document.getElementById("adminShiftLockToggleBtn");
+  if(lBtn){
+    lBtn.textContent=locked?"🔓 ロック中":"🔒 確定ロック";
+    lBtn.style.color=locked?"#fde68a":"#cbd5e1";
+    lBtn.style.borderColor=locked?"rgba(251,191,36,0.45)":"var(--bdr)";
   }
   if(!adminSelectedDate||!adminSelectedDate.startsWith(ym)){
     const today=getTodayISO();
@@ -3948,16 +4218,21 @@ function renderAdminShifts(){
   const sfEl=document.getElementById("adminShiftStaffFilter");
   const filterName=sfEl?sfEl.value:"ALL";
 
-  // Legend pills
+  // Legend pills with "👥 全員" button so filtering is 1-tap & super clean
   const legEl=document.getElementById("adminStaffLegend");
   if(staffList.length>0){
-    legEl.innerHTML=staffList.map((s,idx)=>{
+    const allPill=`<button type="button" class="legend-pill ${filterName==='ALL'?'active':''}" data-sname="ALL"><span>👥 全員</span></button>`;
+    const memberPills=staffList.map((s,idx)=>{
       const col=STAFF_PALETTE[idx%STAFF_PALETTE.length];
       const isAct=filterName===s.name;
       return `<button type="button" class="legend-pill ${isAct?'active':''}" data-sname="${escHtml(s.name)}"><span class="legend-dot" style="background:${col.dot}"></span><span>${escHtml(s.name)}</span></button>`;
     }).join("");
+    legEl.innerHTML=allPill+memberPills;
     legEl.querySelectorAll(".legend-pill").forEach(btn=>{
-      btn.onclick=()=>toggleAdminLegendFilter(btn.dataset.sname);
+      btn.onclick=()=>{
+        if(btn.dataset.sname==="ALL"){sfEl.value="ALL";renderAdminShifts();}
+        else toggleAdminLegendFilter(btn.dataset.sname);
+      };
     });
   }else{
     legEl.innerHTML="";
@@ -4220,7 +4495,7 @@ function saveAdminShift(overwrite=true){
       shiftList[idx]={...shiftList[idx],date,name,start:off?"":start,end:off?"":end,memo:memo||(off?"休み希望":""),isOff:off};
     }
     adminSelectedDate=date;
-    const p=date.split("-").map(Number);adminCalYear=p[0];adminCalMonth=p[1]-1;
+    const p=date.split("-").map(Number);reportYear=p[0];reportMonth=p[1]-1;adminCalYear=p[0];adminCalMonth=p[1]-1;
     saveAll();renderAll();closeAdminShiftModal();closeConfirmModal();
     showBanner("シフト更新",`${date} ${name} さんのシフトを更新しました`);
     return;
@@ -4229,7 +4504,7 @@ function saveAdminShift(overwrite=true){
   if(overwrite||off)shiftList=shiftList.filter(s=>!(s.date===date&&s.name===name));
   shiftList.push({id:Date.now(),date,name,start:off?"":start,end:off?"":end,memo:memo||(off?"休み希望":""),isOff:off});
   adminSelectedDate=date;
-  const p=date.split("-").map(Number);adminCalYear=p[0];adminCalMonth=p[1]-1;
+  const p=date.split("-").map(Number);reportYear=p[0];reportMonth=p[1]-1;adminCalYear=p[0];adminCalMonth=p[1]-1;
   saveAll();renderAll();closeAdminShiftModal();closeConfirmModal();
   showBanner("シフト追加",`${date} ${name} さんのシフトを${overwrite?"登録":"追加"}しました`);
 }
@@ -4528,27 +4803,42 @@ function renderMyFixRequests(st,myReqs){
 function renderAdminFixRequests(){
   const allReqs=getAllFixRequests();
   const pending=allReqs.filter(r=>r.status==="pending");
-  const resolved=allReqs.filter(r=>r.status!=="pending").slice(0,5);
+  const resolved=allReqs.filter(r=>r.status!=="pending").slice(0,8);
 
+  const alertCard=document.getElementById("adminPendingAlertCard");
   const badge=document.getElementById("admPendingBadge");
   const footerDot=document.getElementById("footerPendingDot");
   const pill=document.getElementById("admReqCountPill");
 
   if(pending.length>0){
+    if(alertCard)alertCard.classList.remove("is-hidden");
     if(badge){badge.textContent=pending.length;badge.classList.remove("is-hidden");}
     if(footerDot){footerDot.textContent=`承認待 ${pending.length}`;footerDot.classList.remove("is-hidden");}
     if(pill){pill.textContent=`🔔 承認待ち ${pending.length}件`;pill.className="sync-pill err";}
   }else{
+    if(alertCard)alertCard.classList.add("is-hidden");
     if(badge)badge.classList.add("is-hidden");
     if(footerDot)footerDot.classList.add("is-hidden");
     if(pill){pill.textContent="承認待ち 0件";pill.className="sync-pill synced";}
   }
 
+  const resolvedListEl=document.getElementById("adminResolvedRequestList");
+  if(resolvedListEl){
+    resolvedListEl.innerHTML=resolved.length
+      ?resolved.map(r=>`<div class="log-row" style="padding:9px 11px">
+          <div>
+            <div class="staff-name" style="font-size:12.5px">${r.date}　${escHtml(r.staffName)}（${r.reqType==="remote"?`${formatMinJP(r.remoteMinutes||0)}`:`${r.newIn}〜${r.newOut}`}）</div>
+            <div class="staff-role" style="font-size:11px">📝 ${escHtml(r.reason)}</div>
+          </div>
+          <span class="status-badge ${r.status==='approved'?'badge-working':'badge-idle'}">${r.status==='approved'?'✅ 承認済':'↩️ 却下'}</span>
+        </div>`).join("")
+      :`<div class="empty-box" style="padding:10px">処理済みの申請履歴はまだありません。</div>`;
+  }
+
   const listEl=document.getElementById("adminFixRequestList");
   if(!listEl)return;
-
-  if(pending.length===0&&resolved.length===0){
-    listEl.innerHTML=`<div class="empty-box" style="padding:13px">現在、スタッフからの未承認リクエストはありません✨</div>`;
+  if(pending.length===0){
+    listEl.innerHTML="";
     return;
   }
 
@@ -4589,21 +4879,7 @@ function renderAdminFixRequests(){
     </div>`;
   }).join("");
 
-  const resolvedHtml=resolved.length?`
-    <details style="margin-top:4px">
-      <summary style="font-size:11.5px;color:var(--sub);cursor:pointer;padding:4px 2px">最近処理したリクエスト履歴（${resolved.length}件）を表示</summary>
-      <div class="log-list" style="margin-top:8px">
-        ${resolved.map(r=>`<div class="log-row" style="padding:9px 11px;opacity:0.8">
-          <div>
-            <div class="staff-name" style="font-size:12.5px">${r.date}　${escHtml(r.staffName)}（${r.newIn}〜${r.newOut}）</div>
-            <div class="staff-role" style="font-size:11px">📝 ${escHtml(r.reason)}</div>
-          </div>
-          <span class="status-badge ${r.status==='approved'?'badge-working':'badge-idle'}">${r.status==='approved'?'✅ 承認済':'↩️ 却下'}</span>
-        </div>`).join("")}
-      </div>
-    </details>`:"";
-
-  listEl.innerHTML=(pending.length?pendingHtml:`<div class="empty-box" style="padding:11px">未承認のリクエストはすべて処理済みです✨</div>`)+resolvedHtml;
+  listEl.innerHTML=pendingHtml;
 }
 
 async function approveFixRequest(staffId,reqId){
