@@ -404,7 +404,7 @@ window.addEventListener("DOMContentLoaded",function(){
       </div>
       <div class="badge-stack">
         <span class="sync-pill" id="lineNotifyPill">💬 LINE確認中</span>
-        <span class="sync-pill" id="syncStatusPill">🔄 同期確認中</span>
+        <span class="sync-pill" id="syncStatusPill" style="cursor:pointer" onclick="syncFromCloud(true)" title="タップして最新状態に更新">🔄 同期確認中</span>
       </div>
     </div>
     <nav class="nav-pills">
@@ -1059,7 +1059,7 @@ window.addEventListener("DOMContentLoaded",function(){
   </div>
 
   <footer class="app-footer">
-    <span>MYUMYU 勤怠管理 v8.18</span>
+    <span>MYUMYU 勤怠管理 v8.19</span>
     <button type="button" class="admin-footer-btn" style="position:relative" onclick="requestAdminAccess()">🔒 マスター管理 <span id="footerPendingDot" class="is-hidden" style="display:inline-block;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:3px">承認待</span></button>
   </footer>
 </div>
@@ -1395,6 +1395,74 @@ window.addEventListener("DOMContentLoaded",function(){
     <div class="result-time" id="punchResultTime">09:00</div>
     <div class="result-detail" id="punchResultDetail">打刻が完了しました。</div>
     <button type="button" class="result-ok-btn" onclick="closePunchResult()">OK（自動で閉じます）</button>
+  </div>
+</div>
+
+<!-- 出勤未反映・押し忘れ時の退勤レスキューモーダル（v8.19追加） -->
+<div class="modal-overlay" id="rescueClockOutModal" style="z-index:210">
+  <div class="modal-card" style="max-width:390px" onclick="event.stopPropagation()">
+    <div class="modal-badge" id="rescueModalBadge" style="background:rgba(245,158,11,0.22);color:#fcd34d">🌙 出勤時刻の確認・退勤</div>
+    <div class="modal-title" id="rescueModalTitle" style="margin-bottom:4px">出勤時刻を指定して退勤へ進む</div>
+    <div class="modal-sub" id="rescueModalSub" style="margin-bottom:10px;line-height:1.5">本日の出勤打刻が記録されていないため、実際の出勤時刻を確認・指定してください。このまま業務日報と退勤を完了できます✨</div>
+
+    <div id="rescueAlreadyDoneBox" class="live-preview-box is-hidden" style="margin-bottom:12px;border-color:rgba(52,211,153,0.48);background:rgba(6,78,59,0.28)">
+      <div id="rescueAlreadyDoneText" style="font-size:12.5px;color:#d1fae5;font-weight:700;margin-bottom:8px"></div>
+      <button type="button" class="primary-btn" style="width:100%;padding:11px" onclick="closeRescueClockOutModal()">👍 退勤済みなのでこのまま閉じる</button>
+    </div>
+
+    <div id="rescueShiftHelper" class="is-hidden" style="margin-bottom:10px">
+      <button type="button" class="shift-autofill-btn" id="rescueShiftBtn" onclick="applyRescueShiftStart()">📅 本日のシフト開始時刻をセット</button>
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label">出勤した日</label>
+        <input type="date" id="rescueInDate" class="form-input" onchange="onRescueDateOrTimeChange()" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">実際の出勤時刻</label>
+        <input type="time" id="rescueInTime" class="form-input" style="font-weight:800;color:#6ee7b7" oninput="onRescueDateOrTimeChange()" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">出勤時刻のワンタップ微調整</label>
+      <div class="quick-time-grid" style="margin-bottom:6px">
+        <button type="button" class="quick-time-btn" onclick="shiftRescueInMinutes(-30)">-30分</button>
+        <button type="button" class="quick-time-btn" onclick="shiftRescueInMinutes(-15)">-15分</button>
+        <button type="button" class="quick-time-btn" onclick="shiftRescueInMinutes(-10)">-10分</button>
+        <button type="button" class="quick-time-btn" onclick="shiftRescueInMinutes(-5)">-5分</button>
+        <button type="button" class="quick-time-btn" onclick="shiftRescueInMinutes(5)">+5分</button>
+        <button type="button" class="quick-time-btn" onclick="shiftRescueInMinutes(10)">+10分</button>
+        <button type="button" class="quick-time-btn" onclick="shiftRescueInMinutes(15)">+15分</button>
+        <button type="button" class="quick-time-btn" onclick="shiftRescueInMinutes(30)">+30分</button>
+      </div>
+      <div class="sim-quick-chips">
+        <button type="button" class="sim-chip" onclick="setRescueQuickIn('09:00')">9:00</button>
+        <button type="button" class="sim-chip" onclick="setRescueQuickIn('10:00')">10:00</button>
+        <button type="button" class="sim-chip" onclick="setRescueQuickIn('11:00')">11:00</button>
+        <button type="button" class="sim-chip" onclick="setRescueQuickIn('12:00')">12:00</button>
+        <button type="button" class="sim-chip" onclick="setRescueQuickIn('13:00')">13:00</button>
+        <button type="button" class="sim-chip" onclick="setRescueQuickIn('16:00')">16:00</button>
+      </div>
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label">退勤時刻（現在時刻）</label>
+        <input type="time" id="rescueOutTime" class="form-input" style="font-weight:800;color:#7dd3fc" oninput="onRescueDateOrTimeChange()" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">休憩（分・自動計算可）</label>
+        <input type="number" id="rescueBreakMin" class="form-input" value="0" min="0" step="15" oninput="onRescueDateOrTimeChange()" />
+      </div>
+    </div>
+
+    <div class="live-preview-box" id="rescueCalcPreview" style="margin-bottom:10px;border-color:rgba(56,189,248,0.35)"></div>
+    <div class="pin-error" id="rescueError" style="margin-bottom:8px"></div>
+
+    <button type="button" class="primary-btn" style="width:100%;margin-bottom:10px;padding:13px" onclick="proceedRescueClockOut()">📝 この出勤時刻で退勤・業務日報へ進む</button>
+    <button type="button" class="modal-close-btn" onclick="closeRescueClockOutModal()">キャンセル</button>
   </div>
 </div>
 
@@ -1760,12 +1828,14 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbxNW2pWxPI2L60RoTE-JipZ
 const KEY_STAFF="myumyu_staff_v5",KEY_SHIFTS="myumyu_shifts_v5",KEY_SESSIONS="myumyu_sessions_v5",KEY_ADMIN_PIN="myumyu_admin_pin_v5",KEY_LAST_DATE="myumyu_last_reset_date_v5",KEY_NOTIFY_PREFS="myumyu_notify_prefs_v5",KEY_CLEAN_BOOT="myumyu_clean_boot_v5";
 function getTodayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 const _memStore={};
-function lGet(k){try{return window.localStorage?lGet(k):(_memStore[k]||null);}catch(e){return _memStore[k]||null;}}
-function lSet(k,v){_memStore[k]=String(v);try{if(window.localStorage)lSet(k,String(v));}catch(e){}}
-function lDel(k){delete _memStore[k];try{if(window.localStorage)lDel(k);}catch(e){}}
-function sGet(k){try{return window.sessionStorage?sGet(k):(_memStore["s_"+k]||null);}catch(e){return _memStore["s_"+k]||null;}}
-function sSet(k,v){_memStore["s_"+k]=String(v);try{if(window.sessionStorage)sSet(k,String(v));}catch(e){}}
-function sDel(k){delete _memStore["s_"+k];try{if(window.sessionStorage)sDel(k);}catch(e){}}
+const KEY_CLOUD_BASE="myumyu_cloud_baseline_v819",KEY_UNSAVED_FLAG="myumyu_unsaved_pending_v819";
+function lGet(k){try{return window.localStorage?window.localStorage.getItem(k):(_memStore[k]||null);}catch(e){return _memStore[k]||null;}}
+function lSet(k,v){_memStore[k]=String(v);try{if(window.localStorage)window.localStorage.setItem(k,String(v));}catch(e){}}
+function lDel(k){delete _memStore[k];try{if(window.localStorage)window.localStorage.removeItem(k);}catch(e){}}
+function sGet(k){try{return window.sessionStorage?window.sessionStorage.getItem(k):(_memStore["s_"+k]||null);}catch(e){return _memStore["s_"+k]||null;}}
+function sSet(k,v){_memStore["s_"+k]=String(v);try{if(window.sessionStorage)window.sessionStorage.setItem(k,String(v));}catch(e){}}
+function sDel(k){delete _memStore["s_"+k];try{if(window.sessionStorage)window.sessionStorage.removeItem(k);}catch(e){}}
+function deepClone(v){try{return v===undefined?undefined:JSON.parse(JSON.stringify(v));}catch(e){return v;}}
 let initialUrlAction=null;
 try{initialUrlAction=new URLSearchParams(window.location.search).get("action");}catch(e){}
 if(initialUrlAction)sSet("myumyu_pending_action",initialUrlAction);
@@ -2007,22 +2077,34 @@ else if(type==="break"){playTone(659.25,now,0.18);}
 else if(type==="warn"){playTone(220,now,0.22,0.08);}
 }catch(e){}
 }
-function showPunchResult(theme,icon,tagText,staffName,timeStr,detailHtml){
+function showPunchResult(theme,icon,tagText,staffName,timeStr,detailHtml,isSavingState=false,autoCloseMs=2800){
 const overlay=document.getElementById("punchResultOverlay");
 const card=document.getElementById("punchResultCard");
+const okBtn=overlay?overlay.querySelector(".result-ok-btn"):null;
 card.className=`result-card theme-${theme}`;
 document.getElementById("punchResultIcon").textContent=icon;
 document.getElementById("punchResultTag").textContent=tagText;
 document.getElementById("punchResultStaff").textContent=`${staffName} さん`;
 document.getElementById("punchResultTime").textContent=timeStr;
 document.getElementById("punchResultDetail").innerHTML=detailHtml;
+if(resultPopupTimer){clearTimeout(resultPopupTimer);resultPopupTimer=null;}
+overlay.dataset.saving=isSavingState?"1":"0";
+if(okBtn){
+okBtn.disabled=!!isSavingState;
+okBtn.style.opacity=isSavingState?"0.68":"1";
+okBtn.textContent=isSavingState?"⏳ スプレッドシートへ保存中...":(theme==="warn"?"確認して閉じる":"OK（自動で閉じます）");
+}
 overlay.classList.add("open");
+syncBodyScrollLock();
+if(!isSavingState){
 playFeedbackSound(theme);
-if(resultPopupTimer)clearTimeout(resultPopupTimer);
-resultPopupTimer=setTimeout(()=>closePunchResult(),2700);
+if(autoCloseMs>0)resultPopupTimer=setTimeout(()=>closePunchResult(),autoCloseMs);
+}
 }
 function closePunchResult(){
-document.getElementById("punchResultOverlay").classList.remove("open");syncBodyScrollLock();
+const overlay=document.getElementById("punchResultOverlay");
+if(overlay&&overlay.dataset.saving==="1")return;
+overlay.classList.remove("open");syncBodyScrollLock();
 if(resultPopupTimer){clearTimeout(resultPopupTimer);resultPopupTimer=null;}
 }
 function updateLineHeaderPill(){
@@ -2333,7 +2415,7 @@ function forceAutoLock(reason){
 if(!isAdminUnlocked&&!loggedInPersonalId)return;
 isAdminUnlocked=false;loggedInPersonalId=null;
 closeStaffModal();closeEditSessionModal();closeLiveClockInModal();closeProxyClockOutModal();
-closeFixRequestModal();closeShiftImageModal();closeAdminShiftModal();closeConfirmModal();
+closeFixRequestModal();closeShiftImageModal();closeAdminShiftModal();closeConfirmModal();closeRescueClockOutModal();
 document.getElementById("dailyReportModal").classList.remove("open");
 closeRemoteReportModal();
 syncBodyScrollLock();
@@ -2341,13 +2423,26 @@ switchView("staff");
 if(reason)showBanner("自動ロック",reason);
 }
 ["pointerdown","keydown","touchstart","scroll","input"].forEach(ev=>window.addEventListener(ev,resetAutoLockTimer,{passive:true}));
-function checkMidnightDoneReset(){
-const today=getTodayISO();let changed=false;
-staffList.forEach(s=>{
-if(s.status==="done"&&s.doneDate!==today){s.status="idle";s.lastTime="";s.doneDate="";changed=true;}
+function normalizeYesterdayDoneOnList(list){
+if(!Array.isArray(list))return false;
+const today=getTodayISO();
+let changed=false;
+list.forEach(s=>{
+if(s&&s.status==="done"&&s.doneDate!==today){
+s.status="idle";s.lastTime="";s.doneDate="";changed=true;
+}
 });
+return changed;
+}
+function checkMidnightDoneReset(){
+const today=getTodayISO();
+const changed=normalizeYesterdayDoneOnList(staffList);
 if(lastResetDate!==today){lastResetDate=today;lSet(KEY_LAST_DATE,today);}
-if(changed){saveAll();renderAll();}
+if(changed){
+if(cloudBaseline&&Array.isArray(cloudBaseline.staffList))normalizeYesterdayDoneOnList(cloudBaseline.staffList);
+saveLocalCache();
+renderAll();
+}
 }
 function loadLocal(k,fb){try{const r=lGet(k);if(r)return JSON.parse(r);}catch(e){}return JSON.parse(JSON.stringify(fb));}
 function getReportYM(){return `${reportYear}-${String(reportMonth+1).padStart(2,"0")}`;}
@@ -2376,7 +2471,7 @@ adminSelectedDate=getTodayISO();
 renderMyPage();
 renderAdmin();
 }
-function setSyncPill(t,c){const el=document.getElementById("syncStatusPill");el.textContent=t;el.className="sync-pill"+(c?" "+c:"");}
+function setSyncPill(t,c){const el=document.getElementById("syncStatusPill");if(!el)return;el.textContent=t;el.className="sync-pill"+(c?" "+c:"");}
 function syncSessionPays(){
 sessions.forEach(s=>{
 const st=staffList.find(x=>x.id===s.staffId||x.name===s.staffName);
@@ -2404,79 +2499,200 @@ lSet(KEY_LAST_DATE,getTodayISO());
 lSet(KEY_CLEAN_BOOT,"1");
 }catch(e){}
 }
-let isSavingToCloud=false,mutationSeq=0,lastLocalSaveTs=0;
-function enrichNotifyEvent(ev){
-if(!ev||!ev.message)return null;
+let cloudBaseline=loadLocal(KEY_CLOUD_BASE,null);
+let isWipingAllData=false;
+let isSavingToCloud=false,mutationSeq=0,lastLocalSaveTs=0,lastCloudSyncTs=0;
+let saveQueueChain=Promise.resolve();
+function captureCurrentSnapshot(){
+return deepClone({
+staffList:staffList.map(s=>{const c={...s};delete c._appConfig;return c;}),
+shiftList,
+sessions,
+adminPin:normalizePin(adminPin)||"9999",
+appConfig
+});
+}
+function saveCloudBaselineSnapshot(){
+cloudBaseline=captureCurrentSnapshot();
+try{
+lSet(KEY_CLOUD_BASE,JSON.stringify(cloudBaseline));
+lSet(KEY_UNSAVED_FLAG,"0");
+}catch(e){}
+}
+function extractNormalizedCloudSnapshot(data){
+if(!data||data.empty)return null;
+const cStaff=deepClone(Array.isArray(data.staffList)?data.staffList:[]);
+const cShifts=deepClone(Array.isArray(data.shiftList)?data.shiftList:[]);
+const cSessions=deepClone(Array.isArray(data.sessions)?data.sessions:[]);
+const cPin=(data.adminPin!==undefined&&data.adminPin!==null&&String(data.adminPin).trim()!=="")?normalizePin(data.adminPin):"9999";
+let cCfg=data.appConfig;
+if(!cCfg&&cStaff.length){
+const holder=cStaff.find(s=>s&&s._appConfig&&typeof s._appConfig==="object");
+if(holder)cCfg=holder._appConfig;
+}
+cStaff.forEach(s=>{
+if(s){
+if(s.pin!==undefined&&s.pin!==null)s.pin=normalizePin(s.pin);
+delete s._appConfig;
+}
+});
+normalizeYesterdayDoneOnList(cStaff);
 return {
-...ev,
-eventId:ev.eventId||`${Date.now()}_${Math.random().toString(36).slice(2,8)}`,
-sourceContext:ev.sourceContext||currentLiffContextType||"browser"
+staffList:cStaff,
+shiftList:cShifts,
+sessions:cSessions,
+adminPin:cPin||"9999",
+appConfig:cCfg?deepClone(cCfg):null
 };
 }
-async function saveAll(notifyEvent=null){
-mutationSeq++;
-lastLocalSaveTs=Date.now();
+function objKeysSig(obj,keys){
+if(!obj)return "__NULL__";
+return JSON.stringify(keys.map(k=>obj[k]===undefined?null:obj[k]));
+}
+function mergeByIdThreeWay(baseArr,localArr,cloudArr,preferLocalMergeFn){
+const bList=Array.isArray(baseArr)?baseArr:[];
+const lList=Array.isArray(localArr)?localArr:[];
+const cList=Array.isArray(cloudArr)?cloudArr:[];
+const bMap=new Map(bList.map(x=>[String(x.id),x]));
+const lMap=new Map(lList.map(x=>[String(x.id),x]));
+const cMap=new Map(cList.map(x=>[String(x.id),x]));
+const out=[];
+cList.forEach(cx=>{
+const id=String(cx.id);
+const bx=bMap.get(id),lx=lMap.get(id);
+if(bx&&!lx)return; // deleted locally
+if(!lx){out.push(deepClone(cx));return;} // added on another device
+if(!bx||JSON.stringify(lx)!==JSON.stringify(bx)){
+out.push(preferLocalMergeFn?preferLocalMergeFn(bx,lx,cx):deepClone(lx));
+}else{
+out.push(deepClone(cx));
+}
+});
+lList.forEach(lx=>{
+const id=String(lx.id);
+if(cMap.has(id))return;
+const bx=bMap.get(id);
+if(!bx||JSON.stringify(lx)!==JSON.stringify(bx)){
+out.push(deepClone(lx));
+}
+});
+return out;
+}
+function threeWayMergeState(baseSnap,localSnap,cloudSnap){
+if(!cloudSnap)return localSnap;
+if(isWipingAllData)return localSnap;
+if(!baseSnap){
+// No baseline synced yet on this device: if local has no staff, adopt cloud directly
+if(!localSnap.staffList.length&&!localSnap.sessions.length&&!localSnap.shiftList.length){
+return deepClone(cloudSnap);
+}
+baseSnap=cloudSnap;
+}
+const ATT_KEYS=["status","doneDate","clockInTs","clockInExact","breakStartTs","breakMs","lastTime","activeMemo"];
+const PROF_KEYS=["name","role","pin","wage","wageHistory","targetMonthlyPay","reportTemplate","customTaskStamps","_stampsMigratedV85"];
+const bStaffList=deepClone(baseSnap.staffList||[]);
+const lStaffList=deepClone(localSnap.staffList||[]);
+const cStaffList=deepClone(cloudSnap.staffList||[]);
+normalizeYesterdayDoneOnList(bStaffList);
+normalizeYesterdayDoneOnList(lStaffList);
+normalizeYesterdayDoneOnList(cStaffList);
+const bSMap=new Map(bStaffList.map(s=>[String(s.id),s]));
+const lSMap=new Map(lStaffList.map(s=>[String(s.id),s]));
+const cSMap=new Map(cStaffList.map(s=>[String(s.id),s]));
+const mergedStaff=[];
+const today=getTodayISO();
+cStaffList.forEach(cs=>{
+const id=String(cs.id);
+const bs=bSMap.get(id),ls=lSMap.get(id);
+if(bs&&!ls)return; // explicitly deleted on this device
+if(!ls){mergedStaff.push(deepClone(cs));return;} // added on another device
+const merged=deepClone(cs);
+const localAttChanged=!bs||(objKeysSig(ls,ATT_KEYS)!==objKeysSig(bs,ATT_KEYS));
+if(localAttChanged){
+const stalePastClockIn=ls.clockInTs&&getIsoFromTs(ls.clockInTs)<today&&cs.status!=="working"&&cs.status!=="break";
+if(!stalePastClockIn){
+ATT_KEYS.forEach(k=>{merged[k]=deepClone(ls[k]);});
+}
+}
+const localProfChanged=!bs||(objKeysSig(ls,PROF_KEYS)!==objKeysSig(bs,PROF_KEYS));
+if(localProfChanged){
+PROF_KEYS.forEach(k=>{if(ls[k]!==undefined)merged[k]=deepClone(ls[k]);});
+}
+merged.fixRequests=mergeByIdThreeWay(bs?bs.fixRequests:[],ls.fixRequests||[],cs.fixRequests||[],null)
+.sort((a,b)=>(Number(b.id)||0)-(Number(a.id)||0));
+mergedStaff.push(merged);
+});
+lStaffList.forEach(ls=>{
+const id=String(ls.id);
+if(cSMap.has(id))return;
+const bs=bSMap.get(id);
+if(!bs||JSON.stringify(ls)!==JSON.stringify(bs)){
+const copy=deepClone(ls);
+delete copy._appConfig;
+mergedStaff.push(copy);
+}
+});
+const mergedSessions=mergeByIdThreeWay(
+baseSnap.sessions||[],
+localSnap.sessions||[],
+cloudSnap.sessions||[],
+(bs,ls,cs)=>{
+const m=deepClone(ls);
+if(!hasDailyReportContent(m.dailyReport)&&hasDailyReportContent(cs.dailyReport)){
+m.dailyReport=deepClone(cs.dailyReport);
+}
+return m;
+}
+).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||((Number(b.id)||0)-(Number(a.id)||0)));
+let mergedShifts=mergeByIdThreeWay(baseSnap.shiftList||[],localSnap.shiftList||[],cloudSnap.shiftList||[],null);
+// Deduplicate identical shift entries
+const seenShiftSig=new Set();
+mergedShifts=mergedShifts.filter(sh=>{
+const sig=`${sh.date}__${normStaffKey(sh.name)}__${sh.isOff?"OFF":`${sh.start}-${sh.end}`}__${sh.memo||""}`;
+if(seenShiftSig.has(sig))return false;
+seenShiftSig.add(sig);
+return true;
+});
+let mergedPin=cloudSnap.adminPin||localSnap.adminPin||"9999";
+if(baseSnap.adminPin&&normalizePin(localSnap.adminPin)!==normalizePin(baseSnap.adminPin)){
+mergedPin=normalizePin(localSnap.adminPin)||mergedPin;
+}
+const mergedCfg=deepClone(localSnap.appConfig||{});
+if(cloudSnap.appConfig&&typeof cloudSnap.appConfig==="object"){
+const bCfg=baseSnap.appConfig||{};
+Object.keys(cloudSnap.appConfig).forEach(k=>{
+const localCfgChanged=JSON.stringify(localSnap.appConfig?localSnap.appConfig[k]:undefined)!==JSON.stringify(bCfg[k]);
+if(!localCfgChanged){
+mergedCfg[k]=deepClone(cloudSnap.appConfig[k]);
+}
+});
+}
+return {
+staffList:mergedStaff,
+shiftList:mergedShifts,
+sessions:mergedSessions,
+adminPin:mergedPin,
+appConfig:mergedCfg
+};
+}
+function applyMergedSnapshotToGlobals(snap){
+if(!snap)return;
+staffList=deepClone(snap.staffList||[]);
+shiftList=deepClone(snap.shiftList||[]);
+sessions=deepClone(snap.sessions||[]);
+if(snap.adminPin)adminPin=normalizePin(snap.adminPin)||"9999";
+if(snap.appConfig)syncAppConfigFromData(snap.appConfig);
+normalizeAllPins();
+normalizeYesterdayDoneOnList(staffList);
 syncSessionPays();
-saveLocalCache();
-const enrichedEv=enrichNotifyEvent(notifyEvent);
-if(!GAS_URL)return {ok:true,officialLineSent:false};
-isSavingToCloud=true;
-setSyncPill("🔄 保存中...","syncing");
-embedAppConfigOnStaff();
-const payload=JSON.stringify({staffList,shiftList,sessions,adminPin,appConfig,notifyEvent:enrichedEv});
+}
+async function fetchCloudRawSnapshot(timeoutMs=9000){
+if(!GAS_URL)return null;
+const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+const tid=ctrl?setTimeout(()=>ctrl.abort(),timeoutMs):null;
 try{
-const res=await fetch(GAS_URL,{
-method:"POST",
-headers:{"Content-Type":"text/plain"},
-redirect:"follow",
-body:payload
-});
-if(!res.ok)throw new Error("HTTP "+res.status);
-let rJson=null;
-try{rJson=await res.json();}catch(parseErr){}
-if(rJson&&rJson.lineBotStatus){
-gasBackendVersion=rJson.gasVersion||"v8.3-official-line";
-gasLineBotStatus=rJson.lineBotStatus;
-updateLineHeaderPill();
-if(isAdminUnlocked)renderOfficialLineBotStatusUI();
-}
-setSyncPill("☁️ 同期済","synced");
-return {
-ok:true,
-officialLineSent:Boolean(rJson&&rJson.officialLineSent),
-pushError:(rJson&&rJson.pushError)||""
-};
-}catch(e){
-console.warn("GAS save primary error, retrying no-cors:",e);
-try{
-await fetch(GAS_URL,{
-method:"POST",
-mode:"no-cors",
-headers:{"Content-Type":"text/plain"},
-body:payload
-});
-setSyncPill("☁️ 同期済","synced");
-return {ok:true,officialLineSent:Boolean(gasLineBotStatus&&gasLineBotStatus.enabled)};
-}catch(e2){
-console.warn("GAS save error:",e2);
-setSyncPill("⚠️ 保存失敗","err");
-showBanner("クラウド保存エラー","スプレッドシートへの保存に失敗しました。通信環境とGAS設定を確認してください。",true);
-return false;
-}
-}finally{
-isSavingToCloud=false;
-}
-}
-let cloudSyncPromise=null;
-function syncFromCloud(showResultBanner=false){
-if(!GAS_URL){setSyncPill("📱 ローカル","");return Promise.resolve();}
-if(isSavingToCloud)return Promise.resolve();
-const seqAtStart=mutationSeq;
-setSyncPill("🔄 読込中...","syncing");
-const urlWithNoCache=GAS_URL+(GAS_URL.includes("?")?"&":"?")+"t="+Date.now();
-cloudSyncPromise=(async()=>{
-try{
-const res=await fetch(urlWithNoCache,{method:"GET",cache:"no-store",redirect:"follow"});
+const urlWithNoCache=GAS_URL+(GAS_URL.includes("?")?"&":"?")+"t="+Date.now()+"_"+Math.random().toString(36).slice(2,6);
+const res=await fetch(urlWithNoCache,{method:"GET",cache:"no-store",redirect:"follow",signal:ctrl?ctrl.signal:undefined});
 if(!res.ok)throw new Error("HTTP "+res.status);
 const data=await res.json();
 if(data&&data.lineBotStatus){
@@ -2485,28 +2701,233 @@ gasLineBotStatus=data.lineBotStatus;
 updateLineHeaderPill();
 if(isAdminUnlocked)renderOfficialLineBotStatusUI();
 }
-if(seqAtStart!==mutationSeq||isSavingToCloud){
+lastCloudSyncTs=Date.now();
+return data;
+}finally{
+if(tid)clearTimeout(tid);
+}
+}
+async function postPayloadToGasOnce(payload,timeoutMs=15000){
+const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+const tid=ctrl?setTimeout(()=>ctrl.abort(),timeoutMs):null;
+try{
+const res=await fetch(GAS_URL,{
+method:"POST",
+headers:{"Content-Type":"text/plain"},
+redirect:"follow",
+keepalive:payload.length<60000,
+signal:ctrl?ctrl.signal:undefined,
+body:payload
+});
+if(!res.ok)throw new Error("HTTP "+res.status);
+let rJson=null;
+try{rJson=await res.json();}catch(parseErr){}
+if(rJson&&rJson.ok===false)throw new Error(rJson.error||"GAS returned ok:false");
+return {ok:true,rJson};
+}finally{
+if(tid)clearTimeout(tid);
+}
+}
+function enrichNotifyEvent(ev){
+if(!ev||!ev.message)return null;
+return {
+...ev,
+eventId:ev.eventId||`${Date.now()}_${Math.random().toString(36).slice(2,8)}`,
+sourceContext:ev.sourceContext||currentLiffContextType||"browser"
+};
+}
+function schedulePostSaveVerify(verifyFn,seqAtSave){
+if(typeof verifyFn!=="function"||!GAS_URL)return;
+setTimeout(async()=>{
+if(isSavingToCloud||mutationSeq!==seqAtSave)return;
+try{
+const latestRaw=await fetchCloudRawSnapshot(7500);
+if(!latestRaw||latestRaw.empty||isSavingToCloud||mutationSeq!==seqAtSave)return;
+const cloudSnap=extractNormalizedCloudSnapshot(latestRaw);
+if(!cloudSnap)return;
+if(!verifyFn(cloudSnap)){
+console.warn("Detected simultaneous punch overwrite on cloud; auto-merging and healing...");
+const healed=threeWayMergeState(null,captureCurrentSnapshot(),cloudSnap);
+// Ensure our current local snapshot wins on top of cloud's concurrent changes
+const localNow=captureCurrentSnapshot();
+const reMerged=threeWayMergeState(cloudBaseline,localNow,cloudSnap);
+// Re-apply any local item that failed verifyFn
+localNow.staffList.forEach(ls=>{
+const idx=reMerged.staffList.findIndex(x=>String(x.id)===String(ls.id));
+if(idx>=0&&JSON.stringify(ls)!==JSON.stringify(cloudSnap.staffList.find(x=>String(x.id)===String(ls.id)))){
+reMerged.staffList[idx]=deepClone(ls);
+}
+});
+localNow.sessions.forEach(ls=>{
+if(!reMerged.sessions.some(x=>String(x.id)===String(ls.id)))reMerged.sessions.unshift(deepClone(ls));
+});
+applyMergedSnapshotToGlobals(reMerged);
+renderAll();
+await saveAll(null,null);
+}else{
+// Adopt any concurrent changes from other staff cleanly
+const merged=threeWayMergeState(cloudBaseline,captureCurrentSnapshot(),cloudSnap);
+applyMergedSnapshotToGlobals(merged);
+saveCloudBaselineSnapshot();
+saveLocalCache();
+renderAll();
+}
+}catch(e){}
+},1400);
+}
+function saveAll(notifyEvent=null,verifyFn=null){
+mutationSeq++;
+const mySeq=mutationSeq;
+lastLocalSaveTs=Date.now();
+try{lSet(KEY_UNSAVED_FLAG,"1");}catch(e){}
+syncSessionPays();
+saveLocalCache();
+const enrichedEv=enrichNotifyEvent(notifyEvent);
+const runSaveTask=async()=>{
+if(!GAS_URL){
+saveCloudBaselineSnapshot();
+return {ok:true,officialLineSent:false};
+}
+isSavingToCloud=true;
+setSyncPill("🔄 保存中...","syncing");
+try{
+// Step 1: Pull latest cloud state right before POST and 3-way merge so we NEVER overwrite another device's punch!
+if(!isWipingAllData){
+try{
+const preRaw=await fetchCloudRawSnapshot(6500);
+if(preRaw&&!preRaw.empty){
+const cloudSnap=extractNormalizedCloudSnapshot(preRaw);
+if(cloudSnap){
+const merged=threeWayMergeState(cloudBaseline,captureCurrentSnapshot(),cloudSnap);
+applyMergedSnapshotToGlobals(merged);
+saveLocalCache();
+renderAll();
+}
+}
+}catch(preErr){
+console.warn("Pre-save cloud pull skipped:",preErr);
+}
+}
+const buildPayload=()=>{
+syncSessionPays();
+embedAppConfigOnStaff();
+return JSON.stringify({staffList,shiftList,sessions,adminPin,appConfig,notifyEvent:enrichedEv});
+};
+let postRes=null;
+try{
+postRes=await postPayloadToGasOnce(buildPayload(),15000);
+}catch(err1){
+console.warn("GAS save attempt 1 failed, retrying:",err1);
+await new Promise(r=>setTimeout(r,750));
+if(!isWipingAllData){
+try{
+const retryRaw=await fetchCloudRawSnapshot(6500);
+if(retryRaw&&!retryRaw.empty){
+const cSnap2=extractNormalizedCloudSnapshot(retryRaw);
+if(cSnap2){
+applyMergedSnapshotToGlobals(threeWayMergeState(cloudBaseline,captureCurrentSnapshot(),cSnap2));
+saveLocalCache();
+renderAll();
+}
+}
+}catch(e){}
+}
+try{
+postRes=await postPayloadToGasOnce(buildPayload(),15000);
+}catch(err2){
+console.warn("GAS save attempt 2 failed, trying no-cors + GET verify:",err2);
+try{
+const fallbackBody=buildPayload();
+await fetch(GAS_URL,{
+method:"POST",
+mode:"no-cors",
+headers:{"Content-Type":"text/plain"},
+keepalive:fallbackBody.length<60000,
+body:fallbackBody
+});
+await new Promise(r=>setTimeout(r,850));
+const checkRaw=await fetchCloudRawSnapshot(8500);
+const checkSnap=extractNormalizedCloudSnapshot(checkRaw);
+const verified=typeof verifyFn==="function"?Boolean(checkSnap&&verifyFn(checkSnap)):Boolean(checkRaw&&!checkRaw.empty);
+if(!verified)throw new Error("Post-no-cors verification failed");
+postRes={ok:true,rJson:null};
+}catch(err3){
+console.warn("GAS save final error:",err3);
+setSyncPill("⚠️ 未同期(タップ再送)","err");
+showBanner("クラウド保存エラー","スプレッドシートへの保存に失敗しました。電波状況を確認してください。",true);
+return false;
+}
+}
+}
+const rJson=postRes?postRes.rJson:null;
+if(rJson&&rJson.lineBotStatus){
+gasBackendVersion=rJson.gasVersion||"v8.3-official-line";
+gasLineBotStatus=rJson.lineBotStatus;
+updateLineHeaderPill();
+if(isAdminUnlocked)renderOfficialLineBotStatusUI();
+}
+isWipingAllData=false;
+saveCloudBaselineSnapshot();
+saveLocalCache();
 setSyncPill("☁️ 同期済","synced");
-return;
+if(verifyFn)schedulePostSaveVerify(verifyFn,mySeq);
+return {
+ok:true,
+officialLineSent:Boolean(rJson&&rJson.officialLineSent),
+pushError:(rJson&&rJson.pushError)||""
+};
+}finally{
+isSavingToCloud=false;
+}
+};
+const taskPromise=saveQueueChain.then(runSaveTask,runSaveTask);
+saveQueueChain=taskPromise.catch(()=>{});
+return taskPromise;
+}
+let cloudSyncPromise=null;
+function syncFromCloud(showResultBanner=false,forceBeforePunch=false){
+if(!GAS_URL){setSyncPill("📱 ローカル","");return Promise.resolve(true);}
+if(isSavingToCloud&&!forceBeforePunch)return saveQueueChain;
+if(!forceBeforePunch&&lGet(KEY_UNSAVED_FLAG)==="1"&&(staffList.length>0||sessions.length>0)){
+// Push unsaved local changes via 3-way merge instead of clobbering them!
+return saveAll(null,null);
+}
+const seqAtStart=mutationSeq;
+setSyncPill("🔄 同期中...","syncing");
+cloudSyncPromise=(async()=>{
+try{
+if(isSavingToCloud)await saveQueueChain;
+const data=await fetchCloudRawSnapshot(forceBeforePunch?5500:10000);
+if(!forceBeforePunch&&(seqAtStart!==mutationSeq||isSavingToCloud)){
+setSyncPill("☁️ 同期済","synced");
+return true;
 }
 if(data&&!data.empty){
-if(Array.isArray(data.staffList))staffList=data.staffList;
-if(Array.isArray(data.shiftList))shiftList=data.shiftList;
-if(Array.isArray(data.sessions))sessions=data.sessions;
-if(data.adminPin!==undefined&&data.adminPin!==null&&String(data.adminPin).trim()!=="")adminPin=data.adminPin;
-syncAppConfigFromData(data.appConfig);
-normalizeAllPins();
-checkMidnightDoneReset();syncSessionPays();saveLocalCache();renderAll();
+const cloudSnap=extractNormalizedCloudSnapshot(data);
+if(cloudSnap){
+const hasUnsaved=lGet(KEY_UNSAVED_FLAG)==="1";
+const nextSnap=hasUnsaved
+?threeWayMergeState(cloudBaseline,captureCurrentSnapshot(),cloudSnap)
+:cloudSnap;
+applyMergedSnapshotToGlobals(nextSnap);
+if(!hasUnsaved)saveCloudBaselineSnapshot();
+saveLocalCache();
+renderAll();
+}
 setSyncPill("☁️ 同期済","synced");
-if(showResultBanner)showBanner("クラウド読込完了",`スタッフ ${staffList.length}名 ／ 履歴 ${sessions.length}件 ／ シフト ${shiftList.length}件`);
+if(showResultBanner)showBanner("クラウド最新同期完了",`スタッフ ${staffList.length}名 ／ 履歴 ${sessions.length}件 ／ シフト ${shiftList.length}件`);
+return true;
 }else{
+if(!cloudBaseline)saveCloudBaselineSnapshot();
 setSyncPill("☁️ 同期済","synced");
 if(showResultBanner)showBanner("同期確認",`クラウド上のデータが空です（端末内スタッフ：${staffList.length}名）`);
+return true;
 }
 }catch(e){
 console.warn("GAS load error:",e);
-setSyncPill("⚠️ 読込失敗","err");
+setSyncPill("⚠️ 読込失敗(タップ再試行)","err");
 if(showResultBanner)showBanner("読込エラー","スプレッドシートからのデータ取得に失敗しました。",true);
+return false;
 }
 })();
 return cloudSyncPromise;
@@ -2614,7 +3035,8 @@ return `${rHeader}\n\n━━━━━━━━━━━━━━\n📝 在宅業
 const durLabel=appConfig.paidBreak!==false?"勤務":"実働";
 const brSeg=formatLineBreakSegment(effBreak);
 const nextShiftLine=getNextShiftDateLine(sess.staffName,sess.date||getTodayISO(),sess.outTime||"");
-const baseClockOut=`🌙【退勤通知】\n${sess.staffName} さんが ${sess.outTime} に退勤しました。\n（${sess.inTime}〜${sess.outTime} ／ ${durLabel} ${hrs}h${brSeg}）\n${nextShiftLine}`;
+const rescueLine=sess.isRescueClockOut?`\n（※出勤未記録のため退勤時に出勤時刻 ${sess.inTime} を本人入力）`:"";
+const baseClockOut=`🌙【退勤通知】\n${sess.staffName} さんが ${sess.outTime} に退勤しました。\n（${sess.inTime}〜${sess.outTime} ／ ${durLabel} ${hrs}h${brSeg}）${rescueLine}\n${nextShiftLine}`;
 if(!hasDailyReportContent(sess.dailyReport)){
 return baseClockOut;
 }
@@ -3062,9 +3484,20 @@ return;
 if(!validateRequiredReportFields("dr")){
 return;
 }
+saveReportDraftLocal("dr");
 const submitBtn=document.getElementById("drSubmitBtn");
+const skipBtn=document.getElementById("drSkipBtn");
+const topCloseBtn=document.getElementById("drTopCloseBtn");
+const errBox=document.getElementById("drValidationError");
+const prevBtnHtml=submitBtn.innerHTML;
 submitBtn.disabled=true;
+if(skipBtn)skipBtn.disabled=true;
+if(topCloseBtn)topCloseBtn.disabled=true;
+submitBtn.innerHTML="⏳ スプレッドシートへ保存中...（画面を閉じないでください）";
+if(errBox)errBox.classList.add("is-hidden");
+
 const draft=getDraftDailyReportFromInputs();
+const prevDailyReport=deepClone(sess.dailyReport);
 sess.dailyReport={
 task:draft.task,
 summary:draft.summary,
@@ -3075,8 +3508,11 @@ updatedAt:draft.updatedAt
 const wasLive=isLiveClockOutReport;
 const meta=pendingClockOutMeta;
 const shouldResend=!wasLive&&document.getElementById("drResendLineCheck").checked;
-if(wasLive&&pendingLiveClockOutDraft){
 const st=staffList.find(x=>x.id===sess.staffId||x.name===sess.staffName);
+const prevStaffSnap=st?deepClone(st):null;
+const committedLive=Boolean(wasLive&&pendingLiveClockOutDraft);
+if(committedLive){
+sessions=sessions.filter(x=>String(x.id)!==String(sess.id));
 sessions.unshift(sess);
 if(st){
 st.status="done";
@@ -3087,39 +3523,72 @@ st.breakStartTs=null;
 st.breakMs=0;
 st.lastTime=sess.outTime;
 st.activeMemo="";
-clearReportDraftLocal("dr",st.id);
 }
 }
 const fullText=buildSessionReportShareText(sess);
-document.getElementById("dailyReportModal").classList.remove("open");
-submitBtn.disabled=false;
-activeReportSessionId=null;isLiveClockOutReport=false;pendingClockOutMeta=null;pendingLiveClockOutDraft=null;
-syncBodyScrollLock();
-renderAll();
-if(wasLive&&meta){
-showPunchResult("out","🌙","退勤＆日報完了！",sess.staffName,sess.outTime,meta.popDetail+"<br><span style='color:#6ee7b7;font-size:12px'>📝 業務日報を登録しました</span>");
-}
-showBanner(wasLive?"退勤＆日報保存":"日報保存完了",`${sess.staffName} さんの日報を保存中...`);
 const editNotifyText=wasLive
 ?fullText
 :`📝【業務日報の登録・更新】\n${sess.staffName} さんの業務日報（${sess.date} ${formatSessionTimeRangeLabel(sess)}）が保存されました。\n\n━━━━━━━━━━━━━━\n📝 業務日報内容\n━━━━━━━━━━━━━━\n\n${formatDailyReportBlock(sess.dailyReport)}`;
-const saveRes=await withTimeout(saveAll({
+
+const saveRes=await saveAll(
+{
 type:wasLive?"clockout":"daily_report_update",
 staffName:sess.staffName,
 time:sess.outTime,
 eventId:wasLive?`clockout_final_${sess.id}`:`dr_edit_${sess.id}_${Date.now()}`,
 message:editNotifyText
-}));
+},
+(cloudSnap)=>Array.isArray(cloudSnap.sessions)&&cloudSnap.sessions.some(x=>String(x.id)===String(sess.id)&&hasDailyReportContent(x.dailyReport))
+);
+
+if(skipBtn)skipBtn.disabled=false;
+if(topCloseBtn)topCloseBtn.disabled=false;
+
+if(!saveRes||!saveRes.ok){
+// Roll back uncommitted live session so state stays 100% consistent and keep typed report open for retry!
+if(committedLive){
+sessions=sessions.filter(x=>String(x.id)!==String(sess.id));
+const stNow=staffList.find(x=>x.id===sess.staffId||x.name===sess.staffName);
+if(stNow&&prevStaffSnap)Object.assign(stNow,prevStaffSnap);
+}else{
+sess.dailyReport=prevDailyReport;
+}
+saveLocalCache();
+renderAll();
+submitBtn.disabled=false;
+submitBtn.innerHTML="🔄 もう一度送信する（クラウド保存リトライ）";
+if(errBox){
+errBox.textContent="⚠️ 通信エラーのためスプレッドシートへ保存できませんでした（LINE通知もまだ送信していません）。入力した日報は消えていませんので、電波の良い場所でもう一度ボタンを押してください。";
+errBox.classList.remove("is-hidden");
+}
+playFeedbackSound("warn");
+return;
+}
+
+if(st)clearReportDraftLocal("dr",st.id);
+const savedStaffNow=staffList.find(x=>x.id===sess.staffId||x.name===sess.staffName);
+if(committedLive&&savedStaffNow&&savedStaffNow.status!=="done"){
+savedStaffNow.status="done";savedStaffNow.doneDate=getTodayISO();savedStaffNow.clockInTs=null;savedStaffNow.lastTime=sess.outTime;
+saveLocalCache();
+}
+document.getElementById("dailyReportModal").classList.remove("open");
+submitBtn.disabled=false;
+submitBtn.innerHTML=prevBtnHtml;
+activeReportSessionId=null;isLiveClockOutReport=false;pendingClockOutMeta=null;pendingLiveClockOutDraft=null;
+syncBodyScrollLock();
+renderAll();
+
 const officialOk=Boolean(saveRes&&saveRes.officialLineSent);
 let sentToLine=officialOk;
 if(wasLive||shouldResend){
-const chatOk=Boolean(await withTimeout(sendFreeLineNotification("clockout",wasLive?fullText:editNotifyText,officialOk)));
+const chatOk=Boolean(await withTimeout(sendFreeLineNotification("clockout",wasLive?fullText:editNotifyText,officialOk),5500));
 sentToLine=sentToLine||chatOk;
 }
 if(wasLive&&meta){
-showBanner("退勤＆日報完了",sentToLine?`${meta.msg}（💬LINE通知送信済）`:`${meta.msg}（📝日報保存済）`);
+showPunchResult("out","🌙","退勤＆日報完了！",sess.staffName,sess.outTime,meta.popDetail+"<br><span style='color:#6ee7b7;font-size:12px'>☁️ クラウド保存・📝業務日報登録 完了</span>");
+showBanner("退勤＆日報完了",sentToLine?`${meta.msg}（☁️保存＆💬LINE通知済）`:`${meta.msg}（☁️日報保存済）`);
 }else{
-showBanner("日報保存完了",sentToLine?`${sess.staffName} さんの日報を保存し、公式LINEへ通知しました`:`${sess.staffName} さんの業務日報を保存しました`);
+showBanner("日報保存完了",sentToLine?`${sess.staffName} さんの日報を保存し、LINEへ通知しました`:`${sess.staffName} さんの業務日報を保存しました`);
 }
 }
 function cancelOrCloseDailyReport(){
@@ -3366,8 +3835,14 @@ if(!st)return;
 if(!validateRequiredReportFields("rw")){
 return;
 }
+saveReportDraftLocal("rw");
 const submitBtn=document.getElementById("rwSubmitBtn");
+const errBox=document.getElementById("rwValidationError");
+const prevBtnHtml=submitBtn.innerHTML;
 submitBtn.disabled=true;
+submitBtn.innerHTML="⏳ スプレッドシートへ保存中...（画面を閉じないでください）";
+if(errBox)errBox.classList.add("is-hidden");
+
 const newSess=buildRemoteTempSession(st);
 const sendLine=document.getElementById("rwSendLineCheck").checked;
 const shareText=buildSessionReportShareText(newSess);
@@ -3394,24 +3869,52 @@ createdAt:`${getTodayISO()} ${formatHMFromDate(new Date())}`
 delete newSess.pendingApproval;
 sessions.unshift(newSess);
 }
+
+const saveRes=await saveAll(
+{type:"remote_report",staffName:st.name,time:formatHMFromDate(new Date()),message:shareText},
+(cloudSnap)=>needApp
+  ?Boolean((cloudSnap.staffList||[]).some(cs=>Array.isArray(cs.fixRequests)&&cs.fixRequests.some(r=>String(r.id)===String(newSess.id))))
+  :Boolean((cloudSnap.sessions||[]).some(cs=>String(cs.id)===String(newSess.id)))
+);
+
+if(!saveRes||!saveRes.ok){
+if(needApp){
+const stCur=staffList.find(s=>s.id===st.id);
+if(stCur&&Array.isArray(stCur.fixRequests))stCur.fixRequests=stCur.fixRequests.filter(r=>String(r.id)!==String(newSess.id));
+}else{
+sessions=sessions.filter(x=>String(x.id)!==String(newSess.id));
+}
+saveLocalCache();
+renderAll();
+submitBtn.disabled=false;
+submitBtn.innerHTML="🔄 もう一度送信する（クラウド保存リトライ）";
+if(errBox){
+errBox.textContent="⚠️ 通信エラーのためスプレッドシートへ保存できませんでした（LINE通知も未送信です）。入力内容は消えていませんので、電波の良い場所でもう一度ボタンを押してください。";
+errBox.classList.remove("is-hidden");
+}
+playFeedbackSound("warn");
+return;
+}
+
 clearReportDraftLocal("rw",st.id);
 document.getElementById("remoteReportModal").classList.remove("open");
 syncBodyScrollLock();
 submitBtn.disabled=false;
+submitBtn.innerHTML=prevBtnHtml;
 renderAll();
+
+const officialOk=Boolean(saveRes&&saveRes.officialLineSent);
+let sentToLine=officialOk;
+if(sendLine){
+const chatOk=Boolean(await withTimeout(sendFreeLineNotification("clockout",shareText,officialOk),5500));
+sentToLine=sentToLine||chatOk;
+}
 const popSummary=newSess.isReportOnly
 ?`<strong>在宅・時間外業務報告</strong> を記録しました。<br>（時間・給料計上なし）`
 :(needApp
 ?`<strong>在宅業務（${formatMinJP(newSess.workMin)}）</strong> を申請しました！<br>（管理者承認後に給料明細へ反映されます）`
 :`<strong>在宅業務（${(newSess.workMin/60).toFixed(2)}h ／ ¥${newSess.pay.toLocaleString()}）</strong> を記録しました！`);
 showPunchResult("in","🏠",needApp?"在宅業務 申請完了！":"在宅業務 報告完了！",st.name,newSess.isReportOnly?"報告のみ":`${(newSess.workMin/60).toFixed(2)}h`,popSummary);
-const saveRes=await withTimeout(saveAll({type:"remote_report",staffName:st.name,time:formatHMFromDate(new Date()),message:shareText}));
-const officialOk=Boolean(saveRes&&saveRes.officialLineSent);
-let sentToLine=officialOk;
-if(sendLine){
-const chatOk=Boolean(await withTimeout(sendFreeLineNotification("clockout",shareText,officialOk)));
-sentToLine=sentToLine||chatOk;
-}
 showBanner(
 needApp?"在宅業務を申請完了":"在宅業務を報告完了",
 sentToLine?`${st.name} さんの在宅業務報告を保存し、LINEトークへ送信しました✨`:`${st.name} さんの在宅業務報告を保存しました✨`
@@ -5376,46 +5879,249 @@ if(v==="mypage")renderMyPage();if(v==="admin"){loadNotifyPrefsUI();renderAdmin()
 }
 function requestAdminAccess(){isAdminUnlocked?switchView("admin"):openPinModal("admin");}
 function logoutAdmin(){isAdminUnlocked=false;switchView("staff");showBanner("ロック完了","マスター管理画面をロックしました");}
+let activeRescueStaffId=null,activeRescueOutExact="",activeRescueMatchedShift=null;
+function openRescueClockOutModal(st,punchNow){
+if(!st)return;
+activeRescueStaffId=st.id;
+const today=getTodayISO();
+const outHM=formatHMFromDate(punchNow);
+activeRescueOutExact=formatHMSFromDate(punchNow);
+document.getElementById("rescueError").textContent="";
+document.getElementById("rescueInDate").value=today;
+document.getElementById("rescueOutTime").value=outHM;
+document.getElementById("rescueBreakMin").value="0";
+
+const doneBox=document.getElementById("rescueAlreadyDoneBox");
+const doneTxt=document.getElementById("rescueAlreadyDoneText");
+if(st.status==="done"&&st.doneDate===today){
+doneBox.classList.remove("is-hidden");
+doneTxt.innerHTML=`✅ <strong>${escHtml(st.name)} さん</strong>は本日 <strong>${escHtml(st.lastTime||"先ほど")}</strong> に退勤済みです。<br><span style="font-weight:500;font-size:11.5px">※もし本日2回目の出勤打刻を忘れていた場合は、下で2回目の出勤時刻を指定して退勤・日報へ進めます。</span>`;
+document.getElementById("rescueModalBadge").textContent="🌙 退勤済みの確認・再出勤補完";
+document.getElementById("rescueModalTitle").textContent=`${st.name} さん（本日退勤済）`;
+document.getElementById("rescueModalSub").textContent="誤って押した場合は上の「退勤済みなのでこのまま閉じる」をタップしてください。";
+}else{
+doneBox.classList.add("is-hidden");
+document.getElementById("rescueModalBadge").textContent="🌙 出勤未記録の補完・退勤";
+document.getElementById("rescueModalTitle").textContent=`${st.name} さんの出勤時刻を指定`;
+document.getElementById("rescueModalSub").textContent="本日の出勤打刻が記録されていないため、実際の出勤時刻を下で確認・入力してください。このまま退勤打刻と業務日報へ進めます✨";
+}
+
+const sh=shiftList.find(x=>x.date===today&&normStaffKey(x.name)===normStaffKey(st.name)&&!x.isOff&&x.start);
+activeRescueMatchedShift=sh||null;
+const shWrap=document.getElementById("rescueShiftHelper");
+if(sh){
+shWrap.classList.remove("is-hidden");
+document.getElementById("rescueShiftBtn").textContent=`📅 本日のシフト開始時刻（${sh.start}）をセット`;
+document.getElementById("rescueInTime").value=sh.start<outHM?sh.start:"09:00";
+}else{
+shWrap.classList.add("is-hidden");
+const fallbackH=Math.max(0,punchNow.getHours()-5);
+document.getElementById("rescueInTime").value=`${String(fallbackH).padStart(2,"0")}:00`;
+}
+onRescueDateOrTimeChange();
+document.getElementById("rescueClockOutModal").classList.add("open");
+syncBodyScrollLock();
+}
+function closeRescueClockOutModal(){
+const el=document.getElementById("rescueClockOutModal");
+if(el)el.classList.remove("open");
+activeRescueStaffId=null;
+syncBodyScrollLock();
+}
+function applyRescueShiftStart(){
+if(activeRescueMatchedShift&&activeRescueMatchedShift.start){
+document.getElementById("rescueInTime").value=activeRescueMatchedShift.start;
+onRescueDateOrTimeChange();
+}
+}
+function setRescueQuickIn(hm){
+document.getElementById("rescueInTime").value=hm;
+onRescueDateOrTimeChange();
+}
+function shiftRescueInMinutes(delta){
+const cur=document.getElementById("rescueInTime").value||"12:00";
+const [h,m]=cur.split(":").map(Number);
+let total=(h*60+m+delta)%1440;
+if(total<0)total+=1440;
+document.getElementById("rescueInTime").value=`${String(Math.floor(total/60)).padStart(2,"0")}:${String(total%60).padStart(2,"0")}`;
+onRescueDateOrTimeChange();
+}
+function onRescueDateOrTimeChange(){
+const st=staffList.find(s=>s.id===activeRescueStaffId);
+const box=document.getElementById("rescueCalcPreview");
+const errEl=document.getElementById("rescueError");
+if(!st||!box)return;
+errEl.textContent="";
+const inDate=document.getElementById("rescueInDate").value||getTodayISO();
+const inTime=document.getElementById("rescueInTime").value;
+const outTime=document.getElementById("rescueOutTime").value;
+const inputBr=Math.max(0,parseInt(document.getElementById("rescueBreakMin").value,10)||0);
+if(!inTime||!outTime){
+box.innerHTML="出勤時刻と退勤時刻を入力してください。";
+return;
+}
+const today=getTodayISO();
+const inMs=new Date(`${inDate}T${inTime}:00`).getTime();
+const outMs=new Date(`${today}T${outTime}:00`).getTime();
+if(Number.isNaN(inMs)||Number.isNaN(outMs)||outMs<=inMs){
+box.innerHTML=`<span style="color:#fca5a5;font-weight:700">⚠️ 出勤時刻（${inTime}）は退勤時刻（${outTime}）より前の時刻にしてください</span>`;
+return;
+}
+const totalDutyMin=Math.max(1,Math.round((outMs-inMs)/60000));
+const effBreak=getEffectiveBreakMin(totalDutyMin,inputBr);
+const wMin=appConfig.paidBreak!==false?totalDutyMin:Math.max(1,totalDutyMin-effBreak);
+const durLabel=appConfig.paidBreak!==false?"勤務":"実働";
+const wage=getEffectiveWageForDate(st,inDate);
+const pay=Math.round((wMin/60)*wage);
+const brNote=effBreak>0?`（休憩 ${effBreak}分${appConfig.paidBreak!==false?"・有給":"・控除"}）`:"";
+box.innerHTML=`🕒 <strong>${inDate.slice(5).replace("-","/")} ${inTime} 〜 ${outTime}</strong>${brNote}<br>${durLabel} <strong style="color:#67e8f9">${(wMin/60).toFixed(2)}h [${formatMinJP(wMin)}]</strong> × 時給¥${wage.toLocaleString()} ＝ <strong style="color:#6ee7b7">¥${pay.toLocaleString()}</strong>`;
+}
+async function proceedRescueClockOut(){
+const st=staffList.find(s=>s.id===activeRescueStaffId);
+const errEl=document.getElementById("rescueError");
+if(!st)return;
+const today=getTodayISO();
+const inDate=document.getElementById("rescueInDate").value||today;
+const inTime=document.getElementById("rescueInTime").value;
+const outTime=document.getElementById("rescueOutTime").value;
+const inputBr=Math.max(0,parseInt(document.getElementById("rescueBreakMin").value,10)||0);
+if(!inTime||!outTime){errEl.textContent="出勤時刻と退勤時刻を入力してください";return;}
+const inMs=new Date(`${inDate}T${inTime}:00`).getTime();
+const outMs=new Date(`${today}T${outTime}:00`).getTime();
+if(Number.isNaN(inMs)||Number.isNaN(outMs)||outMs<=inMs){
+errEl.textContent=`出勤時刻は退勤時刻（${outTime}）より前の時刻を指定してください`;
+playFeedbackSound("warn");
+return;
+}
+const totalDutyMin=Math.max(1,Math.round((outMs-inMs)/60000));
+if(totalDutyMin>1080){
+errEl.textContent="勤務時間が18時間を超えています。出勤日と時刻をご確認ください";
+playFeedbackSound("warn");
+return;
+}
+const effBreakMin=getEffectiveBreakMin(totalDutyMin,inputBr);
+const wMin=appConfig.paidBreak!==false?totalDutyMin:Math.max(1,totalDutyMin-effBreakMin);
+const durLabel=appConfig.paidBreak!==false?"勤務":"実働";
+const shiftNum=sessions.filter(x=>x.date===inDate&&(x.staffId===st.id||x.staffName===st.name)).length+1;
+const memoParts=[`出勤未記録補完（退勤時 ${inTime} 本人入力）`];
+if(shiftNum>1)memoParts.unshift(`本日${shiftNum}枠目`);
+const wgForSession=getEffectiveWageForDate(st,inDate);
+const payForSession=Math.round((wMin/60)*wgForSession);
+const newSessionId=Date.now();
+const outExact=activeRescueOutExact||`${outTime}:00`;
+const newSessObj={
+id:newSessionId,date:inDate,staffId:st.id,staffName:st.name,
+inTime,inTimeExact:`${inTime}:00(退勤時補完)`,outTime,outTimeExact:outExact,
+isRescueClockOut:true,
+totalMin:totalDutyMin,workMin:wMin,breakMin:effBreakMin,recordedBreakMin:inputBr,
+wageUsed:wgForSession,pay:payForSession,
+memo:memoParts.join(" / "),
+dailyReport:null
+};
+const popBreakNote=(effBreakMin>0&&(appConfig.breakDisplayMode||"legal_show")!=="hide_all")
+?` ／ 休憩 ${effBreakMin}分${appConfig.paidBreak!==false?"(有給)":""}`
+:"";
+const nextLineForPop=getNextShiftDateLine(st.name,inDate,outTime);
+const msg=`${st.name} さんお疲れさまでした！（${durLabel}${(wMin/60).toFixed(2)}h / 概算¥${payForSession.toLocaleString()}）`;
+const popDetail=`お疲れさまでした！<strong>退勤登録</strong> が完了しました。<br>（${inTime}〜<strong>${outTime}</strong> ／ ${durLabel} <strong>${(wMin/60).toFixed(2)}h</strong>${popBreakNote} ／ 概算 <strong>¥${payForSession.toLocaleString()}</strong>）<br><span style="font-size:12px;color:#7dd3fc">📅 ${escHtml(nextLineForPop)}</span>`;
+
+closeRescueClockOutModal();
+if(notifyPrefs.showDailyReport!==false){
+playFeedbackSound("break");
+showBanner("業務日報の入力（必須）",`出勤 ${inTime} 〜 退勤 ${outTime} でセットしました。必須2項目を入力して送信すると退勤完了になります✨`);
+openDailyReportModal(newSessionId,true,{msg,popDetail},newSessObj);
+return;
+}
+const prevStaffSnap=deepClone(st);
+sessions.unshift(newSessObj);
+st.status="done";st.doneDate=today;st.clockInTs=null;st.clockInExact="";st.breakStartTs=null;st.breakMs=0;st.lastTime=outTime;st.activeMemo="";
+const lineText=buildSessionReportShareText(newSessObj);
+renderAll();
+showPunchResult("out","🔄","クラウド記録中...",st.name,outTime,"スプレッドシートへ退勤データを保存しています...<br><span style='color:#fcd34d;font-size:12px'>⚠️ 完了するまで画面を閉じないでください</span>",true);
+const saveRes=await saveAll(
+{type:"clockout",staffName:st.name,time:outTime,message:lineText},
+(cloudSnap)=>Array.isArray(cloudSnap.sessions)&&cloudSnap.sessions.some(x=>String(x.id)===String(newSessionId))
+);
+if(!saveRes||!saveRes.ok){
+sessions=sessions.filter(x=>String(x.id)!==String(newSessionId));
+const stNow=staffList.find(x=>x.id===st.id);
+if(stNow)Object.assign(stNow,prevStaffSnap);
+saveLocalCache();renderAll();
+document.getElementById("punchResultOverlay").dataset.saving="0";
+showPunchResult("warn","⚠️","通信エラー（未記録）",st.name,outTime,"電波状況によりスプレッドシートへ保存できなかったため、<strong>退勤は完了していません（LINE通知も未送信です）</strong>。<br>電波の良い場所でもう一度お試しください。",false,6500);
+return;
+}
+const officialOk=Boolean(saveRes.officialLineSent);
+const sentToLine=await withTimeout(sendFreeLineNotification("clockout",lineText,officialOk),5500);
+showPunchResult("out","🌙","退勤完了！",st.name,outTime,popDetail+"<br><span style='color:#6ee7b7;font-size:12px'>☁️ クラウド保存 完了</span>",false);
+showBanner("退勤完了！",sentToLine?`${msg}（☁️保存＆💬LINE通知済）`:msg);
+}
+
+function setPinStatusText(txt,isInfo=false){
+const el=document.getElementById("pinError");
+if(!el)return;
+el.style.color=isInfo?"#67e8f9":"#f87171";
+el.textContent=txt;
+}
 function openPinModal(t){
 activeAction=ACTION_CONFIG[t]?t:"clockin";const c=ACTION_CONFIG[activeAction],b=document.getElementById("pinModalBadge");
 b.textContent=c.label;b.style.background=c.badgeBg;b.style.color=c.badgeColor;
 document.getElementById("pinModalTitle").textContent=c.title;document.getElementById("pinHintText").textContent=c.hint;
-enteredPin="";isVerifyingPin=false;document.getElementById("pinError").textContent="";updatePinDots();document.getElementById("pinModal").classList.add("open");
+enteredPin="";isVerifyingPin=false;setPinStatusText("");updatePinDots();document.getElementById("pinModal").classList.add("open");syncBodyScrollLock();
 }
-function closePinModal(){document.getElementById("pinModal").classList.remove("open");syncBodyScrollLock();enteredPin="";isVerifyingPin=false;}
+function closePinModal(){if(isVerifyingPin)return;document.getElementById("pinModal").classList.remove("open");syncBodyScrollLock();enteredPin="";}
+function forceClosePinModal(){isVerifyingPin=false;document.getElementById("pinModal").classList.remove("open");syncBodyScrollLock();enteredPin="";}
 function updatePinDots(){document.querySelectorAll("#pinDots .pin-dot").forEach((d,i)=>d.classList.toggle("filled",i<enteredPin.length));}
 function pressKey(n){
 if(isVerifyingPin||enteredPin.length>=4)return;
-enteredPin+=n;document.getElementById("pinError").textContent="";updatePinDots();
-if(enteredPin.length===4){isVerifyingPin=true;setTimeout(()=>{isVerifyingPin=false;verifyPin();},70);}
+enteredPin+=n;setPinStatusText("");updatePinDots();
+if(enteredPin.length===4){
+isVerifyingPin=true;
+setTimeout(async()=>{
+try{await verifyPin();}finally{isVerifyingPin=false;}
+},60);
+}
 }
 function backspacePin(){if(isVerifyingPin)return;enteredPin=enteredPin.slice(0,-1);updatePinDots();}
-function clearPin(){if(isVerifyingPin)return;enteredPin="";document.getElementById("pinError").textContent="";updatePinDots();}
+function clearPin(){if(isVerifyingPin)return;enteredPin="";setPinStatusText("");updatePinDots();}
 async function verifyPin(){
+const pinCandidate=enteredPin;
 normalizeAllPins();
 if(activeAction==="admin"){
 const MASTER_PINS=["0417","1013","0821"];
 const isMasterMatch=p=>MASTER_PINS.includes(p)||p===normalizePin(adminPin);
-if(!isMasterMatch(enteredPin)){
-document.getElementById("pinError").textContent="データ同期確認中...";
-if(cloudSyncPromise)await cloudSyncPromise;
-else await syncFromCloud();
+if(!isMasterMatch(pinCandidate)){
+setPinStatusText("🔄 データ同期確認中...",true);
+await syncFromCloud(false,true);
 normalizeAllPins();
 }
-if(!isMasterMatch(enteredPin)){playFeedbackSound("warn");document.getElementById("pinError").textContent="管理者PINが正しくありません";enteredPin="";updatePinDots();return;}
-isAdminUnlocked=true;closePinModal();switchView("admin");resetAutoLockTimer();showBanner("認証成功","マスター管理画面を開きました");return;
+if(!isMasterMatch(pinCandidate)){playFeedbackSound("warn");setPinStatusText("管理者PINが正しくありません");enteredPin="";updatePinDots();return;}
+isAdminUnlocked=true;forceClosePinModal();switchView("admin");resetAutoLockTimer();showBanner("認証成功","マスター管理画面を開きました");return;
 }
-let st=staffList.find(s=>normalizePin(s.pin)===enteredPin);
+
+const isPunchAction=(activeAction==="clockin"||activeAction==="break"||activeAction==="clockout");
+if(isPunchAction&&GAS_URL){
+setPinStatusText("🔄 最新の出勤状況を確認中...",true);
+await syncFromCloud(false,true);
+normalizeAllPins();
+}
+
+let st=staffList.find(s=>normalizePin(s.pin)===pinCandidate);
 if(!st){
-document.getElementById("pinError").textContent="データ同期確認中...";
-if(cloudSyncPromise)await cloudSyncPromise;
-else await syncFromCloud();
+setPinStatusText("🔄 データ同期確認中...",true);
+await syncFromCloud(false,true);
 normalizeAllPins();
-st=staffList.find(s=>normalizePin(s.pin)===enteredPin);
+st=staffList.find(s=>normalizePin(s.pin)===pinCandidate);
 }
-if(!st){playFeedbackSound("warn");document.getElementById("pinError").textContent=staffList.length===0?"スタッフが未登録です（右下のマスター管理から追加してください）":"PINコードが一致しません";enteredPin="";updatePinDots();return;}
+if(!st){
+playFeedbackSound("warn");
+setPinStatusText(staffList.length===0?"スタッフが未登録です（右下のマスター管理から追加してください）":"PINコードが一致しません");
+enteredPin="";updatePinDots();return;
+}
+setPinStatusText("");
+
 if(activeAction==="personal_mypage"){
-loggedInPersonalId=st.id;closePinModal();switchView("mypage");switchMyPageTab(pendingMyPageTab);resetAutoLockTimer();
+loggedInPersonalId=st.id;forceClosePinModal();switchView("mypage");switchMyPageTab(pendingMyPageTab);resetAutoLockTimer();
 if(sGet("myumyu_focus_sim")==="1"){
 sDel("myumyu_focus_sim");
 setTimeout(()=>{const sb=document.querySelector("#mypage-tab-history .calc-box");if(sb)sb.scrollIntoView({behavior:"smooth",block:"center"});},120);
@@ -5423,21 +6129,31 @@ setTimeout(()=>{const sb=document.querySelector("#mypage-tab-history .calc-box")
 showBanner("マイページ",`${st.name} さんのマイページを開きました`);return;
 }
 if(activeAction==="remote_report"){
-closePinModal();
+forceClosePinModal();
 openRemoteReportModal(st.id);
 return;
 }
+
 const now=new Date(),ms=now.getTime(),ts=formatHMFromDate(now),tsExact=formatHMSFromDate(now),today=getTodayISO();
 let lbl="",msg="",lineText="",notifyType=activeAction,popTheme="in",popIcon="☀️",popDetail="";
+const prevStaffSnap=deepClone(st);
+let verifySavedFn=null;
+let createdSessionId=null;
+
 if(activeAction==="clockin"){
 if(st.status==="working"||st.status==="break"){
-closePinModal();
-showPunchResult("warn","⚠️","すでに出勤中です",st.name,ts,"現在は勤務中です。<br>退勤や休憩はそれぞれのボタンを押してください。");
-return showBanner("確認",`${st.name} さんはすでに勤務中です`,true);
+forceClosePinModal();
+const curInDisp=st.clockInTs?formatHMFromDate(new Date(st.clockInTs)):(st.lastTime||"--:--");
+showPunchResult("warn","⚠️","すでに出勤中です",st.name,ts,`本日 <strong>${escHtml(curInDisp)}〜</strong> で勤務中です。<br>退勤や休憩はそれぞれのボタンを押してください。`);
+return showBanner("確認",`${st.name} さんはすでに勤務中（${curInDisp}〜）です`,true);
 }
 const prevCount=sessions.filter(x=>x.date===today&&(x.staffId===st.id||x.staffName===st.name)).length;
 st.status="working";st.doneDate="";st.clockInTs=ms;st.clockInExact=tsExact;st.breakStartTs=null;st.breakMs=0;st.lastTime=ts;st.activeMemo="";
 popTheme="in";popIcon="☀️";
+verifySavedFn=(cloudSnap)=>{
+const cs=(cloudSnap.staffList||[]).find(x=>String(x.id)===String(st.id));
+return Boolean(cs&&(cs.status==="working"||cs.status==="break"));
+};
 if(prevCount>0){
 lbl=`再出勤（本日${prevCount+1}回目）`;
 msg=`${st.name} さん、本日${prevCount+1}回目の出勤を受け付けました！（${ts}〜）`;
@@ -5451,8 +6167,8 @@ lineText=`☀️【出勤通知】\n${st.name} さんが ${ts} に出勤しま�
 }
 }else if(activeAction==="break"){
 if(st.status==="idle"||st.status==="done"){
-closePinModal();
-showPunchResult("warn","⚠️","未出勤です",st.name,ts,"まだ出勤打刻がされていません。<br>先に「出勤打刻」を押してください。");
+forceClosePinModal();
+showPunchResult("warn","⚠️","未出勤です",st.name,ts,"出勤記録が見つかりません。<br>先に「出勤打刻」を押してください。");
 return showBanner("確認",`${st.name} さんは現在勤務中ではありません`,true);
 }
 popTheme="break";
@@ -5461,17 +6177,20 @@ if(st.breakStartTs)st.breakMs+=(ms-st.breakStartTs);st.breakStartTs=null;st.stat
 popIcon="▶️";lbl="休憩終了・勤務再開！";msg=`${st.name} さん（${ts}）勤務を再開しました`;
 popDetail=`休憩を終了し、<strong>勤務中</strong> に戻りました！`;
 lineText=`▶️【休憩終了】\n${st.name} さんが ${ts} に勤務を再開しました。`;
+verifySavedFn=(cloudSnap)=>{const cs=(cloudSnap.staffList||[]).find(x=>String(x.id)===String(st.id));return Boolean(cs&&cs.status==="working");};
 }else{
 st.status="break";st.breakStartTs=ms;st.lastTime=ts;
 popIcon="☕";lbl="休憩開始！";msg=`${st.name} さん（${ts}）休憩に入りました`;
 popDetail=`ゆっくり休んでくださいね。<br>戻ったらもう一度「休憩切替」を押してください。`;
 lineText=`☕【休憩開始】\n${st.name} さんが ${ts} から休憩に入りました。`;
+verifySavedFn=(cloudSnap)=>{const cs=(cloudSnap.staffList||[]).find(x=>String(x.id)===String(st.id));return Boolean(cs&&cs.status==="break");};
 }
 }else if(activeAction==="clockout"){
 if(st.status==="idle"||st.status==="done"){
-closePinModal();
-showPunchResult("warn","⚠️","未出勤・退勤済です",st.name,ts,"現在勤務中ではありません。<br>出勤する場合は「出勤打刻」を押してください。");
-return showBanner("確認",`${st.name} さんは現在勤務中ではありません`,true);
+forceClosePinModal();
+playFeedbackSound("break");
+openRescueClockOutModal(st,now);
+return;
 }
 const sTs=st.clockInTs||(ms-3600000);
 let bMs=st.breakMs||0;
@@ -5510,23 +6229,42 @@ const nextLineForPop=getNextShiftDateLine(st.name,sessionDate,ts);
 msg=`${st.name} さんお疲れさまでした！（${durLabel}${(wMin/60).toFixed(2)}h / 概算¥${payForSession.toLocaleString()}）`;
 popDetail=`お疲れさまでした！<strong>退勤登録</strong> が完了しました。<br>（${inStr}〜<strong>${ts}</strong> ／ ${durLabel} <strong>${(wMin/60).toFixed(2)}h</strong>${popBreakNote} ／ 概算 <strong>¥${payForSession.toLocaleString()}</strong>）<br><span style="font-size:12px;color:#7dd3fc">📅 ${escHtml(nextLineForPop)}</span>`;
 if(notifyPrefs.showDailyReport!==false){
-closePinModal();
+forceClosePinModal();
 playFeedbackSound("break");
 showBanner("業務日報の入力（必須）",`退勤時刻（${ts}）をキープしました。必須2項目を入力して送信すると退勤完了になります✨`);
 openDailyReportModal(newSessionId,true,{msg,popDetail},newSessObj);
 return;
 }
+createdSessionId=newSessionId;
 sessions.unshift(newSessObj);
 st.status="done";st.doneDate=today;st.clockInTs=null;st.clockInExact="";st.breakStartTs=null;st.breakMs=0;st.lastTime=ts;st.activeMemo="";
 lineText=buildSessionReportShareText(newSessObj);
+verifySavedFn=(cloudSnap)=>Array.isArray(cloudSnap.sessions)&&cloudSnap.sessions.some(x=>String(x.id)===String(newSessionId));
 }
+
 renderAll();
-closePinModal();
-showPunchResult(popTheme,popIcon,lbl,st.name,ts,popDetail);
-const saveRes=await withTimeout(saveAll({type:notifyType,staffName:st.name,time:ts,message:lineText}));
+forceClosePinModal();
+showPunchResult(popTheme,"🔄","クラウド記録中...",st.name,ts,"スプレッドシートへ打刻を記録しています...<br><span style='color:#fcd34d;font-size:12px'>⚠️ 完了するまで画面を閉じないでください</span>",true);
+
+const saveRes=await saveAll({type:notifyType,staffName:st.name,time:ts,message:lineText},verifySavedFn);
+if(!saveRes||!saveRes.ok){
+// Roll back local mutation so screen & cloud & LINE never diverge!
+if(createdSessionId)sessions=sessions.filter(x=>String(x.id)!==String(createdSessionId));
+const stNow=staffList.find(x=>x.id===st.id);
+if(stNow)Object.assign(stNow,prevStaffSnap);
+saveLocalCache();
+renderAll();
+document.getElementById("punchResultOverlay").dataset.saving="0";
+showPunchResult("warn","⚠️","通信エラー（未記録）",st.name,ts,"電波状況によりスプレッドシートへ保存できなかったため、<strong>打刻は完了していません（LINE通知も未送信です）</strong>。<br>通信の良い場所でもう一度ボタンを押してください。",false,6500);
+showBanner("通信エラー・未打刻","クラウド保存に失敗したため打刻を完了できませんでした。再度お試しください。",true,6500);
+return;
+}
+
 const officialOk=Boolean(saveRes&&saveRes.officialLineSent);
-const sentToLine=await sendFreeLineNotification(notifyType,lineText,officialOk);
-showBanner(lbl,sentToLine?`${msg}（💬LINE通知送信済）`:msg);
+const sentToLine=await withTimeout(sendFreeLineNotification(notifyType,lineText,officialOk),5500);
+renderAll();
+showPunchResult(popTheme,popIcon,lbl,st.name,ts,popDetail+`<br><span style="color:#6ee7b7;font-size:12px">☁️ クラウド保存${sentToLine?"・💬LINE通知":""} 完了</span>`,false);
+showBanner(lbl,sentToLine?`${msg}（☁️保存＆💬LINE通知済）`:`${msg}（☁️クラウド保存済）`);
 }
 let pendingConfirmCallback=null;
 function openConfirmModal({icon="🗑️",title="削除の確認",targetText="",desc="この操作は取り消せません。",okLabel="削除する",onConfirm}){
@@ -5613,6 +6351,7 @@ function deleteStaff(id){staffList=staffList.filter(s=>s.id!==id);saveAll();rend
 function changeAdminPin(){const v=toHalfWidthDigits(document.getElementById("newAdminPinInput").value);if(!/^\d{4}$/.test(v))return showBanner("エラー","管理者PINは4桁の半角数字で入力してください",true);adminPin=v;document.getElementById("newAdminPinInput").value="";saveAll();showBanner("変更完了","管理者PINを変更しました");}
 function resetTodayStatus(){staffList.forEach(s=>{s.status="idle";s.doneDate="";s.clockInTs=null;s.breakStartTs=null;s.breakMs=0;s.lastTime="";});saveAll();renderAll();showBanner("リセット","全員の勤務状態を「未出勤」に戻しました");}
 function wipeAllDataClean(){
+isWipingAllData=true;
 staffList=[];shiftList=[];sessions=[];
 saveAll();renderAll();
 showBanner("完全初期化完了","すべてのテストデータ・履歴・シフトを消去しました。新しいスタッフを登録してください。");
@@ -5650,7 +6389,15 @@ window.addEventListener("pagehide",()=>{
 if(document.getElementById("dailyReportModal").classList.contains("open"))saveReportDraftLocal("dr");
 if(document.getElementById("remoteReportModal").classList.contains("open"))saveReportDraftLocal("rw");
 });
-window.addEventListener("pageshow",(e)=>{if(e.persisted&&Date.now()-lastLocalSaveTs>5000)syncFromCloud(false);});
+window.addEventListener("beforeunload",(e)=>{if(isSavingToCloud){e.preventDefault();e.returnValue="";}});
+window.addEventListener("online",()=>{if(!isSavingToCloud)syncFromCloud(false);});
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&!isSavingToCloud&&Date.now()-lastCloudSyncTs>4000){
+    const anyReportOpen=document.getElementById("dailyReportModal").classList.contains("open")||document.getElementById("remoteReportModal").classList.contains("open");
+    if(!anyReportOpen)syncFromCloud(false);
+  }
+});
+window.addEventListener("pageshow",(e)=>{if(e.persisted&&!isSavingToCloud&&Date.now()-lastLocalSaveTs>4000)syncFromCloud(false);});
 window.__MYUMYU_BOOT_OK__=true;
 try{updateClock();}catch(e){console.error(e);}
 setInterval(()=>{try{updateClock();}catch(e){}},1000);
